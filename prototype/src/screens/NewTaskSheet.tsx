@@ -1,0 +1,43 @@
+import { useState } from 'react'
+import { FormRow, SegmentedControl, Sheet } from '../ui/components'
+import { addTask, useStore } from '../state/store'
+import { shortDate, WEEK } from '../state/dates'
+
+export function NewTaskSheet({ open, onClose, defaultDate }: { open: boolean; onClose: () => void; defaultDate: string }) {
+  const s = useStore()
+  const [title, setTitle] = useState('')
+  const [date, setDate] = useState(defaultDate)
+  const [time, setTime] = useState('18:00')
+  const [duration, setDuration] = useState(30)
+  const [assignee, setAssignee] = useState(s.members[0]?.id ?? '')
+  const [error, setError] = useState('')
+
+  const close = () => { setTitle(''); setError(''); onClose() }
+  const confirm = () => {
+    if (!title.trim()) { setError('Escribe un título para la tarea.'); return }
+    void addTask({ title: title.trim(), date, time, durationMin: duration, assigneeId: assignee })
+    close()
+  }
+
+  return (
+    <Sheet open={open} title="Nueva tarea" onCancel={close} onConfirm={confirm} confirmLabel="Añadir tarea">
+      <div className="group">
+        <FormRow label="Título" hiddenLabel>
+          <input id="nt-title" value={title} placeholder="Título" autoComplete="off" aria-invalid={!!error} aria-describedby={error ? 'nt-err' : undefined} onChange={(e) => { setTitle(e.target.value); setError('') }} onKeyDown={(e) => e.key === 'Enter' && confirm()} />
+        </FormRow>
+      </div>
+      {error && <p id="nt-err" className="hint" role="alert">{error}</p>}
+      <div className="group" style={{ marginTop: 24 }}>
+        <FormRow label="Día">
+          <select id="nt-date" value={date} onChange={(e) => setDate(e.target.value)}>
+            {WEEK.map((d) => <option key={d} value={d}>{shortDate(d)}</option>)}
+          </select>
+        </FormRow>
+        <FormRow label="Hora"><input id="nt-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></FormRow>
+        <FormRow label="Duración (min)"><input id="nt-dur" type="number" min={5} step={5} value={duration} onChange={(e) => setDuration(Number(e.target.value) || 5)} /></FormRow>
+      </div>
+      <h4 className="ghead">Responsable</h4>
+      <SegmentedControl label="Responsable" value={assignee} onChange={setAssignee} options={s.members.map((m) => ({ value: m.id, label: m.name }))} />
+    </Sheet>
+  )
+}

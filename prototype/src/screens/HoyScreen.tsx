@@ -1,0 +1,124 @@
+import { useState } from 'react'
+import type { Task } from '../core/model'
+import { EmptyState, EventRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar } from '../ui/components'
+import { addDays, dayLabel, longDate, TODAY, WEEK } from '../state/dates'
+import { deleteTask, photosOf, toggleTask, updateTask, useStore, type AppState } from '../state/store'
+import { NewTaskSheet } from './NewTaskSheet'
+import { Icon } from '../ui/Icon'
+
+type View = 'hoy' | 'semana'
+
+/** Pantalla de referencia: el resto de pantallas siguen este mismo patrón. */
+export function HoyScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
+  const s = useStore()
+  const [view, setView] = useState<View>('hoy')
+  const [sheet, setSheet] = useState(false)
+
+  const subtitle = [
+    'Hogar Ana',
+    !s.sync.online && 'Sin conexión',
+    s.sync.pending > 0 && `${s.sync.pending} sin enviar`,
+  ].filter(Boolean).join(' · ')
+
+  return (
+    <>
+      <LargeTitleHeader
+        eyebrow={view === 'hoy' ? longDate(TODAY) : '9 – 15 de noviembre'}
+        title={view === 'hoy' ? 'Hoy' : 'Semana'}
+        subtitle={subtitle}
+        actions={<>
+          <IconButton icon="gear" label="Ajustes" onClick={onOpenSettings} />
+          <IconButton icon="plus" label="Nueva tarea" onClick={() => setSheet(true)} />
+        </>}
+      />
+      <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
+      {view === 'hoy' ? <Today s={s} /> : <Week s={s} />}
+      <NewTaskSheet open={sheet} onClose={() => setSheet(false)} defaultDate={TODAY} />
+    </>
+  )
+}
+
+export function TaskRow({ task, s }: { task: Task; s: AppState }) {
+  const who = s.members.find((m) => m.id === task.assigneeId)
+  const meta = [task.time, task.durationMin && `${task.durationMin} min`].filter(Boolean).join(' · ')
+  const reassign = () => {
+    const i = s.members.findIndex((m) => m.id === task.assigneeId)
+    void updateTask(task, { assigneeId: s.members[(i + 1) % s.members.length].id })
+  }
+  return (
+    <ListRow
+      title={task.title}
+      subtitle={meta || undefined}
+      checked={task.done}
+      onCheck={() => void toggleTask(task)}
+      trailing={who && <Avatar initial={who.initial} name={who.name} />}
+      swipeActions={[
+        { label: task.done ? 'Reabrir' : 'Hecho', tone: 'ok', onSelect: () => void toggleTask(task) },
+        { label: 'Borrar', tone: 'del', onSelect: () => void deleteTask(task) },
+      ]}
+      menuItems={[
+        { label: 'Mover a mañana', icon: 'arrow', onSelect: () => void updateTask(task, { date: addDays(task.date, 1) }) },
+        { label: 'Cambiar responsable', icon: 'person', onSelect: reassign },
+        { label: 'Borrar', icon: 'trash', danger: true, onSelect: () => void deleteTask(task) },
+      ]}
+    />
+  )
+}
+
+const byTime = (a: Task, b: Task) => (a.time ?? '99').localeCompare(b.time ?? '99')
+
+function Today({ s }: { s: AppState }) {
+  const dinner = s.meals.find((m) => m.date === TODAY && m.slot === 'cena')
+  const recipe = dinner?.recipeId ? s.recipes.find((r) => r.id === dinner.recipeId) : undefined
+  const photos = recipe ? photosOf(s, recipe.id) : []
+  const photo = photos[photos.length - 1]
+  const events = s.events.filter((e) => e.date === TODAY)
+  const tasks = s.tasks.filter((t) => t.date === TODAY).sort(byTime)
+  const names = (ids: string[]) => ids.map((id) => s.members.find((m) => m.id === id)?.name).filter(Boolean).join(' y ')
+
+  return (
+    <>
+      <h3 className="ghead">Cena</h3>
+      {dinner ? (
+        <MealCard
+          title={dinner.title}
+          meta={[`${dinner.servings} raciones`, recipe && `${recipe.minutes} min`].filter(Boolean).join(' · ')}
+          photoUrl={photo && s.photoUrls[photo.id]}
+          pending={photo?.status === 'local'}
+          onClick={() => { if (recipe) location.hash = `recetas/${recipe.id}` }}
+        />
+      ) : <EmptyState text="No hay cena planificada para hoy." />}
+
+      {events.length > 0 && (
+        <GroupedSection header="Agenda">
+          {events.map((e) => <EventRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · con ${names(e.audience)}`} />)}
+        </GroupedSection>
+      )}
+
+      {tasks.length > 0 ? (
+        <GroupedSection header="Tareas">{tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}</GroupedSection>
+      ) : <EmptyState text="Nada pendiente para hoy." />}
+    </>
+  )
+}
+
+function Week({ s }: { s: AppState }) {
+  return (
+    <>
+      {WEEK.map((d) => {
+        const meals = s.meals.filter((m) => m.date === d)
+        const tasks = s.tasks.filter((t) => t.date === d).sort(byTime)
+        const isToday = d === TODAY
+        return (
+          <GroupedSection key={d} header={`${isToday ? 'Hoy, ' : ''}${dayLabel(d)}`} today={isToday}>
+            {meals.map((m) => (
+              <ListRow key={m.id} title={`${m.slot === 'cena' ? 'Cena' : 'Comida'} · ${m.title}`} leading={<span className="kic"><Icon name="fork" /></span>} link={!!m.recipeId} onClick={m.recipeId ? () => { location.hash = `recetas/${m.recipeId}` } : undefined} />
+            ))}
+            {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}
+            {meals.length + tasks.length === 0 && <ListRow title="Día libre" subtitle="Sin tareas ni comidas" />}
+          </GroupedSection>
+        )
+      })}
+    </>
+  )
+}

@@ -1,0 +1,174 @@
+import { useSyncExternalStore } from 'react'
+import type { Attachment, CalendarEvent, Entity, Meal, Member, Recipe, ShoppingItem, Task } from '../core/model'
+import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
+import { getAllEntities } from '../core/fixtures'
+import * as repo from '../core/storage/repo'
+import { openDb } from '../core/storage/db'
+import * as engine from '../core/sync/engine'
+import type { SyncStatus } from '../core/sync/types'
+import { clearServer, fakeAdapter, forceConflictFor, setEntity } from '../core/sync/fakeAdapter'
+import { compressImage } from './image'
+
+const SCOPE = 'hogar-ana'
+const DEVICE_KEY = 'organizador-device-id'
+
+export interface AppState {
+  ready: boolean
+  members: Member[]
+  tasks: Task[]
+  events: CalendarEvent[]
+  recipes: Recipe[]
+  meals: Meal[]
+  shopping: ShoppingItem[]
+  attachments: Attachment[]
+  photoUrls: Record<string, string>
+  sync: SyncStatus
+  error: string | null
+}
+
+let state: AppState = {
+  ready: false, members: [], tasks: [], events: [], recipes: [], meals: [], shopping: [], attachments: [], photoUrls: {},
+  sync: engine.status(), error: null,
+}
+const listeners = new Set<() => void>()
+const emit = (patch: Partial<AppState>) => { state = { ...state, ...patch }; listeners.forEach((l) => l()) }
+
+export function useStore(): AppState {
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state)
+}
+
+function deviceId(): string {
+  try {
+    const id = localStorage.getItem(DEVICE_KEY) ?? crypto.randomUUID()
+    localStorage.setItem(DEVICE_KEY, id)
+    return id
+  } catch {
+    return 'dispositivo-sin-almacenamiento'
+  }
+}
+
+const dataOf = <T,>(list: Entity[]) => list.map((e) => e.data as T)
+
+async function reload(): Promise<void> {
+  const [members, tasks, events, recipes, meals, shopping, attachments, pending] = await Promise.all([
+    repo.list('member'), repo.list('task'), repo.list('calendarEvent'), repo.list('recipe'),
+    repo.list('meal'), repo.list('shoppingItem'), repo.list('attachment'), repo.pendingOps(),
+  ])
+  const atts = dataOf<Attachment>(attachments)
+  const photoUrls = { ...state.photoUrls }
+  for (const a of atts) {
+    if (photoUrls[a.id]) continue
+    const blob = await repo.getPhoto(a.id)
+    if (blob) photoUrls[a.id] = URL.createObjectURL(blob)
+  }
+  emit({
+    members: dataOf(members), tasks: dataOf(tasks), events: dataOf(events), recipes: dataOf(recipes),
+    meals: dataOf(meals), shopping: dataOf(shopping), attachments: atts, photoUrls,
+    sync: { ...engine.status(), online: navigator.onLine, pending: pending.length },
+  })
+}
+
+/** Arranque: datos ficticios si la base está vacía y servidor simulado con el mismo estado. */
+export async function initStore(): Promise<void> {
+  try {
+    await repo.seedIfEmpty(getAllEntities())
+    for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem'] as const) {
+      for (const e of await repo.list(type)) setEntity(e)
+    }
+    engine.subscribe((sync) => emit({ sync: { ...sync, online: navigator.onLine } }))
+    const onNet = () => { emit({ sync: { ...state.sync, online: navigator.onLine } }); if (navigator.onLine) void syncNow() }
+    window.addEventListener('online', onNet)
+    window.addEventListener('offline', onNet)
+    await reload()
+    emit({ ready: true })
+  } catch (e) {
+    emit({ ready: true, error: e instanceof Error ? e.message : 'No se pudieron abrir los datos locales.' })
+  }
+}
+
+async function run(fn: () => Promise<void>): Promise<void> {
+  try {
+    await fn()
+    emit({ error: null })
+  } catch (e) {
+    emit({ error: e instanceof Error ? e.message : 'No se pudo guardar el cambio.' })
+  }
+  await reload()
+}
+
+/* Versión optimista: cada cambio local sube la versión y la operación lleva la anterior como baseVersion. */
+function saveUpdate<T extends { id: string; version: number }>(type: Entity['type'], before: T, patch: Partial<T>) {
+  const next = { ...before, ...patch, version: before.version + 1 }
+  return repo.save({ type, data: next } as unknown as Entity, updateOp(SCOPE, before.id, type, before.version, next))
+}
+function saveCreate<T extends { id: string }>(type: Entity['type'], data: T) {
+  return repo.save({ type, data } as unknown as Entity, createOp(SCOPE, data.id, type, data))
+}
+function saveDelete(type: Entity['type'], item: { id: string; version: number }) {
+  return repo.remove(item.id, deleteOp(SCOPE, item.id, type, item.version))
+}
+
+/* ---------- Tareas ---------- */
+export const toggleTask = (t: Task) => run(() => saveUpdate('task', t, { done: !t.done }))
+export const updateTask = (t: Task, patch: Partial<Task>) => run(() => saveUpdate('task', t, patch))
+export const deleteTask = (t: Task) => run(() => saveDelete('task', t))
+export const addTask = (input: Omit<Task, 'id' | 'version' | 'done'>) =>
+  run(() => saveCreate('task', { ...input, id: crypto.randomUUID(), done: false, version: 1 }))
+
+/* ---------- Compra ---------- */
+export const togglePurchased = (i: ShoppingItem) => run(async () => {
+  if (i.purchased) return saveUpdate('shoppingItem', i, { purchased: false })
+  const next = { ...i, purchased: true, version: i.version + 1 }
+  await repo.save({ type: 'shoppingItem', data: next }, markPurchasedOp(SCOPE, i.id, i.version))
+})
+export const addShoppingItem = (input: { name: string; qty: number; unit: string }) =>
+  run(() => saveCreate('shoppingItem', { ...input, id: crypto.randomUUID(), purchased: false, source: 'manual' as const, version: 1 }))
+export const deleteShoppingItem = (i: ShoppingItem) => run(() => saveDelete('shoppingItem', i))
+
+/* ---------- Menú y recetas ---------- */
+export const updateMeal = (m: Meal, patch: Partial<Meal>) => run(() => saveUpdate('meal', m, patch))
+export const updateRecipe = (r: Recipe, patch: Partial<Recipe>) => run(() => saveUpdate('recipe', r, patch))
+
+/** Comprime la imagen y la guarda junto con su adjunto y su operación. */
+export const addRecipePhoto = (recipe: Recipe, file: File) => run(async () => {
+  const blob = await compressImage(file)
+  const id = crypto.randomUUID()
+  const attachment: Attachment = { id, recipeId: recipe.id, mime: blob.type, size: blob.size, status: 'local' }
+  await repo.addPhoto(recipe.id, blob, createOp(SCOPE, id, 'attachment', attachment, []))
+})
+
+export const photosOf = (s: AppState, recipeId: string) => s.attachments.filter((a) => a.recipeId === recipeId)
+
+/* ---------- Sincronización y diagnóstico ---------- */
+export const syncNow = () => run(async () => { await engine.syncNow(fakeAdapter, deviceId(), 8000) })
+export const simulateConflictOnNextSync = (entityId: string) => forceConflictFor(entityId)
+
+/** Resuelve un conflicto: «mine» reenvía mi versión sobre la del servidor; «theirs» adopta la del servidor. */
+export const resolveConflict = (operationId: string, choice: 'mine' | 'theirs') => run(async () => {
+  const c = state.sync.conflicts.find((x) => x.operation.operationId === operationId)
+  if (!c) return
+  const current = c.current as Entity | undefined
+  if (current && choice === 'theirs') {
+    const db = await openDb()
+    await db.put('entities', current)
+  } else if (current && choice === 'mine') {
+    const mine = await repo.get(c.operation.entityId)
+    const base = (current.data as { version: number }).version
+    if (mine) {
+      const next = { ...(mine.data as object), version: base + 1 }
+      await repo.save({ ...mine, data: next } as Entity, updateOp(SCOPE, mine.data.id, mine.type, base, next))
+    }
+  }
+  const db = await openDb()
+  await db.delete('meta', `conflict:${operationId}`)
+  emit({ sync: { ...state.sync, conflicts: state.sync.conflicts.filter((x) => x.operation.operationId !== operationId) } })
+})
+
+export const resetLocalData = () => run(async () => {
+  Object.values(state.photoUrls).forEach((u) => URL.revokeObjectURL(u))
+  emit({ photoUrls: {} })
+  await repo.resetAll()
+  clearServer()
+  await repo.seedIfEmpty(getAllEntities())
+  for (const e of getAllEntities()) setEntity(e)
+})

@@ -1,0 +1,902 @@
+{
+  "format_version": 1,
+  "name": "Organizador del hogar",
+  "revision": "v0.5",
+  "readiness": "draft",
+  "artifacts": [
+    "PROJECT.md",
+    "SPEC.md",
+    "ARCHITECTURE.md",
+    "CONTRACTS.md",
+    "PLAN.md",
+    "VALIDATION.md",
+    "HANDOFF.md",
+    "CLAUDE.md",
+    "prompts/frontend.md",
+    "prompts/backend.md",
+    "prompts/seguridad.md",
+    "RELEASE.md"
+  ],
+  "agents": [
+    {
+      "id": "frontend",
+      "prompt": "prompts/frontend.md"
+    },
+    {
+      "id": "backend",
+      "prompt": "prompts/backend.md"
+    },
+    {
+      "id": "seguridad",
+      "prompt": "prompts/seguridad.md"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "mandatory": true,
+      "acceptance": [
+        "AC-01"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-02",
+      "mandatory": true,
+      "acceptance": [
+        "AC-02"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-03",
+      "mandatory": true,
+      "acceptance": [
+        "AC-03"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-04",
+      "mandatory": true,
+      "acceptance": [
+        "AC-04"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-05",
+      "mandatory": false,
+      "acceptance": [
+        "AC-05"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-06",
+      "mandatory": true,
+      "acceptance": [
+        "AC-06"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-07",
+      "mandatory": true,
+      "acceptance": [
+        "AC-07"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-08",
+      "mandatory": true,
+      "acceptance": [
+        "AC-08"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-09",
+      "mandatory": true,
+      "acceptance": [
+        "AC-09"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-10",
+      "mandatory": true,
+      "acceptance": [
+        "AC-10"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-11",
+      "mandatory": true,
+      "acceptance": [
+        "AC-11"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-12",
+      "mandatory": true,
+      "acceptance": [
+        "AC-12"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-13",
+      "mandatory": false,
+      "acceptance": [
+        "AC-13"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-14",
+      "mandatory": true,
+      "acceptance": [
+        "AC-14"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-15",
+      "mandatory": false,
+      "acceptance": [
+        "AC-15"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-16",
+      "mandatory": true,
+      "acceptance": [
+        "AC-16"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-17",
+      "mandatory": true,
+      "acceptance": [
+        "AC-17"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-18",
+      "mandatory": true,
+      "acceptance": [
+        "AC-18"
+      ],
+      "source": "SPEC.md"
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "requirement": "REQ-01",
+      "method": "Crear, completar y reabrir una tarea fechada.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-02",
+      "requirement": "REQ-02",
+      "method": "Guardar, mover y reabrir comidas sin rellenar todos los días.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-03",
+      "requirement": "REQ-03",
+      "method": "Cambiar raciones y comprobar impacto, producto manual y aviso de existencias.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-04",
+      "requirement": "REQ-04",
+      "method": "Ejecutar propuesta y dos revisiones con proveedor simulado. Confirmar aplicación parcial y recuperación manual.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-05",
+      "requirement": "REQ-05",
+      "method": "Fase posterior: instalar, actualizar y recorrer los cuatro canales nativos acordados.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-06",
+      "requirement": "REQ-06",
+      "method": "Ejecutar pruebas con dos administradores, miembro limitado y cuenta externa.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-07",
+      "requirement": "REQ-07",
+      "method": "Editar una receta con fotos y comparar revisión pasada y compra futura.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-08",
+      "requirement": "REQ-08",
+      "method": "Editar cinco dominios y adjuntar una foto en modo avión. Reiniciar, reconectar y verificar con dos cuentas, reintento y revocación.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-09",
+      "requirement": "REQ-09",
+      "method": "Probar dos propuestas, sus respuestas y una revisión desactualizada.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-10",
+      "requirement": "REQ-10",
+      "method": "Probar dos rutinas, salto y relevo con dos aceptaciones.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-11",
+      "requirement": "REQ-11",
+      "method": "Compartir un examen con rol y exclusión individual. Revisar proyecciones y caché.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-12",
+      "requirement": "REQ-12",
+      "method": "Probar alérgeno conocido, ingrediente ambiguo y repetición autorizada.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-13",
+      "requirement": "REQ-13",
+      "method": "Probar original reutilizado y copia congelada en la fase posterior.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-14",
+      "requirement": "REQ-14",
+      "method": "Proponer localmente una semana con plazo, horario, rotación y un caso no asignado.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-15",
+      "requirement": "REQ-15",
+      "method": "Probar un hogar adicional de pago en la fase posterior.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-16",
+      "requirement": "REQ-16",
+      "method": "Probar alta, acceso propio y creación autorizada de hogar con datos ficticios.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-17",
+      "requirement": "REQ-17",
+      "method": "Probar concurrencia, fallo, reintento, agotamiento y renovación del cupo.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-18",
+      "requirement": "REQ-18",
+      "method": "Instalar por enlace en los cuatro destinos. Probar actualización y reinicio en modo avión en iPhone real.",
+      "source": "SPEC.md"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "CON-01",
+      "revision": "0.1-propuesta",
+      "owner": "backend",
+      "consumers": [
+        "frontend",
+        "seguridad"
+      ],
+      "source": "CONTRACTS.md"
+    },
+    {
+      "id": "CON-02",
+      "revision": "0.1-propuesta",
+      "owner": "backend",
+      "consumers": [
+        "frontend",
+        "seguridad"
+      ],
+      "source": "CONTRACTS.md"
+    },
+    {
+      "id": "CON-03",
+      "revision": "0.1-propuesta",
+      "owner": "backend",
+      "consumers": [
+        "frontend"
+      ],
+      "source": "CONTRACTS.md"
+    },
+    {
+      "id": "CON-04",
+      "revision": "0.1-propuesta",
+      "owner": "backend",
+      "consumers": [
+        "frontend",
+        "seguridad"
+      ],
+      "source": "CONTRACTS.md"
+    },
+    {
+      "id": "CON-05",
+      "revision": "0.1-propuesta",
+      "owner": "backend",
+      "consumers": [
+        "frontend",
+        "seguridad"
+      ],
+      "source": "CONTRACTS.md"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-01",
+      "requires_approval": false,
+      "approval": "not_required",
+      "evidence": "ARCHITECTURE.md"
+    },
+    {
+      "id": "DEC-02",
+      "requires_approval": false,
+      "approval": "not_required",
+      "evidence": "ARCHITECTURE.md"
+    },
+    {
+      "id": "DEC-03",
+      "requires_approval": false,
+      "approval": "not_required",
+      "evidence": "ARCHITECTURE.md"
+    },
+    {
+      "id": "DEC-04",
+      "requires_approval": false,
+      "approval": "not_required",
+      "evidence": "ARCHITECTURE.md"
+    },
+    {
+      "id": "DEC-05",
+      "requires_approval": false,
+      "approval": "not_required",
+      "evidence": "ARCHITECTURE.md"
+    },
+    {
+      "id": "DEC-06",
+      "requires_approval": true,
+      "approval": "pending",
+      "evidence": "ARCHITECTURE.md"
+    },
+    {
+      "id": "DEC-07",
+      "requires_approval": false,
+      "approval": "not_required",
+      "evidence": "ARCHITECTURE.md"
+    },
+    {
+      "id": "DEC-08",
+      "requires_approval": false,
+      "approval": "not_required",
+      "evidence": "ARCHITECTURE.md"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q-03",
+      "critical": false,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-06",
+      "critical": true,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-07",
+      "critical": false,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-08",
+      "critical": true,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-09",
+      "critical": true,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-12",
+      "critical": false,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-13",
+      "critical": false,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-14",
+      "critical": false,
+      "status": "resolved",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-15",
+      "critical": true,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-16",
+      "critical": true,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    },
+    {
+      "id": "Q-17",
+      "critical": false,
+      "status": "open",
+      "source": "ARCHITECTURE.md"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "owner": "frontend",
+      "depends_on": [],
+      "requirements": [
+        "REQ-08",
+        "REQ-18"
+      ],
+      "acceptance": [
+        "AC-08",
+        "AC-18"
+      ],
+      "contracts": [
+        "CON-02"
+      ],
+      "write_paths": [
+        "prototype/**",
+        "reviews/platforms.md"
+      ],
+      "verification": [
+        "Instalar por enlace en iPhone y repetir en otros destinos. Probar modo avión tras cierre, fotos, actualización y teclado."
+      ],
+      "status": "in_progress",
+      "evidence": [
+        "prototype/docs/PROGRESO.md",
+        "Playwright 2026-11-11: 10/10 E2E (Chromium Pixel 7, WebKit iPhone 15 Pro) — simulación, no dispositivo real",
+        "reviews/platforms.md (dispositivos reales: no comprobado)"
+      ]
+    },
+    {
+      "id": "TASK-002",
+      "owner": "seguridad",
+      "depends_on": [],
+      "requirements": [
+        "REQ-06",
+        "REQ-08",
+        "REQ-11",
+        "REQ-12",
+        "REQ-16"
+      ],
+      "acceptance": [
+        "AC-06",
+        "AC-08",
+        "AC-11",
+        "AC-12",
+        "AC-16"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02",
+        "CON-04"
+      ],
+      "write_paths": [
+        "reviews/privacy-and-access.md"
+      ],
+      "verification": [
+        "Revisar la matriz de autorización y escenarios de caché y menores con datos ficticios. Documentar decisiones que requieren mercado o proveedor."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-003",
+      "owner": "backend",
+      "depends_on": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "requirements": [],
+      "acceptance": [],
+      "contracts": [
+        "CON-01",
+        "CON-02",
+        "CON-03",
+        "CON-04",
+        "CON-05"
+      ],
+      "write_paths": [
+        "contracts/**",
+        "reviews/stack.md"
+      ],
+      "verification": [
+        "Revisar contratos con frontend y seguridad. Validar los fixtures y fijar la revisión de interfaz."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-004",
+      "owner": "backend",
+      "depends_on": [
+        "TASK-003"
+      ],
+      "requirements": [
+        "REQ-06",
+        "REQ-08",
+        "REQ-11"
+      ],
+      "acceptance": [
+        "AC-06",
+        "AC-08",
+        "AC-11"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02"
+      ],
+      "write_paths": [
+        "server/**",
+        "reviews/service-sync.md"
+      ],
+      "verification": [
+        "Probar proyecciones y operaciones del servidor con dos identidades ficticias, revocación, reintento y adjuntos."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-005",
+      "owner": "frontend",
+      "depends_on": [
+        "TASK-003"
+      ],
+      "requirements": [
+        "REQ-01",
+        "REQ-02",
+        "REQ-03",
+        "REQ-07",
+        "REQ-08",
+        "REQ-09",
+        "REQ-11",
+        "REQ-17"
+      ],
+      "acceptance": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-11",
+        "AC-17"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02",
+        "CON-03",
+        "CON-04",
+        "CON-05"
+      ],
+      "write_paths": [
+        "client/**",
+        "reviews/client-local.md"
+      ],
+      "verification": [
+        "Ejecutar recorridos de contenido con mocks del contrato y persistencia real en modo avión."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-006",
+      "owner": "backend",
+      "depends_on": [
+        "TASK-004"
+      ],
+      "requirements": [
+        "REQ-01",
+        "REQ-10",
+        "REQ-11"
+      ],
+      "acceptance": [
+        "AC-01",
+        "AC-10",
+        "AC-11"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02",
+        "CON-03"
+      ],
+      "write_paths": [
+        "server/**",
+        "reviews/routines.md"
+      ],
+      "verification": [
+        "Verificar reglas de audiencia, recurrencia y aceptación bilateral en el servicio."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-007",
+      "owner": "frontend",
+      "depends_on": [
+        "TASK-005",
+        "TASK-006"
+      ],
+      "requirements": [
+        "REQ-10",
+        "REQ-11",
+        "REQ-14"
+      ],
+      "acceptance": [
+        "AC-10",
+        "AC-11",
+        "AC-14"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02",
+        "CON-03"
+      ],
+      "write_paths": [
+        "client/**",
+        "reviews/local-planner.md"
+      ],
+      "verification": [
+        "Verificar planificación local con casos de disponibilidad, tareas fijas, relevos y falta de huecos."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-008",
+      "owner": "backend",
+      "depends_on": [
+        "TASK-006"
+      ],
+      "requirements": [
+        "REQ-02",
+        "REQ-03",
+        "REQ-04",
+        "REQ-07",
+        "REQ-09",
+        "REQ-12",
+        "REQ-17"
+      ],
+      "acceptance": [
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-07",
+        "AC-09",
+        "AC-12",
+        "AC-17"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02",
+        "CON-04",
+        "CON-05"
+      ],
+      "write_paths": [
+        "server/**",
+        "reviews/meal-planning.md"
+      ],
+      "verification": [
+        "Probar revisiones, cantidades, restricciones y generación con proveedor simulado. La activación de proveedor real espera decisión.",
+        "Probar concurrencia, repetición y consumo del cupo con proveedor simulado."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-009",
+      "owner": "seguridad",
+      "depends_on": [
+        "TASK-002",
+        "TASK-004",
+        "TASK-008"
+      ],
+      "requirements": [
+        "REQ-06",
+        "REQ-08",
+        "REQ-11",
+        "REQ-12",
+        "REQ-16"
+      ],
+      "acceptance": [
+        "AC-06",
+        "AC-08",
+        "AC-11",
+        "AC-12",
+        "AC-16"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02",
+        "CON-04",
+        "CON-05"
+      ],
+      "write_paths": [
+        "reviews/launch-privacy.md"
+      ],
+      "verification": [
+        "Validar alta y autorización según mercado, vigencia de caché y protección de datos en proveedor. Encargar correcciones al propietario del módulo."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-010",
+      "owner": "backend",
+      "depends_on": [
+        "TASK-007",
+        "TASK-008",
+        "TASK-011",
+        "TASK-012"
+      ],
+      "requirements": [
+        "REQ-01",
+        "REQ-02",
+        "REQ-03",
+        "REQ-04",
+        "REQ-06",
+        "REQ-07",
+        "REQ-08",
+        "REQ-09",
+        "REQ-10",
+        "REQ-11",
+        "REQ-12",
+        "REQ-14",
+        "REQ-16",
+        "REQ-18",
+        "REQ-17"
+      ],
+      "acceptance": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-14",
+        "AC-16",
+        "AC-18",
+        "AC-17"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02",
+        "CON-03",
+        "CON-04",
+        "CON-05"
+      ],
+      "write_paths": [
+        "integration/**",
+        "release/**",
+        "HANDOFF.md",
+        "reviews/integrated.md"
+      ],
+      "verification": [
+        "Verificar cliente y servicio con dos dispositivos, edición sin red y cupo. Instalar la beta por enlace en los cuatro destinos y probar actualización."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-011",
+      "owner": "backend",
+      "depends_on": [
+        "TASK-008",
+        "TASK-009"
+      ],
+      "requirements": [
+        "REQ-06",
+        "REQ-08",
+        "REQ-16"
+      ],
+      "acceptance": [
+        "AC-06",
+        "AC-08",
+        "AC-16"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02"
+      ],
+      "write_paths": [
+        "server/**",
+        "reviews/account-service.md"
+      ],
+      "verification": [
+        "Probar estados de alta y autorización, recuperación, revocación y flujo con adaptador aprobado o simulado según entorno."
+      ],
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "id": "TASK-012",
+      "owner": "frontend",
+      "depends_on": [
+        "TASK-005",
+        "TASK-011"
+      ],
+      "requirements": [
+        "REQ-06",
+        "REQ-08",
+        "REQ-16"
+      ],
+      "acceptance": [
+        "AC-06",
+        "AC-08",
+        "AC-16"
+      ],
+      "contracts": [
+        "CON-01",
+        "CON-02"
+      ],
+      "write_paths": [
+        "client/**",
+        "reviews/account-client.md"
+      ],
+      "verification": [
+        "Probar alta en dispositivo propio, roles limitados, expiración local y sincronización tras revocación con fixtures."
+      ],
+      "status": "planned",
+      "evidence": []
+    }
+  ],
+  "parallel_groups": [
+    [
+      "TASK-001",
+      "TASK-002"
+    ],
+    [
+      "TASK-004",
+      "TASK-005"
+    ]
+  ],
+  "semantic_review": {
+    "revision": "v0.5",
+    "reviewer": "Arquitecto de proyectos IA",
+    "report": "VALIDATION.md",
+    "verdict": "pending"
+  }
+}

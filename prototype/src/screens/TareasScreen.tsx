@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import type { Task } from '../core/model'
+import { EmptyState, GroupedSection, LargeTitleHeader, SegmentedControl } from '../ui/components'
+import { useStore } from '../state/store'
+import { TaskRow } from './HoyScreen'
+
+type View = 'pendientes' | 'hechas'
+
+export function TareasScreen() {
+  const s = useStore()
+  const [view, setView] = useState<View>('pendientes')
+
+  const count = s.tasks.filter((t) => (view === 'pendientes' ? !t.done : t.done)).length
+
+  const byAssignee = (tasks: Task[]) => {
+    const map = new Map<string, Task[]>()
+    for (const t of tasks) {
+      const list = map.get(t.assigneeId) ?? []
+      list.push(t)
+      map.set(t.assigneeId, list)
+    }
+    return map
+  }
+
+  const filtered = s.tasks.filter((t) => (view === 'pendientes' ? !t.done : t.done))
+
+  return (
+    <>
+      <LargeTitleHeader title="Tareas" subtitle={`${count} pendientes`} />
+      <SegmentedControl
+        label="Vista"
+        value={view}
+        onChange={(v) => setView(v as View)}
+        options={[
+          { value: 'pendientes', label: 'Pendientes' },
+          { value: 'hechas', label: 'Hechas' },
+        ]}
+      />
+      {filtered.length === 0 ? (
+        <EmptyState text={view === 'pendientes' ? 'No hay tareas pendientes.' : 'No hay tareas hechas.'} />
+      ) : (
+        <>
+          {view === 'pendientes' ? (
+            s.members.map((member) => {
+              const tasks = byAssignee(filtered).get(member.id) ?? []
+              if (tasks.length === 0) return null
+              return (
+                <GroupedSection key={member.id} header={member.name}>
+                  {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}
+                </GroupedSection>
+              )
+            })
+          ) : (
+            <GroupedSection header="Hechas">
+              {filtered.sort((a, b) => b.date.localeCompare(a.date)).map((t) => <TaskRow key={t.id} task={t} s={s} />)}
+            </GroupedSection>
+          )}
+        </>
+      )}
+    </>
+  )
+}

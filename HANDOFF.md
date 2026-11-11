@@ -1,0 +1,20 @@
+# Traspaso · v0.5
+
+**Situación.** Proyecto definido en borrador, sin repositorio ni implementación. Hay tres agentes declarados por el usuario. El rol de integración se asigna provisionalmente a backend. El manifiesto identifica roles de trabajo y no configura agentes de Claude Code.
+
+**Para empezar una sesión.** Coloca este paquete en la raíz del repositorio cuando exista. Pide al agente que lea `CLAUDE.md`, `PROJECT.md`, su prompt y la tarea en `project.json`. Se puede usar un mensaje como el siguiente.
+
+> Usa mi agente frontend para TASK-001 de project.json. Lee CLAUDE.md, PROJECT.md y prompts/frontend.md. Prueba la PWA en un iPhone desde su icono y en los otros destinos. Usa datos ficticios, prueba modo avión y entrega evidencia por plataforma.
+
+Este ejemplo debe usarse cuando el usuario decida iniciar el trabajo de prototipo. El siguiente trabajo de definición es validar alta de menores en España y fijar presupuesto y cupos. El chat generativo requiere conexión. Frontend puede preparar la prueba técnica y seguridad la revisión ficticia sin esperar esas respuestas.
+
+**Para retomar.** Lee la última revisión y los informes de la tarea. Comprueba los resultados y el estado en el manifiesto. Si faltan un equipo, un contrato o una decisión, registra qué caso queda sin verificar. Cada entrega incluye el siguiente responsable.
+
+Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de Claude Code](https://code.claude.com/docs/en/memory).
+
+## Estado de TASK-001 · 11 nov 2026
+- **En curso.** Prototipo PWA en `prototype/` (Vite, React, TypeScript, IndexedDB, vite-plugin-pwa). Lógica reutilizable en `prototype/src/core/`. Diseño: dirección 4 de `reviews/direcciones/`.
+- **Comprobado en simulación:** 84 tests unitarios y 10 E2E (Chromium y WebKit): edición y foto persisten tras recargar sin red; la cola sobrevive a recargas con service worker; teclado básico.
+- **Sin comprobar:** iPhone real instalado desde la pantalla de inicio, Mac, Windows y Android (guion en `reviews/platforms.md`). Requiere publicar `prototype/dist/` en un servidor HTTPS.
+- **Pendiente conocido:** Tab en WebKit no llega a la casilla de tarea (fila enfocable con botón anidado). El servidor simulado vive en memoria y se reconstruye al recargar.
+- **Siguiente responsable:** usuario (publicar y probar en iPhone) → frontend (corregir hallazgos).
