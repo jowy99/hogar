@@ -173,3 +173,12 @@ Pull, cursor, `removed`, `cursorExpired`, reserva y subida de fotos y el perfil 
 4. **Propuestas de menú (REQ-09).** Pantalla de propuestas con listar, aceptar y descartar platos. Bloqueado por CON-04 (formato de propuesta) y `Q-15` (IA local). Prueba de aceptación: se propone un plato, se acepta y aparece en el menú; se descarta otro y no aparece.
 5. **Audiencia de eventos (REQ-11).** UI para añadir/quitar personas de un evento en `HoyScreen`/`MenuScreen`. Prueba de aceptación: se excluye una persona de un evento y no aparece en su vista; el cambio se sincroniza.
 6. **Chat generativo con cupo (REQ-17).** Pantalla de chat con contador de mensajes y renovación. Bloqueado por `Q-17` (precio y cupo). Prueba de aceptación: tras alcanzar el cupo se muestra aviso; al renovar se reanuda.
+
+### Actualización (12-11-2026, tarde)
+
+| REQ | Estado | Evidencia |
+|-----|--------|-----------|
+| REQ-02 | Hecho | `MenuScreen.tsx` + `MealSheet.tsx`: huecos de comida y cena por día, añadir, mover (aviso si el hueco está ocupado) y quitar. E2E `e2e/menu.spec.ts`. |
+| REQ-03 | Hecho | `core/shopping.ts` (necesidad por raciones, «revisar», fusión que respeta lo manual y lo comprado) y hoja «Compra prevista» en `CompraScreen.tsx`; aplicar es atómico (`repo.saveBatch`). E2E `e2e/compra.spec.ts`. |
+| REQ-07 | Hecho | `RecipeEditorSheet.tsx`: crear y editar todos los campos. E2E `e2e/recetas.spec.ts`. El impacto sobre una compra revisada se ve en «Compra prevista». |
+| REQ-11 | Sin empezar | El modelo del cliente guarda `audience` como lista de ids; el contrato (`audience.json`) usa un objeto con `household`, `roles`, `accounts`, `excluded` y `onlyMe`. Primero hay que alinear el modelo. |

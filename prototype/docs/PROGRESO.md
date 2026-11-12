@@ -212,3 +212,6 @@ Plan en `reviews/client-local.md`. Cada bloque con su commit en `feat/task-001-p
 - **F4** Fotos en dos pasos: sin red se guardan en el dispositivo; al sincronizar se reservan y se suben (`uploads.ts`), después del push para que la receta exista.
 - **E2E contra el servidor real** (`npm run e2e:servidor`): perfil enviado, validado y recibido en otra instalación; acceso retirado; foto subida sin ubicación que Leo descarga y Carla no. 4/4 en Chromium y WebKit, repetido.
 - Pendiente: el E2E simulado falló 1 vez de 5 ejecuciones seguidas (no se vio cuál; las 4 siguientes en verde). Vigilar.
+- **F8** Compra prevista desde el menú (REQ-03). **F9** Crear y editar recetas (REQ-07). **F10** Menú manual con huecos, añadir, mover y quitar (REQ-02).
+- Arreglos de paso: hojas desplazadas fuera de pantalla en escritorio, estilos base de `TextButton`, foco inicial de `Sheet`, regla global de `select` que pisaba las hojas.
+- Estado: 173 pruebas unitarias; E2E simulado 18/18; E2E contra servidor 4/4.
