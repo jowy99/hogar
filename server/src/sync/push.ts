@@ -1,0 +1,317 @@
+import { createHash } from 'node:crypto';
+import type { DB } from '../app.ts';
+
+export interface Operation {
+  operationId: string;
+  scopeId: string;
+  entityId: string;
+  entityType: string;
+  action: 'create' | 'update' | 'delete' | 'markPurchased';
+  baseVersion: number | null;
+  dependsOn: string[];
+  payload: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface PushRequest {
+  deviceId: string;
+  operations: Operation[];
+}
+
+export interface AppliedResult {
+  status: 'applied';
+  version: number;
+}
+
+export interface ConflictResult {
+  status: 'conflict';
+  current: { version: number; data: Record<string, unknown> };
+}
+
+export interface RejectedResult {
+  status: 'rejected';
+  code: string;
+}
+
+export interface WaitingDependencyResult {
+  status: 'waiting_dependency';
+}
+
+export type OpResult = AppliedResult | ConflictResult | RejectedResult | WaitingDependencyResult;
+
+export interface PushResponse {
+  results: Record<string, OpResult>;
+}
+
+/** JSON con las claves ordenadas a todos los niveles, para que el hash no dependa del orden. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+  if (value && typeof value === 'object') {
+    const obj = value as Record<string, unknown>
+    return `{${Object.keys(obj).sort().map((k) => `${JSON.stringify(k)}:${canonical(obj[k])}`).join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
+/** Huella de la operación completa (no solo del payload): mismo id con otra versión base o acción también es reutilización inválida. */
+function computePayloadHash(operation: Operation): string {
+  return createHash('sha256').update(canonical(operation)).digest('hex')
+}
+
+/**
+ * Process a single push request. Each operation runs in its own transaction.
+ */
+export async function processPush(
+  db: DB,
+  accountId: string,
+  deviceId: string,
+  body: PushRequest
+): Promise<PushResponse> {
+  const results: Record<string, OpResult> = {};
+
+  for (const operation of body.operations) {
+    const result = await db.transaction(async (tx) => {
+      // 1. Verify household membership (scopeId = householdId)
+      const membershipRows = await tx.query(
+        `SELECT 1 FROM memberships WHERE account_id = $1 AND household_id = $2`,
+        [accountId, operation.scopeId]
+      );
+      if ((membershipRows as unknown[]).length === 0) {
+        return { status: 'rejected' as const, code: 'NOT_FOUND' } as OpResult;
+      }
+
+      // 2. Compute payload hash
+      const payloadHash = computePayloadHash(operation);
+
+      // 3. Idempotency check
+      const receiptRows = await tx.query(
+        `SELECT payload_hash, result FROM receipts WHERE operation_id = $1`,
+        [operation.operationId]
+      );
+      const receipts = receiptRows as { payload_hash: string; result: unknown }[];
+      if (receipts.length > 0) {
+        if (receipts[0].payload_hash === payloadHash) {
+          return receipts[0].result as OpResult;
+        }
+        // Same id, different hash → INVALID_OPERATION_REUSE (no new receipt saved)
+        return { status: 'rejected' as const, code: 'INVALID_OPERATION_REUSE' } as OpResult;
+      }
+
+      // 4. dependsOn check
+      if (operation.dependsOn.length > 0) {
+        const placeholders = operation.dependsOn.map((_, i) => `$${i + 1}`).join(', ');
+        const depRows = await tx.query(
+          `SELECT 1 FROM receipts WHERE operation_id IN (${placeholders}) AND result->>'status' = 'applied'`,
+          operation.dependsOn
+        );
+        if ((depRows as unknown[]).length < operation.dependsOn.length) {
+          return { status: 'waiting_dependency' as const } as OpResult;
+        }
+      }
+
+      // 5. Process the operation
+      return await processOperation(tx, operation, payloadHash, accountId, deviceId);
+    });
+
+    results[operation.operationId] = result;
+  }
+
+  return { results };
+}
+
+async function processOperation(
+  tx: { query: (text: string, params?: unknown[]) => Promise<unknown[]> },
+  operation: Operation,
+  payloadHash: string,
+  accountId: string,
+  deviceId: string
+): Promise<OpResult> {
+  const { action, entityId, baseVersion, payload, operationId, scopeId, entityType } = operation;
+
+  switch (action) {
+    case 'create': {
+      const existing = await tx.query(
+        `SELECT id FROM entities WHERE id = $1 AND deleted = FALSE`,
+        [entityId]
+      );
+      if ((existing as unknown[]).length > 0) {
+        return { status: 'rejected', code: 'VALIDATION_FAILED' };
+      }
+
+      await tx.query(
+        `INSERT INTO entities (id, household_id, type, version, data, deleted) VALUES ($1, $2, $3, 1, $4, FALSE)`,
+        [entityId, scopeId, entityType, JSON.stringify(payload)]
+      );
+
+      await tx.query(
+        `INSERT INTO changes (household_id, entity_id, type, version, kind) VALUES ($1, $2, $3, 1, 'upsert')`,
+        [scopeId, entityId, entityType]
+      );
+
+      await tx.query(
+        `INSERT INTO receipts (operation_id, account_id, device_id, payload_hash, result) VALUES ($1, $2, $3, $4, $5)`,
+        [operationId, accountId, deviceId, payloadHash, JSON.stringify({ status: 'applied', version: 1 })]
+      );
+
+      return { status: 'applied', version: 1 };
+    }
+
+    case 'update': {
+      return await handleUpdate(tx, operation, payloadHash, payload, accountId, deviceId);
+    }
+
+    case 'delete': {
+      return await handleDelete(tx, operation, payloadHash, accountId, deviceId);
+    }
+
+    case 'markPurchased': {
+      return await handleMarkPurchased(tx, operation, payloadHash, accountId, deviceId);
+    }
+
+    default:
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+  }
+}
+
+async function handleUpdate(
+  tx: { query: (text: string, params?: unknown[]) => Promise<unknown[]> },
+  operation: Operation,
+  payloadHash: string,
+  payload: Record<string, unknown>,
+  accountId: string,
+  deviceId: string
+): Promise<OpResult> {
+  const { entityId, baseVersion, operationId, scopeId, entityType } = operation;
+
+  const entityRows = await tx.query(
+    `SELECT version, data FROM entities WHERE id = $1 AND deleted = FALSE`,
+    [entityId]
+  );
+  const entities = entityRows as { version: number; data: Record<string, unknown> }[];
+
+  if (entities.length === 0) {
+    return { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
+  }
+
+  const current = entities[0];
+  if (current.version !== baseVersion) {
+    return { status: 'conflict', current: { version: current.version, data: current.data } };
+  }
+
+  const newVersion = current.version + 1;
+  await tx.query(
+    `UPDATE entities SET data = $1, version = $2 WHERE id = $3`,
+    [JSON.stringify(payload), newVersion, entityId]
+  );
+
+  await tx.query(
+    `INSERT INTO changes (household_id, entity_id, type, version, kind) VALUES ($1, $2, $3, $4, 'upsert')`,
+    [scopeId, entityId, entityType, newVersion]
+  );
+
+  await tx.query(
+    `INSERT INTO receipts (operation_id, account_id, device_id, payload_hash, result) VALUES ($1, $2, $3, $4, $5)`,
+    [operationId, accountId, deviceId, payloadHash, JSON.stringify({ status: 'applied', version: newVersion })]
+  );
+
+  return { status: 'applied', version: newVersion };
+}
+
+async function handleDelete(
+  tx: { query: (text: string, params?: unknown[]) => Promise<unknown[]> },
+  operation: Operation,
+  payloadHash: string,
+  accountId: string,
+  deviceId: string
+): Promise<OpResult> {
+  const { entityId, baseVersion, operationId, scopeId, entityType } = operation;
+
+  const entityRows = await tx.query(
+    `SELECT version, data FROM entities WHERE id = $1 AND deleted = FALSE`,
+    [entityId]
+  );
+  const entities = entityRows as { version: number; data: Record<string, unknown> }[];
+
+  if (entities.length === 0) {
+    return { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
+  }
+
+  const current = entities[0];
+  if (current.version !== baseVersion) {
+    return { status: 'conflict', current: { version: current.version, data: current.data } };
+  }
+
+  const newVersion = current.version + 1;
+  await tx.query(
+    `UPDATE entities SET deleted = TRUE, version = $2 WHERE id = $1`,
+    [entityId, newVersion]
+  );
+
+  await tx.query(
+    `INSERT INTO changes (household_id, entity_id, type, version, kind) VALUES ($1, $2, $3, $4, 'removed')`,
+    [scopeId, entityId, entityType, newVersion]
+  );
+
+  await tx.query(
+    `INSERT INTO receipts (operation_id, account_id, device_id, payload_hash, result) VALUES ($1, $2, $3, $4, $5)`,
+    [operationId, accountId, deviceId, payloadHash, JSON.stringify({ status: 'applied', version: newVersion })]
+  );
+
+  return { status: 'applied', version: newVersion };
+}
+
+async function handleMarkPurchased(
+  tx: { query: (text: string, params?: unknown[]) => Promise<unknown[]> },
+  operation: Operation,
+  payloadHash: string,
+  accountId: string,
+  deviceId: string
+): Promise<OpResult> {
+  const { entityId, baseVersion, operationId, scopeId } = operation;
+
+  const entityRows = await tx.query(
+    `SELECT version, data FROM entities WHERE id = $1 AND deleted = FALSE`,
+    [entityId]
+  );
+  const entities = entityRows as { version: number; data: Record<string, unknown> }[];
+
+  if (entities.length === 0) {
+    return { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
+  }
+
+  const current = entities[0];
+  const data = current.data as { purchased?: boolean };
+
+  // Idempotent exception: already purchased → applied with current version,
+  // even if baseVersion is old, without bumping version
+  if (data.purchased === true) {
+    await tx.query(
+      `INSERT INTO receipts (operation_id, account_id, device_id, payload_hash, result) VALUES ($1, $2, $3, $4, $5)`,
+      [operationId, accountId, deviceId, payloadHash, JSON.stringify({ status: 'applied', version: current.version })]
+    );
+    return { status: 'applied', version: current.version };
+  }
+
+  // Normal path: check baseVersion matches
+  if (current.version !== baseVersion) {
+    return { status: 'conflict', current: { version: current.version, data: current.data } };
+  }
+
+  const newVersion = current.version + 1;
+  await tx.query(
+    `UPDATE entities SET data = $1, version = $2 WHERE id = $3`,
+    [JSON.stringify({ ...data, purchased: true }), newVersion, entityId]
+  );
+
+  await tx.query(
+    `INSERT INTO changes (household_id, entity_id, type, version, kind) VALUES ($1, $2, $3, $4, 'upsert')`,
+    [scopeId, entityId, operation.entityType, newVersion]
+  );
+
+  await tx.query(
+    `INSERT INTO receipts (operation_id, account_id, device_id, payload_hash, result) VALUES ($1, $2, $3, $4, $5)`,
+    [operationId, accountId, deviceId, payloadHash, JSON.stringify({ status: 'applied', version: newVersion })]
+  );
+
+  return { status: 'applied', version: newVersion };
+}

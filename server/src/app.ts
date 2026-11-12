@@ -1,5 +1,6 @@
-import Fastify from 'fastify';
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import { validatePushRequest, validatePushResponse } from './schemas.ts';
+import { processPush, type PushRequest } from './sync/push.ts';
 
 export interface DB {
   query(text: string, params?: unknown[]): Promise<unknown[]>;
@@ -81,6 +82,31 @@ export function buildApp({ db }: { db: DB }): FastifyInstance {
         role: m.role
       }))
     };
+  });
+
+  app.post('/sync/push', async (request: FastifyRequest, reply: FastifyReply) => {
+    const account = request.account as AccountRow;
+    const body = request.body as unknown as Record<string, unknown>;
+
+    // Validate against push-request schema
+    if (!validatePushRequest(body)) {
+      const errors = validatePushRequest.errors;
+      await reply.status(400).send({
+        code: 'VALIDATION_FAILED',
+        details: errors
+      });
+      return;
+    }
+
+    const result = await processPush(db, account.id, body.deviceId as string, body as unknown as PushRequest);
+
+    // Validate response against push-response schema
+    if (!validatePushResponse(result)) {
+      await reply.status(500).send({ code: 'INTERNAL_ERROR' });
+      return;
+    }
+
+    return { results: result.results };
   });
 
   return app;
