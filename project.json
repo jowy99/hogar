@@ -658,9 +658,11 @@
       "verification": [
         "Verificar reglas de audiencia, recurrencia y aceptación bilateral en el servicio."
       ],
-      "status": "in_progress",
+      "status": "review",
       "evidence": [
-        "encargos/TASK-006-R*.md (rutinas y relevos por bloques)"
+        "contracts/schemas/routine.json y swap.json",
+        "contracts/lib/routines.ts (ocurrencias, rotación y relevos compartidos)",
+        "server: reglas de rutinas y relevos con aceptación bilateral (112 pruebas)"
       ]
     },
     {
