@@ -38,7 +38,7 @@ export function ContextMenu({ anchor, items, onClose }: { anchor: HTMLElement; i
     <div className="ctx open" onKeyDown={onKey}>
       <div className="ctx-bg" onClick={onClose} />
       <div className="ctx-card" ref={cardRef} aria-hidden="true" style={{ left: r.left, top: r.top, width: r.width }} />
-      <div className="glass ctx-menu" role="menu" ref={menuRef} style={{ left, top }}>
+      <div className="ctx-menu" role="menu" ref={menuRef} style={{ left, top }}>
         {items.map((it, i) => (
           <button type="button" role="menuitem" key={it.label} className={cx(it.danger && 'danger', it.danger && i > 0 && 'sep')} onClick={() => { onClose(); it.onSelect() }}>
             {it.label}<Icon name={it.icon} />

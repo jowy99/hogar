@@ -1,6 +1,12 @@
-:root{--bg:#F2F2F7;--surface:#FFFFFF;--fg:#000000;--muted:#6C6C70;--sep:rgb(60 60 67 / .14);--line:rgb(60 60 67 / .2);--accent:#7A2E5C;--accent-fg:#FFFFFF;--tint-bg:rgb(122 46 92 / .12);--warn:#A05A00;--glass:rgb(255 255 255 / .72);--glass-edge:rgb(255 255 255 / .9);--side:rgb(246 245 248 / .82);--fill:rgb(118 118 128 / .12);--press:rgb(0 0 0 / .06);--sw-ok:#248A3D;--sw-del:#C4001A;--ev:#2D6BD6;
- --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,system-ui,sans-serif;--text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;--num:var(--text);font-size:17px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
-@media (prefers-color-scheme:dark){:root{--bg:#000000;--surface:#1C1C1E;--fg:#FFFFFF;--muted:#98989F;--sep:rgb(84 84 88 / .5);--line:rgb(84 84 88 / .65);--accent:#E09AC4;--accent-fg:#1C1C1E;--tint-bg:rgb(224 154 196 / .18);--warn:#FFB340;--glass:rgb(40 40 44 / .66);--glass-edge:rgb(255 255 255 / .14);--side:rgb(30 30 33 / .82);--fill:rgb(118 118 128 / .24);--press:rgb(255 255 255 / .08);--ev:#6EA4FF;color-scheme:dark}}
+/*
+  Dirección visual «Mesa de casa» (aprobada el 12-11-2026, reviews/direcciones/retoque-12-nov.html).
+  Cálida y editorial: títulos en New York (serif del sistema de Apple, sin descargas), fondo crema,
+  ciruela como acento y terracota para las horas. Barra inferior opaca, acciones de texto en la
+  cabecera y sin vidrio. Contrastes comprobados (AA) en claro y en oscuro.
+*/
+:root{--bg:#F7F2EA;--surface:#FFFDF9;--fg:#2B2522;--muted:#73685E;--sep:#E9E0D4;--line:#E2D8CB;--accent:#7A2E5C;--accent-fg:#FFFFFF;--tint-bg:rgb(122 46 92 / .10);--terra:#A8481F;--warn:#9A4A00;--side:#EFE7DB;--fill:rgb(120 98 76 / .10);--press:rgb(60 40 20 / .06);--control:#8A7E72;--sw-ok:#2F7A3D;--sw-del:#B3261E;--ev:#A8481F;
+ --display:ui-serif,"New York","Iowan Old Style",Georgia,serif;--text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;--num:var(--text);font-size:17px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171411;--surface:#221D19;--fg:#F3ECE4;--muted:#B3A698;--sep:#352E28;--line:#3D352E;--accent:#E7A6CC;--accent-fg:#221D19;--tint-bg:rgb(231 166 204 / .14);--terra:#EE9A6C;--warn:#F2B35C;--side:#1D1915;--fill:rgb(243 236 228 / .08);--press:rgb(255 255 255 / .06);--control:#9C8F82;--ev:#EE9A6C;color-scheme:dark}}
 :root{--lg-tint:rgb(255 255 255 / .68);
   --lg-tint-strong:rgb(255 255 255 / .78);
   --lg-blur:blur(24px) saturate(190%) brightness(1.04);

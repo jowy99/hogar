@@ -1,0 +1,8 @@
+/* Hoy: una columna en móvil (cena, compra, día); en escritorio, el día a la izquierda y la cena y la compra a la derecha. */
+.today-grid{display:grid;grid-template-areas:"side" "main"}
+.today-side{grid-area:side;min-width:0}
+.today-main{grid-area:main;min-width:0}
+@media (min-width:1100px){
+  .today-grid{grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);grid-template-areas:"main side";column-gap:8px;align-items:start}
+  .today-side{position:sticky;top:64px}
+}

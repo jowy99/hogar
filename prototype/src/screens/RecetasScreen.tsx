@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
-import { EmptyState, GroupedSection, IconButton, LargeTitleHeader, ListRow, TextButton } from '../ui'
+import { EmptyState, GroupedSection, IconButton, LargeTitleHeader, ListRow, TextButton, HeaderButton } from '../ui'
 import { RecipeEditorSheet } from './RecipeEditorSheet'
 import { Icon } from '../ui'
 import './RecetasScreen.css'
@@ -34,12 +34,12 @@ export function RecetasScreen() {
 
   return (
     <>
-      <LargeTitleHeader title="Recetas" actions={<IconButton icon="plus" label="Nueva receta" onClick={() => setCreating(true)} />} />
+      <LargeTitleHeader title="Recetas" actions={<HeaderButton label="Añadir" hidden={{ after: 'receta' }} onClick={() => setCreating(true)} strong />} />
       <RecipeEditorSheet open={creating} onClose={() => setCreating(false)} onCreated={(id) => { location.hash = `recetas/${id}` }} />
       {s.recipes.length === 0 ? (
         <EmptyState text="Aún no hay recetas." action={<TextButton onClick={() => setCreating(true)}>Crear la primera</TextButton>} />
       ) : (
-        s.recipes.map((recipe) => {
+        <div className="group">{s.recipes.map((recipe) => {
           const photos = photosOf(s, recipe.id)
           const photo = photos[photos.length - 1]
           const photoUrl = photo ? s.photoUrls[photo.id] : undefined
@@ -52,12 +52,12 @@ export function RecetasScreen() {
               onClick={() => { location.hash = `recetas/${recipe.id}` }}
               leading={
                 photoUrl
-                  ? <span className="photo" style={{ width: 44, height: 44, borderRadius: 8, overflow: 'hidden' }}><img src={photoUrl} alt={recipe.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></span>
+                  ? <span className="photo thumb"><img src={photoUrl} alt="" /></span>
                   : <span className="kic"><Icon name="book" /></span>
               }
             />
           )
-        })
+        })}</div>
       )}
     </>
   )
@@ -84,10 +84,8 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
       <LargeTitleHeader
         title={recipe.name}
         subtitle={`${recipe.servings} raciones · ${recipe.minutes} min`}
-        actions={<>
-          <IconButton icon="pencil" label="Editar receta" onClick={() => setEditing(true)} />
-          <IconButton icon="close" label="Volver a Recetas" onClick={handleBack} />
-        </>}
+        leading={<HeaderButton label="Recetas" hidden={{ before: 'Volver a' }} onClick={handleBack} back />}
+        actions={<HeaderButton label="Editar" hidden={{ after: 'receta' }} onClick={() => setEditing(true)} strong />}
       />
       <RecipeEditorSheet open={editing} recipe={recipe} onClose={() => setEditing(false)} />
 

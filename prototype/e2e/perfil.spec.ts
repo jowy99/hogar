@@ -22,7 +22,7 @@ test('perfil de comensal: añadir una alergia con el teclado, aceptar una sugere
   await dialog.getByRole('button', { name: 'Intolerancia' }).click()
   await dialog.getByLabel('Estricta, ni trazas').uncheck()
   await field.press('Enter')
-  await expect(page.getByText('Intolerancia', { exact: true })).toBeVisible()
+  await expect(page.locator('main').getByText('Huevo')).toBeVisible()
 
   await page.getByRole('button', { name: 'Aceptar' }).click()
   await expect(page.getByText('Sugerencias de la app')).toHaveCount(0)

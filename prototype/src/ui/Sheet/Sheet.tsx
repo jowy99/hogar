@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
-import { IconButton } from '../IconButton/IconButton'
+import { HeaderButton } from '../HeaderButton/HeaderButton'
 import './Sheet.css'
 
 export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guardar', children }: { open: boolean; title: string; onCancel: () => void; onConfirm?: () => void; confirmLabel?: string; children: ReactNode }) {
@@ -17,12 +17,12 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
   return createPortal(
     <>
       <div className={cx('sheet-bg', open && 'open')} onClick={onCancel} />
-      <div ref={ref} className={cx('glass sheet', open && 'open')} role="dialog" aria-modal="true" aria-labelledby={id} inert={!open} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+      <div ref={ref} className={cx('sheet', open && 'open')} role="dialog" aria-modal="true" aria-labelledby={id} inert={!open} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
         <div className="grab" aria-hidden="true" />
         <div className="sheet-h">
-          <IconButton icon="close" label="Cancelar" onClick={onCancel} />
+          <HeaderButton label="Cancelar" onClick={onCancel} />
           <h3 id={id}>{title}</h3>
-          {onConfirm ? <IconButton icon="check" label={confirmLabel} onClick={onConfirm} accent /> : <span />}
+          {onConfirm ? <HeaderButton label={confirmLabel} onClick={onConfirm} strong /> : <span />}
         </div>
         <div className="sheet-body">{children}</div>
       </div>

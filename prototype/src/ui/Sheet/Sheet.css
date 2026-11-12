@@ -1,25 +1,25 @@
-.sheet-bg{position:fixed;inset:0;background:rgb(0 0 0 / .35);opacity:0;pointer-events:none;transition:opacity .45s;z-index:20}
+.sheet-bg{position:fixed;inset:0;background:rgb(30 20 10 / .28);opacity:0;pointer-events:none;transition:opacity .4s;z-index:20}
 .sheet-bg.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;top:max(58px,calc(env(safe-area-inset-top,0px) + 12px));z-index:21;color:var(--fg);font-family:var(--text);border-radius:18px 18px 0 0;visibility:hidden;transform:translateY(100%);transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s}
+.sheet{position:fixed;left:0;right:0;bottom:0;top:max(48px,calc(env(safe-area-inset-top,0px) + 12px));z-index:21;display:flex;flex-direction:column;color:var(--fg);font-family:var(--text);background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgb(40 25 10 / .12);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;transform:translateY(100%);transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s}
 .sheet.open{visibility:visible;transform:none;transition:transform .45s cubic-bezier(.32,.72,0,1)}
-.grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:6px auto 0}
-.sheet-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 16px 16px}
-.sheet-h h3{margin:0;font-size:17px;font-weight:600}
-.sheet-h .icon-btn:last-child{justify-self:end;background:var(--accent);color:var(--accent-fg);border-color:transparent}
-.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;min-height:46px;position:relative}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:6px auto 0;flex:none}
+.sheet-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:2px 12px 8px;flex:none;border-bottom:1px solid var(--line)}
+.sheet-h > :first-child{justify-self:start}
+.sheet-h > :last-child{justify-self:end}
+.sheet-h h3{margin:0;font-family:var(--display);font-size:18px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-body{flex:1;min-height:0;overflow-y:auto;padding:4px 0 24px;overscroll-behavior:contain}
+.sheet .group{background:var(--surface)}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;min-height:48px;position:relative}
 .frow:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--sep)}
-.frow input{flex:1;border:0;background:none;font:inherit;font-size:17px;color:var(--fg);padding:12px 0;outline:none}
+.frow input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:max(1rem,17px);color:var(--fg);padding:12px 0;outline:none}
 .frow input::placeholder{color:var(--muted)}
 .frow:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
 .frow .val{color:var(--muted)}
+.frow select,.frow input[type="time"],.frow input[type="date"],.frow input[type="number"]{border:0;background:var(--fill);color:var(--fg);font:inherit;font-size:16px;border-radius:8px;padding:6px 10px;min-height:36px;flex:none;width:auto;text-align:right}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{transition:none!important;animation:none!important}}
-.sheet-body{overflow-y:auto;max-height:calc(100% - 70px);padding-bottom:24px}
-.frow select,.frow input[type="time"],.frow input[type="date"],.frow input[type="number"]{border:0;background:var(--fill);color:var(--fg);font:inherit;font-size:16px;border-radius:8px;padding:6px 10px;min-height:34px;flex:none;width:auto;text-align:right}
-.sheet{left:8px;right:8px;bottom:8px;border-radius:34px;background:color-mix(in srgb,var(--bg) 92%,transparent);padding-bottom:env(safe-area-inset-bottom,0px)}
-.sheet .group{background:color-mix(in srgb,var(--surface) 85%,transparent)}
-.sheet-bg{background:rgb(0 0 0 / .18)}
-/* Escritorio: hoja centrada. Va al final para que no la pise la regla flotante de arriba. */
+/* Escritorio: hoja centrada con altura máxima y desplazamiento interno. */
 @media (min-width:900px){
-  .sheet{left:calc(50% - min(230px,50vw - 16px));right:auto;top:10vh;bottom:auto;width:min(460px,100vw - 32px);max-height:80vh;display:flex;flex-direction:column;border-radius:24px;padding-bottom:20px;box-shadow:0 20px 60px rgb(0 0 0 / .3)}
-  .sheet-body{flex:1;min-height:0;max-height:none}
+  .sheet{left:calc(50% - min(240px,50vw - 16px));right:auto;top:10vh;bottom:auto;width:min(480px,100vw - 32px);max-height:80vh;border-radius:20px;box-shadow:0 24px 60px rgb(40 25 10 / .25)}
+  .grab{display:none}
+  .sheet-h{padding-top:10px}
 }

@@ -18,3 +18,6 @@
 .ctx-menu{background:var(--lg-tint-strong);border-radius:22px;border:0}
 .ctx-menu button + button{border-top:.5px solid var(--sep)}
 .ctx-card{border-radius:18px}
+/* Mesa de casa: menú sólido sobre la tarjeta. */
+.ctx-menu{background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px rgb(40 25 10 / .18)}
+.ctx-bg{background:rgb(30 20 10 / .18);-webkit-backdrop-filter:none;backdrop-filter:none}

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('crear y editar una receta con todos sus campos (AC-07)', async ({ page }) => {
   await page.goto('/#recetas')
-  await page.getByRole('button', { name: 'Nueva receta' }).click()
+  await page.getByRole('button', { name: 'Añadir receta' }).click()
   const sheet = page.getByRole('dialog', { name: 'Nueva receta' })
   await expect(sheet.getByLabel('Nombre', { exact: true })).toBeFocused()
 

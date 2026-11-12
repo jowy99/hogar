@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { cx } from '../cx'
 import './LargeTitleHeader.css'
 
-export function LargeTitleHeader({ eyebrow, title, subtitle, actions }: { eyebrow?: string; title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+export function LargeTitleHeader({ eyebrow, title, subtitle, actions, leading }: { eyebrow?: string; title: string; subtitle?: ReactNode; actions?: ReactNode; leading?: ReactNode }) {
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40)
@@ -13,7 +13,7 @@ export function LargeTitleHeader({ eyebrow, title, subtitle, actions }: { eyebro
   return (
     <>
       <div className={cx('ios-top', scrolled && 'scrolled')}>
-        <div className="ios-nav"><span /><span className="ctitle" aria-hidden="true">{title}</span><span className="acts">{actions}</span></div>
+        <div className="ios-nav"><span className="lead">{leading}</span><span className="ctitle" aria-hidden="true">{title}</span><span className="acts">{actions}</span></div>
       </div>
       <header className="large">
         {eyebrow && <div className="eyebrow">{eyebrow}</div>}

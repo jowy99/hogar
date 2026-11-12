@@ -10,3 +10,4 @@
 .add-photo{color:var(--accent);cursor:pointer}
 .add-photo span{display:inline-flex;align-items:center;gap:8px}
 .add-photo svg{width:22px;height:22px}
+.photo.thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none}

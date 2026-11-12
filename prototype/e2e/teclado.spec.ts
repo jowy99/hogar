@@ -47,8 +47,8 @@ test.describe('teclado', () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('.ctx.open')).not.toBeVisible()
 
-    // 8. Re-abrir la hoja con el botón "Nueva tarea"
-    const newTaskBtn = page.getByRole('button', { name: 'Nueva tarea' })
+    // 8. Re-abrir la hoja con el botón "Añadir tarea"
+    const newTaskBtn = page.getByRole('button', { name: 'Añadir tarea' })
     await newTaskBtn.focus()
     await page.keyboard.press('Enter')
 
@@ -77,6 +77,6 @@ test('Tab recorre los botones principales (también en Safari/WebKit)', async ({
     })
     seen.add(label)
   }
-  for (const name of ['Ajustes', 'Nueva tarea', 'Semana']) expect([...seen]).toContain(name)
+  for (const name of ['Ajustes', 'Añadir tarea', 'Semana']) expect([...seen]).toContain(name)
   expect([...seen].some((l) => l.includes('Tareas'))).toBe(true)
 })

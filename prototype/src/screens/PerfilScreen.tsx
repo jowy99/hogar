@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { Banner, EmptyState, FormRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, SegmentedControl, Sheet, TextButton } from '../ui'
+import { Banner, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, SegmentedControl, Sheet, TextButton, HeaderButton } from '../ui'
 import { profileOf, saveProfile, useStore } from '../state/store'
 import type { DietaryRestriction, Taste } from '../core/model'
 import './PerfilScreen.css'
@@ -23,7 +23,7 @@ export function PerfilScreen({ memberId, onBack }: { memberId: string; onBack: (
   if (!member) {
     return (
       <>
-        <LargeTitleHeader title="Comensal" actions={<IconButton icon="close" label="Volver a Ajustes" onClick={onBack} />} />
+        <LargeTitleHeader title="Comensal" leading={<HeaderButton label="Ajustes" hidden={{ before: 'Volver a' }} onClick={onBack} back />} />
         <EmptyState text="Esta persona ya no está en el hogar." />
       </>
     )
@@ -54,7 +54,7 @@ export function PerfilScreen({ memberId, onBack }: { memberId: string; onBack: (
         eyebrow="Comensal"
         title={member.name}
         subtitle="Lo usan el menú, la compra y las propuestas."
-        actions={<IconButton icon="close" label="Volver a Ajustes" onClick={onBack} />}
+        leading={<HeaderButton label="Ajustes" hidden={{ before: 'Volver a' }} onClick={onBack} back />}
       />
 
       {!hasConsent && (

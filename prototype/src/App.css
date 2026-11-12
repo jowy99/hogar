@@ -1,9 +1,14 @@
 .content{flex:1;min-width:0;padding-bottom:24px}
 .shell{display:block}
 .shell > .side{display:none}
-@media (min-width:900px){.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100dvh}}
-@media (min-width:900px){.shell > .side{display:flex;position:sticky;top:0;height:calc(100dvh - 16px)}}
-@media (min-width:900px){.content{max-width:760px;width:100%;margin:0 auto;padding-top:12px}}
 .content > .tbtn,.content > section + .tbtn{margin:8px 32px 0}
-@media (max-width:899px){.shell{display:flex;flex-direction:column;min-height:100dvh}}
-@media (max-width:899px){.content{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:899px){
+  .shell{display:flex;flex-direction:column;min-height:100dvh}
+  .content{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:900px){
+  .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh}
+  .shell > .side{display:flex;position:sticky;top:0;height:100dvh}
+  .content{width:100%;max-width:760px;margin:0 auto;padding:8px 8px 40px}
+}
+@media (min-width:1100px){.content{max-width:1080px;padding-inline:24px}}

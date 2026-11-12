@@ -4,7 +4,7 @@ import './SegmentedControl.css'
 export function SegmentedControl<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
     <div
-      className="glass segctl"
+      className="segctl"
       role="group"
       aria-label={label}
       style={{ '--n': options.length, '--i': Math.max(0, options.findIndex((o) => o.value === value)) } as CSSProperties}

@@ -5,7 +5,7 @@ import './Sidebar.css'
 
 export function Sidebar<T extends string>({ title, items, value, onChange, footer }: { title: string; items: NavItem<T>[]; value: T; onChange: (v: T) => void; footer?: ReactNode }) {
   return (
-    <aside className="glass side">
+    <aside className="side">
       <p className="sh">{title}</p>
       <nav aria-label="Secciones">
         {items.map((it) => (

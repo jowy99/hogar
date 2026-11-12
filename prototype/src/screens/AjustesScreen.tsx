@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Banner, GroupedSection, IconButton, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
+import { Banner, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton, HeaderButton } from '../ui'
 import { useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
@@ -59,7 +59,7 @@ export function AjustesScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <>
-      <LargeTitleHeader title="Ajustes" actions={<IconButton icon="close" label="Cerrar" onClick={onBack} />} />
+      <LargeTitleHeader title="Ajustes" leading={<HeaderButton label="Hoy" hidden={{ before: 'Volver a' }} onClick={onBack} back />} />
 
       {s.sync.conflicts.map((c) => (
         <Banner key={c.operation.operationId} tone="warn" actions={<>

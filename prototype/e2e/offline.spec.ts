@@ -83,7 +83,7 @@ test.describe('offline', () => {
     await waitForApp(page)
 
     // 1. Crear una tarea "Prueba E2E" con la hoja
-    const newTaskBtn = page.getByRole('button', { name: 'Nueva tarea' })
+    const newTaskBtn = page.getByRole('button', { name: 'Añadir tarea' })
     await newTaskBtn.click()
 
     // 2. Esperar a que el diálogo esté abierto
@@ -95,7 +95,7 @@ test.describe('offline', () => {
     await titleInput.fill('Prueba E2E')
 
     // 4. Confirmar
-    const addBtn = page.getByRole('button', { name: 'Añadir tarea' })
+    const addBtn = page.getByRole('button', { name: 'Guardar tarea' })
     await addBtn.click()
 
     // 5. Esperar a que la tarea aparezca en la lista

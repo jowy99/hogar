@@ -20,7 +20,7 @@ export function NewTaskSheet({ open, onClose, defaultDate }: { open: boolean; on
   }
 
   return (
-    <Sheet open={open} title="Nueva tarea" onCancel={close} onConfirm={confirm} confirmLabel="Añadir tarea">
+    <Sheet open={open} title="Nueva tarea" onCancel={close} onConfirm={confirm} confirmLabel="Guardar tarea">
       <div className="group">
         <FormRow label="Título">
           <input id="nt-title" value={title} required autoComplete="off" enterKeyHint="done" aria-invalid={!!error} aria-describedby={error ? 'nt-err' : undefined} onChange={(e) => { setTitle(e.target.value); setError('') }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); confirm() } }} />

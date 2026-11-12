@@ -12,7 +12,7 @@
 .evbar{width:4px;align-self:stretch;border-radius:2px;background:var(--ev);flex:none;margin-left:10px;margin-right:10px}
 .kic{width:24px;display:grid;place-items:center;color:var(--accent);flex:none}
 .kic svg{width:20px;height:20px}
-.circle{width:24px;height:24px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--muted),transparent 30%);display:grid;place-items:center;flex:none;background:none;padding:0;transition:background-color .2s,border-color .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.circle{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--control);display:grid;place-items:center;flex:none;background:none;padding:0;transition:background-color .2s,border-color .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
 .circle:active{transform:scale(.85)}
 .circle svg{width:14px;height:14px;stroke-width:3;opacity:0}
 .done .circle{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
@@ -24,3 +24,6 @@
 .row:not(.task):not(:has(.kic,.evbar,.photo,.av:first-child)) .front::after{left:16px}
 .row .back{visibility:hidden}
 .row.sw .back{visibility:visible}
+.av{background:var(--tint-bg);color:var(--accent)}
+.evbar{background:var(--terra)}
+.row .front{min-height:52px}

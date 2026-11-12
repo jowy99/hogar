@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, EventRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar } from '../ui'
+import { EmptyState, EventRow, GroupedSection, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar, HeaderButton } from '../ui'
 import { addDays, dayLabel, longDate, TODAY, WEEK } from '../state/dates'
 import { audienceMembers, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
 import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
 import { Icon } from '../ui'
+import './HoyScreen.css'
 
 type View = 'hoy' | 'semana'
 
@@ -28,8 +29,8 @@ export function HoyScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
         title={view === 'hoy' ? 'Hoy' : 'Semana'}
         subtitle={subtitle}
         actions={<>
-          <IconButton icon="gear" label="Ajustes" onClick={onOpenSettings} />
-          <IconButton icon="plus" label="Nueva tarea" onClick={() => setSheet(true)} />
+          <HeaderButton label="Ajustes" onClick={onOpenSettings} />
+          <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />
         </>}
       />
       <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
@@ -76,29 +77,46 @@ function Today({ s }: { s: AppState }) {
   const events = visibleEvents(s).filter((e) => e.date === TODAY)
   const tasks = s.tasks.filter((t) => t.date === TODAY).sort(byTime)
 
+  const toBuy = s.shopping.filter((i) => !i.purchased)
+
   return (
-    <>
-      <h3 className="ghead">Cena</h3>
-      {dinner ? (
-        <MealCard
-          title={dinner.title}
-          meta={[`${dinner.servings} raciones`, recipe && `${recipe.minutes} min`].filter(Boolean).join(' · ')}
-          photoUrl={photo && s.photoUrls[photo.id]}
-          pending={photo?.status === 'local'}
-          onClick={() => { if (recipe) location.hash = `recetas/${recipe.id}` }}
-        />
-      ) : <EmptyState text="No hay cena planificada para hoy." />}
+    <div className="today-grid">
+      <section className="today-side" aria-labelledby="h-cena">
+        <h3 className="ghead" id="h-cena">Cena</h3>
+        {dinner ? (
+          <MealCard
+            title={dinner.title}
+            meta={[`${dinner.servings} raciones`, recipe && `${recipe.minutes} min`].filter(Boolean).join(' · ')}
+            photoUrl={photo && s.photoUrls[photo.id]}
+            pending={photo?.status === 'local'}
+            onClick={() => { if (recipe) location.hash = `recetas/${recipe.id}` }}
+          />
+        ) : <EmptyState text="No hay cena planificada para hoy." />}
 
-      {events.length > 0 && (
-        <GroupedSection header="Agenda">
-          {events.map((e) => <EventRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} />)}
-        </GroupedSection>
-      )}
+        <h3 className="ghead" id="h-compra">Falta comprar</h3>
+        <div className="group">
+          <ListRow
+            title={toBuy.length ? toBuy.slice(0, 4).map((i) => i.name).join(' · ') : 'Nada pendiente'}
+            subtitle={toBuy.length > 4 ? `y ${toBuy.length - 4} más` : undefined}
+            leading={<span className="kic"><Icon name="cart" /></span>}
+            link
+            onClick={() => { location.hash = 'compra' }}
+          />
+        </div>
+      </section>
 
-      {tasks.length > 0 ? (
-        <GroupedSection header="Tareas">{tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}</GroupedSection>
-      ) : <EmptyState text="Nada pendiente para hoy." />}
-    </>
+      <section className="today-main" aria-label="El día">
+        {events.length > 0 && (
+          <GroupedSection header="Agenda">
+            {events.map((e) => <EventRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} />)}
+          </GroupedSection>
+        )}
+
+        {tasks.length > 0 ? (
+          <GroupedSection header="Tareas">{tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}</GroupedSection>
+        ) : <EmptyState text="Nada pendiente para hoy." />}
+      </section>
+    </div>
   )
 }
 

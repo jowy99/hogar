@@ -4,7 +4,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .app{min-height:100dvh;display:flex;flex-direction:column}
 .app > *{flex-shrink:0}
-.photo{background:linear-gradient(135deg,#E8C27A,#C9772F 55%,#7B3E19)}
+.photo{background:linear-gradient(135deg,#E8C99A,#C98A52 55%,#8A4A26)}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sub{color:var(--muted);font-size:15px;display:block}
@@ -14,12 +14,7 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
 .accent-text{color:var(--accent)}
 .danger-text{color:var(--sw-del)}
 @media (prefers-color-scheme:dark){.danger-text{color:#FF6961}}
-.hint{margin:8px 32px 0;font-size:13px;color:var(--muted);line-height:1.4}
-.lg::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:var(--lg-shine);}
-.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
-  background:var(--lg-edge);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);}
-@media (prefers-reduced-transparency:reduce){.lg::before{display:none}}
+.hint{margin:8px 32px 0;font-size:14px;color:var(--muted);line-height:1.45;max-width:60ch}
 .form-error{color:var(--warn);font-weight:500}
+::selection{background:var(--tint-bg)}
+html{accent-color:var(--accent)}

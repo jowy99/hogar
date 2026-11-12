@@ -1,0 +1,7 @@
+.hbtn{appearance:none;border:0;background:none;margin:0;padding:10px 6px;min-height:44px;display:inline-flex;align-items:center;gap:2px;font-size:17px;font-weight:400;color:var(--accent);border-radius:10px;-webkit-tap-highlight-color:transparent}
+.hbtn.strong{font-weight:600}
+.hbtn:hover{background:var(--press)}
+.hbtn:active{opacity:.55}
+.hbtn.back{margin-left:-8px;padding-left:2px}
+.hbtn-chev{width:20px;height:20px;transform:scaleX(-1);stroke-width:2.4}
+.hbtn{white-space:nowrap}

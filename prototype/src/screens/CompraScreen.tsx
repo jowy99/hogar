@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { EmptyState, FormRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
+import { Banner, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton, HeaderButton } from '../ui'
 import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased } from '../state/store'
 import type { ShoppingItem } from '../core/model'
 import './CompraScreen.css'
@@ -59,15 +59,15 @@ export function CompraScreen() {
         title="Compra"
         subtitle={`${porComprar.length} por comprar`}
         actions={<>
-          <IconButton icon="fork" label="Actualizar desde el menú" onClick={() => setPlanOpen(true)} />
-          <IconButton icon="plus" label="Nuevo artículo" onClick={() => setSheet(true)} />
+          <HeaderButton label="Desde el menú" hidden={{ before: 'Actualizar' }} onClick={() => setPlanOpen(true)} />
+          <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} strong />
         </>}
       />
 
       {planChanges > 0 && (
-        <p className="hint" role="status">
-          El menú ha cambiado. <TextButton onClick={() => setPlanOpen(true)}>Revisar la compra prevista</TextButton>
-        </p>
+        <Banner actions={<TextButton onClick={() => setPlanOpen(true)}>Revisar la compra prevista</TextButton>}>
+          <span>El menú ha cambiado y hay {planChanges} {planChanges === 1 ? 'cambio' : 'cambios'} para la compra.</span>
+        </Banner>
       )}
 
       {porComprar.length > 0
