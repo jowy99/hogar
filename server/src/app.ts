@@ -3,6 +3,8 @@ import { validatePushRequest, validatePushResponse, validatePullResponse } from 
 import { processPush, type PushRequest } from './sync/push.ts';
 import { getPull, type PullResponse } from './sync/pull.ts';
 import type { Role } from './access.ts';
+import { canSee, canWrite } from './access.ts';
+import { stripJpegMetadata } from './attachments/strip.ts';
 
 export interface DB {
   query(text: string, params?: unknown[]): Promise<unknown[]>;
@@ -25,14 +27,31 @@ interface MembershipRow {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/heic'] as const;
+const MAX_SIZE = 5242880;
+
+/** Rol de la cuenta en el hogar, o null si no es miembro. */
+async function memberRole(db: DB, accountId: string, householdId: string): Promise<Role | null> {
+  const rows = (await db.query(
+    `SELECT role FROM memberships WHERE account_id = $1 AND household_id = $2`,
+    [accountId, householdId],
+  )) as { role: string }[];
+  return rows.length ? (rows[0].role as Role) : null;
+}
+
 export function buildApp({ db, minRetainedSeq = 0 }: { db: DB; minRetainedSeq?: number }): FastifyInstance {
   // La cabecera x-test-account es una identidad ficticia: nunca en producción (DEC-06 pendiente).
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Identidad de prueba desactivada en producción: falta proveedor de identidad (DEC-06).');
   }
-  const app = Fastify({ logger: process.env.LOG === '1' });
+  const app = Fastify({ logger: process.env.LOG === '1', bodyLimit: MAX_SIZE });
 
   app.decorate('db', db);
+
+  // Las fotos llegan como binario; el resto de rutas sigue con JSON.
+  app.addContentTypeParser(['image/jpeg', 'image/png', 'image/heic'], { parseAs: 'buffer' }, (_req, body, done) => {
+    done(null, body);
+  });
 
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
     if (request.url === '/health') return;
@@ -222,6 +241,226 @@ export function buildApp({ db, minRetainedSeq = 0 }: { db: DB; minRetainedSeq?: 
     );
 
     await reply.status(204).send();
+  });
+
+  // ── Attachment routes ──────────────────────────────────────────────────
+
+  app.post('/attachments', async (request: FastifyRequest, reply: FastifyReply) => {
+    const account = request.account as AccountRow;
+    const body = request.body as unknown as Record<string, unknown>;
+    
+    // Validate required fields
+    const attachmentId = body.attachmentId as string | undefined;
+    const householdId = body.householdId as string | undefined;
+    const recipeId = body.recipeId as string | undefined;
+    const mime = body.mime as string | undefined;
+    const size = body.size as number | undefined;
+
+    if (!attachmentId || !UUID_RE.test(attachmentId)) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+    if (!householdId || !UUID_RE.test(householdId)) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+    if (!recipeId || !UUID_RE.test(recipeId)) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+    if (!mime || !ALLOWED_MIMES.includes(mime as any)) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+    if (typeof size !== 'number' || size < 1 || size > MAX_SIZE) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+
+    // Sin membresía no se revela si la receta existe.
+    const role = await memberRole(db, account.id, householdId);
+    if (!role) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+    const viewer = { accountId: account.id, role };
+
+    // Check recipe exists and viewer can see it
+    const recipeRows = await db.query(
+      `SELECT id, type, version, data FROM entities WHERE id = $1 AND household_id = $2 AND type = 'recipe' AND deleted = FALSE`,
+      [recipeId, householdId]
+    );
+    if ((recipeRows as unknown[]).length === 0) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+    const recipe = recipeRows as { data: Record<string, unknown> }[];
+    const entity = { type: 'recipe', data: recipe[0].data };
+
+    if (!canSee(viewer, entity)) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+    if (!canWrite(viewer, entity, 'update')) {
+      await reply.status(403).send({ code: 'FORBIDDEN' });
+      return;
+    }
+
+    // Idempotent: if attachment already exists for same recipe, return current status
+    const existingRows = await db.query(
+      `SELECT status FROM attachments WHERE id = $1 AND recipe_id = $2`,
+      [attachmentId, recipeId]
+    );
+    const existing = existingRows as { status: string }[];
+    if (existing.length > 0) {
+      return { attachmentId, status: existing[0].status };
+    }
+
+    // Check if id exists for a different recipe → conflict
+    const otherRows = await db.query(
+      `SELECT 1 FROM attachments WHERE id = $1`,
+      [attachmentId]
+    );
+    if ((otherRows as unknown[]).length > 0) {
+      await reply.status(409).send({ code: 'INVALID_OPERATION_REUSE' });
+      return;
+    }
+
+    // Reserve the attachment
+    await db.query(
+      `INSERT INTO attachments (id, household_id, recipe_id, mime, size, status, created_by)
+       VALUES ($1, $2, $3, $4, $5, 'uploading', $6)`,
+      [attachmentId, householdId, recipeId, mime, size, account.id]
+    );
+
+    return { attachmentId, status: 'uploading' };
+  });
+
+  app.put('/attachments/:id/content', async (request: FastifyRequest, reply: FastifyReply) => {
+    const account = request.account as AccountRow;
+    const { id } = request.params as { id: string };
+    const body = request.body as Buffer;
+    
+    if (!UUID_RE.test(id)) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+
+    // Check attachment exists and viewer is the one who reserved it
+    const attachmentRows = await db.query(
+      `SELECT status, mime, size, created_by, household_id FROM attachments WHERE id = $1`,
+      [id]
+    );
+    const attachments = attachmentRows as { status: string; mime: string; size: number; created_by: string; household_id: string }[];
+    if (attachments.length === 0 || !(await memberRole(db, account.id, attachments[0].household_id))) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+    const attachment = attachments[0];
+
+    // Only the creator can upload
+    if (attachment.created_by !== account.id) {
+      await reply.status(403).send({ code: 'FORBIDDEN' });
+      return;
+    }
+
+    // If already available, idempotent — return 200 without changes
+    if (attachment.status === 'available') {
+      return { attachmentId: id, status: 'available' };
+    }
+
+    // Validate content-type matches reserved mime
+    const contentType = request.headers['content-type'];
+    if (contentType !== attachment.mime) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+
+    // Validate size matches
+    if (body.length !== attachment.size) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+
+    // Validate file signature
+    if (attachment.mime === 'image/jpeg') {
+      if (body.length < 4 || body[0] !== 0xFF || body[1] !== 0xD8 || body[2] !== 0xFF) {
+        await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+        return;
+      }
+    } else if (attachment.mime === 'image/png') {
+      const PNG_SIG = Buffer.from([0x89, 0x50, 0x4E, 0x47]);
+      if (body.length < 4 || !body.subarray(0, 4).equals(PNG_SIG)) {
+        await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+        return;
+      }
+    } else if (attachment.mime === 'image/heic') {
+      if (body.length < 8 || !Buffer.from('ftyp').equals(body.subarray(4, 8))) {
+        await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+        return;
+      }
+    }
+
+    // Quita la ubicación de los JPEG; un JPEG mal formado se rechaza.
+    let content: Buffer | null = body;
+    if (attachment.mime === 'image/jpeg') {
+      content = stripJpegMetadata(body);
+      if (!content) {
+        await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+        return;
+      }
+    }
+
+    // Save bytes and mark available
+    await db.query(
+      `UPDATE attachments SET bytes = $1, status = 'available' WHERE id = $2`,
+      [content, id]
+    );
+
+    return { attachmentId: id, status: 'available' };
+  });
+
+  app.get('/attachments/:id', async (request: FastifyRequest, reply: FastifyReply) => {
+    const account = request.account as AccountRow;
+    const { id } = request.params as { id: string };
+    
+    if (!UUID_RE.test(id)) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+
+    const attachmentRows = await db.query(
+      `SELECT a.bytes, a.mime, a.recipe_id, a.status, a.household_id, e.data
+       FROM attachments a
+       JOIN entities e ON e.id = a.recipe_id AND e.household_id = a.household_id AND e.type = 'recipe' AND e.deleted = FALSE
+       WHERE a.id = $1`,
+      [id]
+    );
+    const attachments = attachmentRows as { bytes: Buffer; mime: string; recipe_id: string; status: string; household_id: string; data: Record<string, unknown> }[];
+    if (attachments.length === 0 || attachments[0].status !== 'available') {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+
+    const attachment = attachments[0];
+
+    // Verify account is a member of the household
+    const role = await memberRole(db, account.id, attachment.household_id);
+    if (!role) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+    const viewer = { accountId: account.id, role };
+
+    const entity = { type: 'recipe', data: attachment.data };
+
+    if (!canSee(viewer, entity)) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+
+    reply.type(attachment.mime);
+    return attachment.bytes;
   });
 
   return app;
