@@ -64,6 +64,8 @@ export interface ShoppingItem {
   unit: string;
   purchased: boolean;
   source: 'manual' | 'menu';
+  /** Motivo para revisar una cantidad calculada desde el menú (unidad no medible, unidades incompatibles…). */
+  review?: string;
   version: number;
 }
 
