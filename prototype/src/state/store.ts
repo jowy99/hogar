@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Attachment, CalendarEvent, ConflictCurrent, DietaryRestriction, Entity, Meal, Member, MemberProfile, Recipe, ShoppingItem, Taste, Task } from '../core/model'
+import type { Attachment, CalendarEvent, ConflictCurrent, DietaryRestriction, Entity, Meal, Member, MealSuggestion, MemberProfile, Recipe, ShoppingItem, Taste, Task } from '../core/model'
 import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
 import { getAllEntities } from '../core/fixtures'
 import { HOGAR_ANA_ID, MEMBER_IDS } from '../core/ids'
@@ -16,6 +16,7 @@ import { getLastVerifiedAt } from '../core/storage/pullStore'
 import { compressImage } from './image'
 import { mergeShoppingList, planShopping } from '../core/shopping'
 import { canSeeEvent, type AudienceMember, type HouseholdRole } from '../core/audience'
+import { acceptOutcome, newSuggestion, respond } from '../core/suggestions'
 
 const SCOPE = HOGAR_ANA_ID
 const DEVICE_KEY = 'organizador-device-id'
@@ -45,6 +46,7 @@ export interface AppState {
   shopping: ShoppingItem[]
   attachments: Attachment[]
   profiles: MemberProfile[]
+  suggestions: MealSuggestion[]
   photoUrls: Record<string, string>
   sync: SyncStatus
   /** El servidor ha retirado el acceso a este hogar (P-08): la copia local ya se ha borrado. */
@@ -55,7 +57,7 @@ export interface AppState {
 }
 
 let state: AppState = {
-  ready: false, members: [], tasks: [], events: [], recipes: [], meals: [], shopping: [], attachments: [], profiles: [], photoUrls: {},
+  ready: false, members: [], tasks: [], events: [], recipes: [], meals: [], shopping: [], attachments: [], profiles: [], suggestions: [], photoUrls: {},
   sync: engine.status(), accessRevoked: false, copyExpired: false, error: null,
 }
 const listeners = new Set<() => void>()
@@ -78,9 +80,9 @@ function deviceId(): string {
 const dataOf = <T,>(list: Entity[]) => list.map((e) => e.data as T)
 
 async function reload(): Promise<void> {
-  const [members, tasks, events, recipes, meals, shopping, attachments, profiles, pending] = await Promise.all([
+  const [members, tasks, events, recipes, meals, shopping, attachments, profiles, suggestions, pending] = await Promise.all([
     repo.list('member'), repo.list('task'), repo.list('calendarEvent'), repo.list('recipe'),
-    repo.list('meal'), repo.list('shoppingItem'), repo.list('attachment'), repo.list('memberProfile'), repo.pendingOps(),
+    repo.list('meal'), repo.list('shoppingItem'), repo.list('attachment'), repo.list('memberProfile'), repo.list('mealSuggestion'), repo.pendingOps(),
   ])
   const atts = dataOf<Attachment>(attachments)
   const photoUrls = { ...state.photoUrls }
@@ -91,7 +93,7 @@ async function reload(): Promise<void> {
   }
   emit({
     members: dataOf(members), tasks: dataOf(tasks), events: dataOf(events), recipes: dataOf(recipes),
-    meals: dataOf(meals), shopping: dataOf(shopping), attachments: atts, profiles: dataOf(profiles), photoUrls,
+    meals: dataOf(meals), shopping: dataOf(shopping), attachments: atts, profiles: dataOf(profiles), suggestions: dataOf(suggestions), photoUrls,
     sync: { ...engine.status(), online: navigator.onLine, pending: pending.length },
   })
 }
@@ -101,7 +103,7 @@ export async function initStore(): Promise<void> {
   try {
     await repo.seedIfEmpty(seedEntities())
     if (REMOTE) emit({ copyExpired: isCopyExpired(await getLastVerifiedAt(), new Date()) })
-    for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile'] as const) {
+    for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile', 'mealSuggestion'] as const) {
       for (const e of await repo.list(type)) setEntity(e)
     }
     engine.subscribe((sync) => emit({ sync: { ...sync, online: navigator.onLine } }))
@@ -172,6 +174,35 @@ export const addEvent = (input: Omit<CalendarEvent, 'id' | 'version' | 'ownerId'
   run(() => saveCreate('calendarEvent', { ...input, ownerId: ME, id: crypto.randomUUID(), version: 1 }))
 export const updateEvent = (e: CalendarEvent, patch: Partial<CalendarEvent>) => run(() => saveUpdate('calendarEvent', e, patch))
 export const deleteEvent = (e: CalendarEvent) => run(() => saveDelete('calendarEvent', e))
+
+/* ---------- Sugerencias de menú (REQ-09) ---------- */
+/** Rol de esta cuenta en el hogar. */
+export function myRole(s: AppState): HouseholdRole {
+  const me = s.members.find((m) => m.id === ME)
+  return me ? ROLE[me.role] : 'minor'
+}
+export const suggestMeal = (meal: Meal, title: string, recipeId: string | null) =>
+  run(() => saveCreate('mealSuggestion', newSuggestion(meal, ME, title, recipeId, crypto.randomUUID())))
+
+/** Acepta y aplica a la comida en una sola transacción. Devuelve el motivo si hay que revisar antes (AC-09). */
+export async function acceptSuggestion(sug: MealSuggestion): Promise<string | null> {
+  const meal = state.meals.find((m) => m.id === sug.mealId)
+  if (!meal) return 'Esa comida ya no está en el menú.'
+  const outcome = acceptOutcome(meal, sug)
+  if (outcome.kind === 'needs_review') return outcome.reason
+  await run(async () => {
+    const nextMeal: Meal = { ...meal, ...outcome.mealPatch, version: meal.version + 1 }
+    const nextSug: MealSuggestion = { ...sug, ...outcome.suggestionPatch, version: sug.version + 1 }
+    await repo.saveBatch([
+      { entity: { type: 'meal', data: nextMeal }, op: updateOp(SCOPE, meal.id, 'meal', meal.version, nextMeal) },
+      { entity: { type: 'mealSuggestion', data: nextSug }, op: updateOp(SCOPE, sug.id, 'mealSuggestion', sug.version, nextSug) },
+    ])
+  })
+  return null
+}
+export const respondSuggestion = (sug: MealSuggestion, action: 'dismiss' | 'more' | 'reply', text?: string) =>
+  run(() => saveUpdate('mealSuggestion', sug, respond(sug, action, text)))
+export const withdrawSuggestion = (sug: MealSuggestion) => run(() => saveDelete('mealSuggestion', sug))
 
 /* ---------- Compra ---------- */
 export const togglePurchased = (i: ShoppingItem) => run(async () => {
