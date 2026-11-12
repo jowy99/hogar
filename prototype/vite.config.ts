@@ -4,10 +4,13 @@ import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8'))
+const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf-8'))
+// Ruta donde se publica la app. Por defecto la raíz; para una subcarpeta: APP_BASE=/hogar/ npm run build
+const BASE = process.env.APP_BASE ?? '/'
 const BUILD_TIME = new Date().toISOString().slice(0, 19).replace('T', ' ')
 
 export default defineConfig({
+  base: BASE,
   plugins: [
     react(),
     VitePWA({
@@ -19,7 +22,8 @@ export default defineConfig({
         description: 'Organiza tu hogar: tareas, menú, compra y recetas.',
         lang: 'es',
         display: 'standalone',
-        start_url: '/',
+        start_url: BASE,
+        scope: BASE,
         background_color: '#F2F2F7',
         theme_color: '#F2F2F7',
         icons: [
@@ -42,7 +46,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        navigateFallback: '/index.html',
+        navigateFallback: `${BASE}index.html`,
         globPatterns: ['**/*.{js,css,html,svg,png,ico,xml}'],
       },
     }),

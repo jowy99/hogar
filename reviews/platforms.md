@@ -62,6 +62,7 @@ Los siguientes escenarios se ejecutaron con Playwright y **no sustituyen** a la 
 | La cola sobrevive a recargas con service worker (crear tarea, esperar SW, recargar dos veces, verificar que la tarea persiste y la cola sigue activa) | WebKit iPhone 15 Pro (393 × 852) | ✅ 7 assertions OK |
 | La cola sobrevive a recargas con service worker (mismo flujo) | Chromium Pixel 7 (412 × 892) | ✅ 7 assertions OK |
 | Navegación por teclado (Tab → fila, foco en círculo, toggle con Espacio, menú contextual con clic derecho, sheet con Enter, cierre con Escape y clic en overlay) | Chromium Pixel 7 (412 × 892) | ✅ 10 assertions OK |
+| Actualización con cambios sin enviar: se publica un build nuevo en la misma URL, aparece «Nueva versión disponible», se actualiza y el cambio sigue pendiente (AC-18) | Chromium Pixel 7 y WebKit iPhone 15 Pro | ✅ |
 
 **Limitaciones de la simulación:**
 
@@ -72,6 +73,8 @@ Los siguientes escenarios se ejecutaron con Playwright y **no sustituyen** a la 
 - Los safe-area-inset y la notch del iPhone 17 Pro real pueden no replicarse con exactitud en el viewport simulado del iPhone 15 Pro.
 
 ## Cómo servir la app por HTTPS
+
+Instrucciones completas, paquete listo para subir y configuración del servidor: [`prototype/DESPLIEGUE.md`](../prototype/DESPLIEGUE.md).
 
 La PWA requiere HTTPS para que el service worker se registre y las funciones offline funcionen.
 
