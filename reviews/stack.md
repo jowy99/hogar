@@ -15,7 +15,7 @@ Se adelanta a petición del usuario. Las tareas TASK-001 (prototipo) y TASK-002 
 
 | Fuente | Qué demuestra | Qué NO demuestra |
 |--------|---------------|-------------------|
-| Tests unitarios del núcleo (`npm run check`: 84 tests en 6 archivos) | Modelos, operaciones, sincronización simulada y persistencia en `fake-indexeddb` funcionan según lo esperado. | Comportamiento en IndexedDB real de Safari/iOS. |
+| Tests unitarios del núcleo (`npm run check`: 84 tests en 9 archivos) | Modelos, operaciones, sincronización simulada y persistencia en `fake-indexeddb` funcionan según lo esperado. | Comportamiento en IndexedDB real de Safari/iOS. |
 | Tests E2E con Playwright (Chromium Pixel 7 y WebKit iPhone 15 Pro, 10 pruebas, 5 por navegador) | Persistencia sin red con foto, cola tras recargas con service worker, navegación por teclado y actualización de app. | Comportamiento en Safari real del iPhone 17 Pro (service worker, persistencia, táctil). |
 | Fallo real de WebKit encontrado en prototipo | `addPhoto` cerraba la transacción de IndexedDB al leer el Blob dentro de ella; `fake-indexeddb` no lo detectaba. Sirve como lección para la implementación real. | Que no habrá otros fallos específicos de Safari. |
 | Paquete de despliegue (`organizador-hogar.zip`) | El build de Vite + Workbox genera `sw.js`, `manifest.webmanifest` y assets precacheados (~280 KB) listos para servir por HTTPS. | Que el servidor del usuario servirá correctamente todos los cabeceras y MIME types. |
