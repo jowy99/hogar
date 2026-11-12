@@ -18,3 +18,9 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Sin comprobar:** iPhone real instalado desde la pantalla de inicio, Mac, Windows y Android (guion en `reviews/platforms.md`). Requiere publicar `prototype/dist/` en un servidor HTTPS.
 - **Pendiente conocido:** el servidor simulado vive en memoria y se reconstruye al recargar.
 - **Siguiente responsable:** usuario (publicar y probar en iPhone) → frontend (corregir hallazgos).
+
+## Estado · 12 nov 2026
+- Rama de trabajo `feat/task-001-prototipo`; un commit por bloque revisado.
+- `TASK-002` en revisión: `reviews/privacy-and-access.md` (matriz P-01a…P-15 y requisitos para altas reales). Documental.
+- `TASK-003` en curso, adelantada a petición del usuario: `contracts/` (JSON Schema de CON-01 a CON-05, 31 fixtures, tipos TypeScript generados) y `reviews/stack.md` (propuesta pendiente de la prueba en iPhone). Arranque en `README.md`.
+- Decisiones del usuario pendientes: prueba en iPhone (`TASK-001`), `Q-08`, `Q-09`, `Q-15`, `Q-16`.
