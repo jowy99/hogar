@@ -8,3 +8,10 @@
 
 ## Riesgo conocido · lectura incremental
 `GET /sync/pull` devuelve `removed` con `reason: 'revoked'` (solo tipo e id, sin datos) para cualquier entidad que cambie y ya no sea visible para la cuenta. Como el servidor no guarda qué vio cada dispositivo, también lo hace con entidades que esa cuenta nunca vio: deja ver que existe algo nuevo que no puede leer (el identificador y el momento), aunque no su contenido. Para cerrarlo hace falta registrar lo entregado a cada dispositivo o comparar con la audiencia anterior en la fila de `changes`. Se revisará en `TASK-009`.
+
+## Configuración
+
+| Variable | Uso | Por defecto |
+| --- | --- | --- |
+| `CORS_ORIGINS` | Orígenes de la PWA admitidos, separados por comas. | `http://localhost:5173,http://localhost:4173` |
+| `LOG` | `1` activa el registro de peticiones. | desactivado |

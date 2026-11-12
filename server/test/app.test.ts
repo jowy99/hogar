@@ -82,3 +82,30 @@ test('cabecera con un valor que no es UUID → 401 sin error de base de datos', 
   await app.close();
   await db.close();
 });
+
+test('CORS: origen de la PWA admitido en la comprobación previa y en la respuesta; otro origen no', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db, corsOrigins: ['https://pwa.ejemplo.test'] });
+  const ana = 'a1a1a1a1-0000-0000-0000-000000000001';
+
+  const pre = await app.inject({
+    method: 'OPTIONS',
+    url: '/sync/push',
+    headers: { origin: 'https://pwa.ejemplo.test', 'access-control-request-method': 'POST' },
+  });
+  assert.strictEqual(pre.statusCode, 204);
+  assert.strictEqual(pre.headers['access-control-allow-origin'], 'https://pwa.ejemplo.test');
+  assert.match(String(pre.headers['access-control-allow-headers']), /x-test-account/);
+
+  const me = await app.inject({ method: 'GET', url: '/me', headers: { origin: 'https://pwa.ejemplo.test', 'x-test-account': ana } });
+  assert.strictEqual(me.statusCode, 200);
+  assert.strictEqual(me.headers['access-control-allow-origin'], 'https://pwa.ejemplo.test');
+
+  const other = await app.inject({ method: 'OPTIONS', url: '/sync/push', headers: { origin: 'https://otro.test' } });
+  assert.strictEqual(other.headers['access-control-allow-origin'], undefined);
+  assert.strictEqual(other.headers['access-control-allow-headers'], undefined);
+
+  await app.close();
+  await db.close();
+});

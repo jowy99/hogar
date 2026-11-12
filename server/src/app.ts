@@ -39,7 +39,13 @@ async function memberRole(db: DB, accountId: string, householdId: string): Promi
   return rows.length ? (rows[0].role as Role) : null;
 }
 
-export function buildApp({ db, minRetainedSeq = 0 }: { db: DB; minRetainedSeq?: number }): FastifyInstance {
+/** Orígenes de la PWA admitidos por CORS: CORS_ORIGINS separados por comas o los de desarrollo. */
+const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'];
+
+export function buildApp({ db, minRetainedSeq = 0, corsOrigins }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[] }): FastifyInstance {
+  const allowedOrigins = new Set(
+    corsOrigins ?? (process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()) : DEFAULT_ORIGINS),
+  );
   // La cabecera x-test-account es una identidad ficticia: nunca en producción (DEC-06 pendiente).
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Identidad de prueba desactivada en producción: falta proveedor de identidad (DEC-06).');
@@ -53,8 +59,26 @@ export function buildApp({ db, minRetainedSeq = 0 }: { db: DB; minRetainedSeq?: 
     done(null, body);
   });
 
+  // CORS: solo orígenes conocidos; la comprobación previa no necesita identidad.
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
-    if (request.url === '/health') return;
+    const origin = request.headers.origin;
+    if (origin && allowedOrigins.has(origin)) {
+      reply.header('access-control-allow-origin', origin);
+      reply.header('vary', 'Origin');
+    }
+  });
+  app.options('*', async (request: FastifyRequest, reply: FastifyReply) => {
+    const origin = request.headers.origin;
+    if (origin && allowedOrigins.has(origin)) {
+      reply.header('access-control-allow-methods', 'GET, POST, PUT, DELETE');
+      reply.header('access-control-allow-headers', 'content-type, x-test-account');
+      reply.header('access-control-max-age', '600');
+    }
+    await reply.status(204).send();
+  });
+
+  app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
+    if (request.url === '/health' || request.method === 'OPTIONS') return;
 
     const accountId = request.headers['x-test-account'] as string | undefined;
     if (!accountId || !UUID_RE.test(accountId)) {
