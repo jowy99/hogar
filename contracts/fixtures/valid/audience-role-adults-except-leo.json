@@ -1,0 +1,7 @@
+{
+  "household": false,
+  "roles": ["adult", "admin"],
+  "accounts": [],
+  "excluded": ["e1e1e1e1-0000-0000-0000-000000000003"],
+  "onlyMe": false
+}

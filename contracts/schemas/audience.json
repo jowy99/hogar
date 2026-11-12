@@ -11,8 +11,14 @@
       "type": "array",
       "items": {
         "type": "string",
-        "format": "uuid"
-      }
+        "enum": [
+          "admin",
+          "adult",
+          "minor"
+        ]
+      },
+      "uniqueItems": true,
+      "description": "Roles del hogar que ven el elemento (no son cuentas)."
     },
     "accounts": {
       "type": "array",

@@ -5,7 +5,10 @@
  */
 export interface Audience {
   household: boolean;
-  roles: string[];
+  /**
+   * Roles del hogar que ven el elemento (no son cuentas).
+   */
+  roles: ("admin" | "adult" | "minor")[];
   accounts: string[];
   excluded: string[];
   onlyMe: boolean;
