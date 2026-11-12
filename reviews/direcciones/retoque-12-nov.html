@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retoque visual · 3 direcciones</title>
+<style>
+  :root { color-scheme: light; --page:#ECEAE6; --ink:#1d1b19; --muted:#6b6560; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  .wrap { max-width:1500px; margin:0 auto; padding:32px 24px 80px; }
+  h1 { font:700 2rem/1.1 ui-serif, "New York", Georgia, serif; margin:0 0 6px; }
+  .intro { color:var(--muted); max-width:70ch; margin:0 0 28px; }
+  .dir { background:#fff; border-radius:24px; padding:24px; margin-bottom:28px; box-shadow:0 1px 3px rgb(0 0 0 / .06); }
+  .dir header h2 { margin:0; font-size:1.35rem; }
+  .dir header p { margin:4px 0 0; color:var(--muted); max-width:90ch; }
+  .tag { display:inline-block; font-size:.75rem; font-weight:600; padding:2px 8px; border-radius:99px; background:#1d1b19; color:#fff; margin-left:8px; vertical-align:middle; }
+  .row { display:flex; gap:24px; align-items:flex-start; margin-top:20px; flex-wrap:wrap; }
+  .phone { width:320px; height:640px; border-radius:40px; overflow:hidden; position:relative; flex:none; border:8px solid #111; }
+  .desk { flex:1 1 640px; min-width:0; height:520px; border-radius:14px; overflow:hidden; border:1px solid #d8d4cf; position:relative; }
+  .notes { flex:1 1 260px; font-size:.92rem; }
+  .notes ul { margin:8px 0 0; padding-left:18px; } .notes li { margin:4px 0; }
+  .ph-scroll { position:absolute; inset:0 0 64px 0; overflow:hidden; padding:44px 16px 0; }
+  .tabbar { position:absolute; left:0; right:0; bottom:0; height:64px; display:flex; justify-content:space-around; align-items:flex-start; padding-top:8px; font-size:10px; }
+  .tabbar span { display:grid; justify-items:center; gap:2px; width:56px; }
+  .tabbar i { width:22px; height:22px; border-radius:6px; display:block; }
+  .photo { height:118px; border-radius:14px; background:linear-gradient(135deg,#e9c98a,#c87634 55%,#7a3d16); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+  /* ── A · Mesa de casa ── */
+  .A { --bg:#F7F2EA; --card:#FFFDF9; --ink:#2B2522; --mut:#7A6F66; --acc:#7A2E5C; --terra:#B4532A; --line:#E6DDD1; background:var(--bg); color:var(--ink); }
+  .A .serif { font-family: ui-serif, "New York", Georgia, serif; }
+  .A .top { display:flex; justify-content:space-between; align-items:baseline; }
+  .A .date { font-size:12px; color:var(--terra); font-weight:600; letter-spacing:.02em; }
+  .A h3 { font:700 34px/1 ui-serif, "New York", Georgia, serif; margin:2px 0 14px; letter-spacing:-.01em; }
+  .A .act { color:var(--acc); font-weight:600; font-size:15px; }
+  .A .sec { font:600 15px/1.2 ui-serif, "New York", Georgia, serif; margin:18px 0 8px; display:flex; justify-content:space-between; }
+  .A .sec small { font:500 13px -apple-system, system-ui; color:var(--acc); }
+  .A .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .A .meal { display:grid; grid-template-columns:96px 1fr; gap:12px; padding:10px; align-items:center; }
+  .A .meal .photo { height:72px; border-radius:10px; }
+  .A .meal b { font:600 17px/1.2 ui-serif, "New York", Georgia, serif; display:block; }
+  .A .li { display:flex; gap:10px; padding:11px 12px; border-top:1px solid var(--line); align-items:center; font-size:15px; }
+  .A .li:first-child { border-top:0; }
+  .A .dot { width:20px; height:20px; border-radius:50%; border:1.5px solid #B9AEA3; flex:none; }
+  .A .time { font-variant-numeric:tabular-nums; color:var(--terra); font-weight:600; width:42px; font-size:13px; }
+  .A .who { margin-left:auto; font-size:12px; color:var(--mut); }
+  .A .tabbar { background:var(--card); border-top:1px solid var(--line); color:var(--mut); }
+  .A .tabbar i { background:#D9CFC4; } .A .tabbar .on { color:var(--acc); font-weight:600; } .A .tabbar .on i { background:var(--acc); }
+  .A.desk { display:grid; grid-template-columns:200px 1fr 1fr; }
+  .A .side { background:#EFE7DB; padding:20px 14px; font-size:14px; }
+  .A .side b { font:700 18px ui-serif, "New York", Georgia, serif; display:block; margin-bottom:14px; }
+  .A .side div { padding:7px 10px; border-radius:8px; } .A .side .on { background:var(--card); color:var(--acc); font-weight:600; }
+  .A .col { padding:22px 20px; overflow:hidden; }
+
+  /* ── B · Colores por área ── */
+  .B { --bg:#F2F2F7; --card:#fff; --ink:#000; --mut:#6C6C70; --sep:#E5E5EA; --tareas:#0A63D6; --menu:#C2410C; --compra:#15803D; --recetas:#7A2E5C; --agenda:#6D28D9; background:var(--bg); color:var(--ink); }
+  .B .nav { display:flex; justify-content:space-between; font-size:15px; color:var(--tareas); margin-bottom:4px; }
+  .B h3 { font:700 32px/1.05 -apple-system, system-ui; margin:0 0 12px; }
+  .B .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .B .tile { background:var(--card); border-radius:14px; padding:10px 12px; display:grid; grid-template-columns:auto 1fr; gap:2px 10px; }
+  .B .tile i { width:30px; height:30px; border-radius:50%; grid-row:span 2; display:grid; place-items:center; color:#fff; font-style:normal; font-weight:700; font-size:14px; }
+  .B .tile b { font-size:22px; line-height:1; text-align:right; } .B .tile span { grid-column:1 / -1; font-size:13px; color:var(--mut); font-weight:600; }
+  .B .sec { font:700 19px -apple-system, system-ui; margin:18px 0 8px; display:flex; justify-content:space-between; align-items:baseline; }
+  .B .sec small { font:400 15px -apple-system, system-ui; }
+  .B .card { background:var(--card); border-radius:12px; overflow:hidden; }
+  .B .li { display:flex; gap:10px; padding:11px 12px; align-items:center; font-size:15px; border-top:.5px solid var(--sep); }
+  .B .li:first-child { border-top:0; }
+  .B .ring { width:20px; height:20px; border-radius:50%; border:2px solid var(--tareas); flex:none; }
+  .B .bar { width:4px; align-self:stretch; border-radius:2px; background:var(--agenda); }
+  .B .tabbar { background:rgb(249 249 249 / .97); border-top:.5px solid #C6C6C8; color:#8E8E93; }
+  .B .tabbar i { background:#C7C7CC; border-radius:50%; } .B .tabbar .on { color:var(--tareas); } .B .tabbar .on i { background:var(--tareas); }
+  .B.desk { display:grid; grid-template-columns:220px 300px 1fr; }
+  .B .side { background:#E9E9EE; padding:16px 12px; }
+  .B .side .tiles { grid-template-columns:1fr 1fr; gap:8px; } .B .side .tile b { font-size:18px; }
+  .B .list { background:#fff; border-right:.5px solid var(--sep); padding:16px 14px; }
+  .B .detail { padding:22px; }
+
+  /* ── C · Familia redondeada ── */
+  .C { --bg:#FBF8FF; --card:#fff; --ink:#1F1A2E; --mut:#6E6782; --acc:#6B3FD4; --ana:#FFD9C7; --leo:#CDEBDD; --nora:#DCD3FF; background:var(--bg); color:var(--ink); font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
+  .C h3 { font:800 32px/1.05 ui-rounded, "SF Pro Rounded", system-ui; margin:6px 0 4px; }
+  .C .hi { color:var(--mut); font-size:14px; margin-bottom:12px; }
+  .C .chips { display:flex; gap:6px; margin-bottom:6px; } .C .chip { padding:4px 10px; border-radius:99px; font-size:13px; font-weight:600; }
+  .C .card { background:var(--card); border-radius:22px; padding:12px; margin-top:12px; box-shadow:0 2px 0 #ECE6F7; }
+  .C .card h4 { margin:0 0 8px; font-size:15px; display:flex; justify-content:space-between; }
+  .C .card h4 small { color:var(--acc); font-weight:700; }
+  .C .meal .photo { height:92px; border-radius:16px; margin-bottom:8px; }
+  .C .li { display:flex; gap:10px; align-items:center; padding:8px 4px; font-size:15px; }
+  .C .av { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; flex:none; }
+  .C .box { width:22px; height:22px; border-radius:8px; border:2.5px solid #CFC6E6; flex:none; }
+  .C .tabbar { background:var(--card); border-radius:22px 22px 0 0; box-shadow:0 -1px 0 #ECE6F7; color:var(--mut); }
+  .C .tabbar i { background:#E4DDF5; border-radius:9px; } .C .tabbar .on { color:var(--acc); font-weight:700; } .C .tabbar .on i { background:var(--acc); }
+  .C.desk { display:grid; grid-template-columns:190px 1fr; }
+  .C .side { padding:20px 12px; } .C .side div { padding:8px 12px; border-radius:14px; font-weight:600; font-size:14px; } .C .side .on { background:var(--acc); color:#fff; }
+  .C .grid { padding:20px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-content:start; }
+  .C .grid .card { margin:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Retoque visual: tres direcciones</h1>
+  <p class="intro">Todas quitan los botones flotantes y la barra de vidrio: las acciones van en la cabecera, junto al título, y la barra inferior es opaca, como en las apps de Apple. Todas usan solo fuentes del sistema, sin descargas, y tendrán modo oscuro. Lo que cambia es la personalidad y cómo se aprovecha el escritorio. Los datos son ficticios.</p>
+
+  <!-- ─────────── A ─────────── -->
+  <section class="dir" aria-labelledby="a-t">
+    <header><h2 id="a-t">A · Mesa de casa <span class="tag">Recomendada</span></h2>
+      <p>Cálida y editorial, como una libreta de cocina bien cuidada. Títulos en New York (la serif de Apple), fondo crema, ciruela y terracota. Las horas, en terracota, ordenan el día.</p></header>
+    <div class="row">
+      <div class="phone A" role="img" aria-label="Móvil, dirección A">
+        <div class="ph-scroll">
+          <div class="top"><span class="date">MIÉRCOLES 11</span><span class="act">Añadir</span></div>
+          <h3>Hoy en casa</h3>
+          <div class="sec">Cena <small>Ver receta</small></div>
+          <div class="card meal"><div class="photo"></div><div><b>Ensalada templada de legumbres</b><span style="font-size:13px;color:var(--mut)">3 raciones · 25 min</span></div></div>
+          <div class="sec">El día</div>
+          <div class="card">
+            <div class="li"><span class="time">10:00</span><span class="dot"></span>Limpiar el baño<span class="who">Ana</span></div>
+            <div class="li"><span class="time">17:30</span><span style="width:20px;height:20px;border-radius:5px;background:#B4532A;flex:none"></span>Dentista de Nora<span class="who">Ana y Leo</span></div>
+            <div class="li"><span class="time">—</span><span class="dot"></span>Ordenar el escritorio<span class="who">Nora</span></div>
+          </div>
+        </div>
+        <nav class="tabbar"><span class="on"><i></i>Hoy</span><span><i></i>Tareas</span><span><i></i>Menú</span><span><i></i>Compra</span><span><i></i>Recetas</span></nav>
+      </div>
+      <div class="desk A" role="img" aria-label="Escritorio, dirección A">
+        <div class="side"><b>Hogar Ana</b><div class="on">Hoy</div><div>Tareas</div><div>Menú</div><div>Compra</div><div>Recetas</div><div>Ajustes</div></div>
+        <div class="col"><div class="top"><span class="date">MIÉRCOLES 11 DE NOVIEMBRE</span><span class="act">Añadir</span></div><h3>Hoy en casa</h3>
+          <div class="card"><div class="li"><span class="time">10:00</span><span class="dot"></span>Limpiar el baño<span class="who">Ana</span></div><div class="li"><span class="time">17:30</span><span style="width:20px;height:20px;border-radius:5px;background:#B4532A"></span>Dentista de Nora<span class="who">Ana y Leo</span></div><div class="li"><span class="time">—</span><span class="dot"></span>Ordenar el escritorio<span class="who">Nora</span></div></div></div>
+        <div class="col" style="background:#FBF7F0"><div class="sec">Cena de hoy</div><div class="card"><div class="photo" style="height:160px;border-radius:0"></div><div style="padding:12px"><b class="serif" style="font-size:20px">Ensalada templada de legumbres</b></div></div>
+          <div class="sec">Falta comprar <small>5</small></div><div class="card"><div class="li">Pan · Leche · Huevos…</div></div></div>
+      </div>
+      <div class="notes"><strong>Qué cambia</strong><ul><li>Personalidad: serif en títulos y cálidos de cocina.</li><li>Acciones como texto en la cabecera («Añadir»).</li><li>Barra inferior opaca y sobria.</li><li>Escritorio en dos columnas: el día a la izquierda; la cena y la compra a la derecha.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ─────────── B ─────────── -->
+  <section class="dir" aria-labelledby="b-t">
+    <header><h2 id="b-t">B · Colores por área</h2>
+      <p>La más nativa: como Recordatorios o Salud. Cada área tiene su color (Tareas azul, Menú naranja, Compra verde, Recetas ciruela, Agenda violeta) y Hoy abre con mosaicos de resumen.</p></header>
+    <div class="row">
+      <div class="phone B" role="img" aria-label="Móvil, dirección B">
+        <div class="ph-scroll">
+          <div class="nav"><span>Ajustes</span><span>+ Añadir</span></div>
+          <h3>Hoy</h3>
+          <div class="tiles">
+            <div class="tile"><i style="background:var(--tareas)">✓</i><b>3</b><span>Tareas</span></div>
+            <div class="tile"><i style="background:var(--agenda)">●</i><b>1</b><span>Agenda</span></div>
+            <div class="tile"><i style="background:var(--menu)">◆</i><b>1</b><span>Cena</span></div>
+            <div class="tile"><i style="background:var(--compra)">■</i><b>5</b><span>Compra</span></div>
+          </div>
+          <div class="sec" style="color:var(--agenda)">Agenda</div>
+          <div class="card"><div class="li"><span class="bar"></span>Dentista de Nora · 17:30</div></div>
+          <div class="sec" style="color:var(--tareas)">Tareas <small style="color:var(--tareas)">Ver todas</small></div>
+          <div class="card"><div class="li"><span class="ring"></span>Limpiar el baño</div><div class="li"><span class="ring"></span>Ordenar el escritorio</div></div>
+        </div>
+        <nav class="tabbar"><span class="on"><i></i>Hoy</span><span><i></i>Tareas</span><span><i></i>Menú</span><span><i></i>Compra</span><span><i></i>Recetas</span></nav>
+      </div>
+      <div class="desk B" role="img" aria-label="Escritorio, dirección B">
+        <div class="side"><div class="tiles"><div class="tile"><i style="background:var(--tareas)">✓</i><b>3</b><span>Tareas</span></div><div class="tile"><i style="background:var(--menu)">◆</i><b>14</b><span>Menú</span></div><div class="tile"><i style="background:var(--compra)">■</i><b>5</b><span>Compra</span></div><div class="tile"><i style="background:var(--recetas)">▲</i><b>3</b><span>Recetas</span></div></div></div>
+        <div class="list"><div class="sec" style="color:var(--tareas);margin-top:0">Tareas</div><div class="card"><div class="li"><span class="ring"></span>Limpiar el baño</div><div class="li"><span class="ring"></span>Ordenar el escritorio</div><div class="li"><span class="ring"></span>Sacar la basura</div></div></div>
+        <div class="detail"><h3>Limpiar el baño</h3><div class="card"><div class="li">Miércoles 11 · 10:00</div><div class="li">45 minutos</div><div class="li">Responsable: Ana</div></div></div>
+      </div>
+      <div class="notes"><strong>Qué cambia</strong><ul><li>Personalidad con color funcional: sabes dónde estás de un vistazo.</li><li>Mosaicos de resumen en Hoy.</li><li>Escritorio en tres paneles, como Mail o Notas: barra lateral, lista y detalle.</li><li>La que más se parece a una app de Apple; tiene menos carácter propio que A.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ─────────── C ─────────── -->
+  <section class="dir" aria-labelledby="c-t">
+    <header><h2 id="c-t">C · Familia redondeada</h2>
+      <p>Cercana y alegre: SF Rounded, esquinas grandes y un color por persona (Ana melocotón, Leo menta, Nora lavanda) para ver de un golpe quién hace qué.</p></header>
+    <div class="row">
+      <div class="phone C" role="img" aria-label="Móvil, dirección C">
+        <div class="ph-scroll">
+          <div class="chips"><span class="chip" style="background:var(--ana)">Ana</span><span class="chip" style="background:var(--leo)">Leo</span><span class="chip" style="background:var(--nora)">Nora</span></div>
+          <h3>¡Hola, Ana!</h3><div class="hi">Miércoles 11 · 3 cosas para hoy</div>
+          <div class="card meal"><h4>Cena <small>Receta</small></h4><div class="photo"></div><b>Ensalada templada de legumbres</b></div>
+          <div class="card"><h4>Tareas <small>Añadir</small></h4>
+            <div class="li"><span class="box"></span>Limpiar el baño<span class="av" style="margin-left:auto;background:var(--ana)">A</span></div>
+            <div class="li"><span class="box"></span>Ordenar el escritorio<span class="av" style="margin-left:auto;background:var(--nora)">N</span></div></div>
+        </div>
+        <nav class="tabbar"><span class="on"><i></i>Hoy</span><span><i></i>Tareas</span><span><i></i>Menú</span><span><i></i>Compra</span><span><i></i>Recetas</span></nav>
+      </div>
+      <div class="desk C" role="img" aria-label="Escritorio, dirección C">
+        <div class="side"><div class="on">Hoy</div><div>Tareas</div><div>Menú</div><div>Compra</div><div>Recetas</div></div>
+        <div class="grid">
+          <div class="card meal"><h4>Cena</h4><div class="photo"></div><b>Ensalada templada</b></div>
+          <div class="card"><h4>Tareas <small>Añadir</small></h4><div class="li"><span class="box"></span>Limpiar el baño</div><div class="li"><span class="box"></span>Escritorio</div></div>
+          <div class="card"><h4>Agenda</h4><div class="li">17:30 Dentista de Nora</div></div>
+          <div class="card"><h4>Compra <small>5</small></h4><div class="li">Pan, leche, huevos…</div></div>
+          <div class="card"><h4>Esta semana</h4><div class="li">Paella el jueves</div></div>
+        </div>
+      </div>
+      <div class="notes"><strong>Qué cambia</strong><ul><li>La más personal y familiar; ideal si la usan niños.</li><li>Color por persona en avatares y chips.</li><li>Escritorio como tablero de tarjetas.</li><li>Se aleja más del aspecto nativo de Apple que pediste al principio.</li></ul></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
