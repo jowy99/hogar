@@ -1,3 +1,4 @@
+// Va la última (orden alfabético): al final quita a Ana del hogar (P-08) y el resto de pruebas la necesitan.
 import { test, expect, type Page } from '@playwright/test'
 
 const API = 'http://localhost:8788'
