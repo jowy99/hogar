@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Banner, GroupedSection, IconButton, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui/components'
+import { Banner, GroupedSection, IconButton, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
 import { useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
-import { APP_VERSION, hasUpdate, onUpdateAvailable, updateNow, storageInfo } from '../pwa'
+import { APP_VERSION, updateNow, storageInfo } from '../pwa'
+import { useUpdateAvailable } from '../state/useUpdate'
 import { TODAY } from '../state/dates'
 
 export function AjustesScreen({ onBack }: { onBack: () => void }) {
   const s = useStore()
+  const update = useUpdateAvailable()
   const [storage, setStorage] = useState<{ persistent: boolean; usage: number; quota: number } | null>(null)
   const [showReset, setShowReset] = useState(false)
   const [conflictMsg, setConflictMsg] = useState('')
 
   useEffect(() => {
-    onUpdateAvailable(() => setShowReset((v) => v))
-    storageInfo().then(setStorage)
+    void storageInfo().then(setStorage)
   }, [])
 
   const mb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1)
@@ -48,7 +49,7 @@ export function AjustesScreen({ onBack }: { onBack: () => void }) {
 
       <GroupedSection header="App">
         <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
-        {hasUpdate() && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
+        {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
       </GroupedSection>
 
       <GroupedSection header="Almacenamiento">

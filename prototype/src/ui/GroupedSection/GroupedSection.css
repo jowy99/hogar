@@ -1,0 +1,5 @@
+.ghead{margin:26px 32px 7px;font-size:13px;font-weight:400;color:var(--muted);text-transform:uppercase;letter-spacing:.01em}
+.ghead.today{color:var(--accent);font-weight:600}
+.group{margin:0 16px;background:var(--surface);border-radius:14px;overflow:hidden}
+.empty{margin:0 16px;padding:28px 16px;text-align:center;color:var(--muted);display:grid;gap:12px;justify-items:center}
+.empty p{margin:0;max-width:30ch}

@@ -3,7 +3,7 @@ import { test, expect, BrowserContext, Page } from '@playwright/test'
 test.describe('offline', () => {
 
   async function waitForApp(page: Page) {
-    await page.goto('http://localhost:4173/')
+    await page.goto('http://localhost:4174/')
     await expect(page.locator('.large h2')).toBeVisible({ timeout: 15_000 })
   }
 

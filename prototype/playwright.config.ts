@@ -8,13 +8,13 @@ export default defineConfig({
   workers: 1,
   timeout: 120_000,
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: 'http://localhost:4174',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run build && npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: 'npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4174 --strictPort',
+    url: 'http://localhost:4174',
     reuseExistingServer: true,
     timeout: 120_000,
   },

@@ -1,0 +1,20 @@
+:root{--bg:#F2F2F7;--surface:#FFFFFF;--fg:#000000;--muted:#6C6C70;--sep:rgb(60 60 67 / .14);--line:rgb(60 60 67 / .2);--accent:#7A2E5C;--accent-fg:#FFFFFF;--tint-bg:rgb(122 46 92 / .12);--warn:#A05A00;--glass:rgb(255 255 255 / .72);--glass-edge:rgb(255 255 255 / .9);--side:rgb(246 245 248 / .82);--fill:rgb(118 118 128 / .12);--press:rgb(0 0 0 / .06);--sw-ok:#248A3D;--sw-del:#C4001A;--ev:#2D6BD6;
+ --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,system-ui,sans-serif;--text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;--num:var(--text);font-size:17px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--surface:#1C1C1E;--fg:#FFFFFF;--muted:#98989F;--sep:rgb(84 84 88 / .5);--line:rgb(84 84 88 / .65);--accent:#E09AC4;--accent-fg:#1C1C1E;--tint-bg:rgb(224 154 196 / .18);--warn:#FFB340;--glass:rgb(40 40 44 / .66);--glass-edge:rgb(255 255 255 / .14);--side:rgb(30 30 33 / .82);--fill:rgb(118 118 128 / .24);--press:rgb(255 255 255 / .08);--ev:#6EA4FF;color-scheme:dark}}
+:root{--lg-tint:rgb(255 255 255 / .68);
+  --lg-tint-strong:rgb(255 255 255 / .78);
+  --lg-blur:blur(24px) saturate(190%) brightness(1.04);
+  --lg-rim:inset 0 1px 0 rgb(255 255 255 / .9),inset 0 -1px 1px rgb(255 255 255 / .35),inset 0 0 0 .5px rgb(255 255 255 / .55);
+  --lg-shadow:0 10px 30px rgb(0 0 0 / .12),0 2px 6px rgb(0 0 0 / .06);
+  --lg-edge:linear-gradient(135deg,rgb(255 255 255 / .95),rgb(255 255 255 / .1) 38%,rgb(255 255 255 / 0) 62%,rgb(255 255 255 / .55));
+  --lg-shine:radial-gradient(120% 80% at 30% 0%,rgb(255 255 255 / .55),rgb(255 255 255 / 0) 55%);
+  --lg-lens:rgb(255 255 255 / .62);
+  --spring:cubic-bezier(.34,1.45,.64,1);}
+@media (prefers-color-scheme:dark){:root{--lg-tint:rgb(38 38 42 / .74);
+  --lg-tint-strong:rgb(38 38 42 / .78);
+  --lg-blur:blur(24px) saturate(170%) brightness(.95);
+  --lg-rim:inset 0 1px 0 rgb(255 255 255 / .22),inset 0 -1px 1px rgb(255 255 255 / .06),inset 0 0 0 .5px rgb(255 255 255 / .16);
+  --lg-shadow:0 10px 30px rgb(0 0 0 / .45),0 2px 6px rgb(0 0 0 / .3);
+  --lg-edge:linear-gradient(135deg,rgb(255 255 255 / .45),rgb(255 255 255 / .04) 38%,rgb(255 255 255 / 0) 62%,rgb(255 255 255 / .2));
+  --lg-shine:radial-gradient(120% 80% at 30% 0%,rgb(255 255 255 / .14),rgb(255 255 255 / 0) 55%);
+  --lg-lens:rgb(255 255 255 / .14);}}

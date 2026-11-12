@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, EventRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar } from '../ui/components'
+import { EmptyState, EventRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar } from '../ui'
 import { addDays, dayLabel, longDate, TODAY, WEEK } from '../state/dates'
 import { deleteTask, photosOf, toggleTask, updateTask, useStore, type AppState } from '../state/store'
 import { NewTaskSheet } from './NewTaskSheet'
-import { Icon } from '../ui/Icon'
+import { Icon } from '../ui'
 
 type View = 'hoy' | 'semana'
 

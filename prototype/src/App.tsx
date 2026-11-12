@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Sidebar, TabBar, type NavItem } from './ui/components'
-import { Icon } from './ui/Icon'
+import { Sidebar, TabBar, UpdatePill, type NavItem } from './ui'
+import { useUpdateAvailable } from './state/useUpdate'
+import { updateNow } from './pwa'
+import { Icon } from './ui'
+import './App.css'
 import { useStore } from './state/store'
 import { HoyScreen } from './screens/HoyScreen'
 import { TareasScreen } from './screens/TareasScreen'
@@ -28,6 +31,7 @@ const fromHash = (): Tab => {
 export default function App() {
   const s = useStore()
   const [tab, setTab] = useState<Tab>(fromHash)
+  const update = useUpdateAvailable()
 
   useEffect(() => {
     const on = () => setTab(fromHash())
@@ -62,6 +66,7 @@ export default function App() {
         {tab === 'recetas' && <RecetasScreen />}
         {tab === 'ajustes' && <AjustesScreen onBack={() => go('hoy')} />}
       </main>
+      <UpdatePill visible={update} pending={s.sync.pending} onUpdate={() => void updateNow()} />
       <TabBar items={NAV} value={tab === 'ajustes' ? 'hoy' : tab} onChange={go} />
     </div>
   )

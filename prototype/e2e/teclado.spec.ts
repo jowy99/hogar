@@ -3,7 +3,7 @@ import { test, expect, Page } from '@playwright/test'
 test.describe('teclado', () => {
 
   async function waitForApp(page: Page) {
-    await page.goto('http://localhost:4173/')
+    await page.goto('http://localhost:4174/')
     await expect(page.locator('.large h2')).toBeVisible({ timeout: 15_000 })
   }
 
@@ -11,21 +11,22 @@ test.describe('teclado', () => {
   test('navegación por teclado', async ({ page }) => {
     await waitForApp(page)
 
-    // 1. Pulsar Tab hasta que el elemento activo sea una fila de tarea (.front dentro de .row.task)
-    let focusedRow = false
-    for (let i = 0; i < 30; i++) {
+    // 1. Tab debe llegar a la casilla de una tarea (también en WebKit/Safari)
+    let onCircle = false
+    for (let i = 0; i < 20; i++) {
       await page.keyboard.press('Tab')
-      focusedRow = await page.evaluate(() => {
-        const el = document.activeElement
-        return el !== null && el.classList.contains('front') && el.closest('.row.task') !== null
-      })
-      if (focusedRow) break
+      onCircle = await page.evaluate(() => document.activeElement?.classList.contains('circle') ?? false)
+      if (onCircle) break
     }
-    expect(focusedRow).toBe(true)
+    expect(onCircle).toBe(true)
+    const circle = page.locator('.circle:focus')
+    await expect(circle).toHaveAttribute('aria-pressed', 'false')
 
-    // 2. Mover el foco al botón círculo y verificar
-    const circle = page.locator('.row.task .circle').first()
-    await circle.focus()
+    // 2. Shift+F10 desde la casilla abre el menú contextual de la fila
+    await page.keyboard.press('Shift+F10')
+    await expect(page.locator('.ctx.open')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.ctx.open')).toHaveCount(0)
     await expect(circle).toBeFocused()
 
     // 3. Pulsar Espacio para marcar la tarea como hecha
@@ -62,4 +63,20 @@ test.describe('teclado', () => {
     await expect(dialog).not.toHaveClass(/open/)
   })
 
+})
+
+test('Tab recorre los botones principales (también en Safari/WebKit)', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.large h2')).toBeVisible()
+  const seen = new Set<string>()
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press('Tab')
+    const label = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null
+      return el?.getAttribute('aria-label') ?? el?.textContent?.trim() ?? ''
+    })
+    seen.add(label)
+  }
+  for (const name of ['Ajustes', 'Nueva tarea', 'Semana']) expect([...seen]).toContain(name)
+  expect([...seen].some((l) => l.includes('Tareas'))).toBe(true)
 })

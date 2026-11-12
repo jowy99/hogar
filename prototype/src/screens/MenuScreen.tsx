@@ -1,7 +1,7 @@
 import { useStore } from '../state/store'
-import { GroupedSection, LargeTitleHeader, ListRow } from '../ui/components'
+import { GroupedSection, LargeTitleHeader, ListRow } from '../ui'
 import { dayLabel, TODAY, WEEK } from '../state/dates'
-import { Icon } from '../ui/Icon'
+import { Icon } from '../ui'
 
 export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const s = useStore()

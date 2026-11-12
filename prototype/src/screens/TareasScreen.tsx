@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, SegmentedControl } from '../ui/components'
+import { EmptyState, GroupedSection, LargeTitleHeader, SegmentedControl } from '../ui'
 import { useStore } from '../state/store'
 import { TaskRow } from './HoyScreen'
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { EmptyState, FormRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui/components'
+import { EmptyState, FormRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
 import { useStore, addShoppingItem, deleteShoppingItem, togglePurchased } from '../state/store'
 
 type Unit = 'ud' | 'g' | 'kg' | 'ml' | 'l'

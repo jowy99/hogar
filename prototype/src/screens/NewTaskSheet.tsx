@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FormRow, SegmentedControl, Sheet } from '../ui/components'
+import { FormRow, SegmentedControl, Sheet } from '../ui'
 import { addTask, useStore } from '../state/store'
 import { shortDate, WEEK } from '../state/dates'
 
@@ -34,7 +34,7 @@ export function NewTaskSheet({ open, onClose, defaultDate }: { open: boolean; on
           </select>
         </FormRow>
         <FormRow label="Hora"><input id="nt-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></FormRow>
-        <FormRow label="Duración (min)"><input id="nt-dur" type="number" min={5} step={5} value={duration} onChange={(e) => setDuration(Number(e.target.value) || 5)} /></FormRow>
+        <FormRow label="Minutos"><input id="nt-dur" type="number" min={5} step={5} value={duration} onChange={(e) => setDuration(Number(e.target.value) || 5)} /></FormRow>
       </div>
       <h4 className="ghead">Responsable</h4>
       <SegmentedControl label="Responsable" value={assignee} onChange={setAssignee} options={s.members.map((m) => ({ value: m.id, label: m.name }))} />

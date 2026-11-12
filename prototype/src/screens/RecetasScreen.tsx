@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
-import { EmptyState, GroupedSection, IconButton, LargeTitleHeader, ListRow } from '../ui/components'
-import { Icon } from '../ui/Icon'
+import { EmptyState, GroupedSection, IconButton, LargeTitleHeader, ListRow } from '../ui'
+import { Icon } from '../ui'
+import './RecetasScreen.css'
 import { addRecipePhoto, photosOf, useStore } from '../state/store'
 
 function parseHash(): { view: 'list'; recipeId?: undefined } | { view: 'detail'; recipeId: string } {
@@ -95,7 +96,7 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
           )}
           <label className="frow add-photo">
             <span><Icon name="camera" className="kic-inline" /> Añadir foto</span>
-            <input type="file" accept="image/*" className="vh" onChange={handlePhoto} />
+            <input type="file" accept="image/*" className="vh" tabIndex={0} onChange={handlePhoto} />
           </label>
         </div>
         {photos.some((a) => a.status === 'local') && <p className="hint">Las fotos con la nube tachada están guardadas en este dispositivo y se enviarán al conectar.</p>}

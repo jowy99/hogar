@@ -1,0 +1,26 @@
+.row{position:relative;overflow:hidden;display:block;width:100%;border:0;padding:0;background:none;text-align:left}
+.row .back{position:absolute;inset:0;display:flex;justify-content:flex-end}
+.row .back button{border:0;color:#FFFFFF;width:84px;font-size:15px;font-weight:500}
+.row .back .sw-ok{background:var(--sw-ok)}
+.row .back .sw-del{background:var(--sw-del)}
+.row .front{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:48px;background:var(--surface);position:relative;z-index:1;transition:transform .35s cubic-bezier(.2,.9,.3,1),background-color .15s;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.row .front.pressed,.row.link:active .front{background:color-mix(in srgb,var(--surface),var(--fg) 6%)}
+.row:not(:last-child) .front::after{content:"";position:absolute;left:52px;right:0;bottom:0;height:1px;background:var(--sep)}
+.row.link .front::after{left:16px}
+.row .t{flex:1;min-width:0;line-height:1.3}
+.row .t .sub{margin-top:2px}
+.evbar{width:4px;align-self:stretch;border-radius:2px;background:var(--ev);flex:none;margin-left:10px;margin-right:10px}
+.kic{width:24px;display:grid;place-items:center;color:var(--accent);flex:none}
+.kic svg{width:20px;height:20px}
+.circle{width:24px;height:24px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--muted),transparent 30%);display:grid;place-items:center;flex:none;background:none;padding:0;transition:background-color .2s,border-color .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.circle:active{transform:scale(.85)}
+.circle svg{width:14px;height:14px;stroke-width:3;opacity:0}
+.done .circle{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.done .circle svg{opacity:1;animation:pop .45s cubic-bezier(.34,1.56,.64,1)}
+.done .t{text-decoration:none;color:var(--muted)}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+.av{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
+.chev{width:14px;height:14px;color:var(--muted);flex:none;stroke-width:2.6}
+.row:not(.task):not(:has(.kic,.evbar,.photo,.av:first-child)) .front::after{left:16px}
+.row .back{visibility:hidden}
+.row.sw .back{visibility:visible}
