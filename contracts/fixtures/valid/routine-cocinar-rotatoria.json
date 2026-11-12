@@ -1,0 +1,22 @@
+{
+  "title": "Cocinar la cena",
+  "durationMin": 60,
+  "startDate": "2026-11-01",
+  "recurrence": {
+    "every": "week",
+    "interval": 1,
+    "weekdays": [0, 1, 2, 3, 4]
+  },
+  "assignment": {
+    "mode": "rotating",
+    "people": [
+      "a1a1a1a1-0000-0000-0000-000000000001",
+      "e1e1e1e1-0000-0000-0000-000000000003"
+    ]
+  },
+  "window": {
+    "from": "19:00",
+    "to": "20:00"
+  },
+  "active": true
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Pasear al perro",
+  "durationMin": 30,
+  "startDate": "2026-11-01",
+  "recurrence": {
+    "every": "day",
+    "interval": 1,
+    "weekdays": []
+  },
+  "assignment": {
+    "mode": "fixed",
+    "people": ["e1e1e1e1-0000-0000-0000-000000000004"]
+  },
+  "window": null,
+  "active": true
+}

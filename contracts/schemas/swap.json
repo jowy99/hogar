@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/swap.json",
+  "title": "Swap",
+  "type": "object",
+  "properties": {
+    "occurrence": {
+      "type": "object",
+      "properties": {
+        "routineId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": ["routineId", "date"],
+      "additionalProperties": false
+    },
+    "from": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "to": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "acceptedByFrom": {
+      "type": "boolean"
+    },
+    "acceptedByTo": {
+      "type": "boolean"
+    },
+    "compensation": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "properties": {
+            "routineId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": ["routineId", "date"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "confirmed", "rejected", "cancelled"]
+    },
+    "basedOnVersion": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": ["occurrence", "from", "to", "acceptedByFrom", "acceptedByTo", "compensation", "status", "basedOnVersion"],
+  "additionalProperties": false
+}

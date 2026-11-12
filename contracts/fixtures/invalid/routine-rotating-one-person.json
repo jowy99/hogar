@@ -1,0 +1,16 @@
+{
+  "title": "Rutina rotatoria con una persona",
+  "durationMin": 30,
+  "startDate": "2026-11-01",
+  "recurrence": {
+    "every": "day",
+    "interval": 1,
+    "weekdays": []
+  },
+  "assignment": {
+    "mode": "rotating",
+    "people": ["a1a1a1a1-0000-0000-0000-000000000001"]
+  },
+  "window": null,
+  "active": true
+}

@@ -1,0 +1,13 @@
+{
+  "occurrence": {
+    "routineId": "c1c1c1c1-0000-0000-0000-000000000001",
+    "date": "2026-11-12"
+  },
+  "from": "e1e1e1e1-0000-0000-0000-000000000003",
+  "to": "a1a1a1a1-0000-0000-0000-000000000001",
+  "acceptedByFrom": true,
+  "acceptedByTo": false,
+  "compensation": null,
+  "status": "maybe",
+  "basedOnVersion": 1
+}

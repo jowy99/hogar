@@ -3,14 +3,32 @@
 export interface PullResponse {
   changes: {
     entityType:
-      "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment" | "memberProfile" | "mealSuggestion";
+      | "task"
+      | "calendarEvent"
+      | "recipe"
+      | "meal"
+      | "shoppingItem"
+      | "attachment"
+      | "memberProfile"
+      | "mealSuggestion"
+      | "routine"
+      | "swap";
     entityId: string;
     version: number;
     data: {};
   }[];
   removed: {
     entityType:
-      "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment" | "memberProfile" | "mealSuggestion";
+      | "task"
+      | "calendarEvent"
+      | "recipe"
+      | "meal"
+      | "shoppingItem"
+      | "attachment"
+      | "memberProfile"
+      | "mealSuggestion"
+      | "routine"
+      | "swap";
     entityId: string;
     reason: "revoked" | "deleted";
   }[];
