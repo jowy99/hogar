@@ -50,6 +50,15 @@ export function canSee(viewer: Viewer, entity: Entity): boolean {
 }
 
 export function canWrite(viewer: Viewer, entity: Entity, action: string): boolean {
+  // memberProfile: admin or self-accountId for create/update; admin only for delete
+  if (entity.type === 'memberProfile') {
+    if (action === 'delete') return viewer.role === 'admin';
+    if (action === 'create' || action === 'update') {
+      return viewer.role === 'admin' || entity.data.accountId === viewer.accountId;
+    }
+    return false;
+  }
+
   // Admin and adult always yes
   if (viewer.role === 'admin' || viewer.role === 'adult') return true;
 

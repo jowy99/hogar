@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/member-profile.json",
+  "title": "MemberProfile",
+  "type": "object",
+  "properties": {
+    "accountId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "restrictions": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["allergy", "intolerance", "diet"]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "strict": {
+            "type": "boolean"
+          }
+        },
+        "required": ["kind", "label", "strict"],
+        "additionalProperties": false
+      }
+    },
+    "tastes": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "sentiment": {
+            "type": "string",
+            "enum": ["likes", "dislikes"]
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        },
+        "required": ["label", "sentiment", "confirmed"],
+        "additionalProperties": false
+      }
+    },
+    "consentAt": {
+      "oneOf": [
+        { "type": "string", "format": "date-time" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": ["accountId", "restrictions", "tastes", "consentAt"],
+  "additionalProperties": false
+}

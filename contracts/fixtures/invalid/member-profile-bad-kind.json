@@ -1,0 +1,12 @@
+{
+  "accountId": "e1e1e1e1-0000-0000-0000-000000000004",
+  "restrictions": [
+    {
+      "kind": "medical",
+      "label": "diabetes",
+      "strict": true
+    }
+  ],
+  "tastes": [],
+  "consentAt": "2025-01-15T10:30:00.000Z"
+}

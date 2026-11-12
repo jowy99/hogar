@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { DB } from '../app.ts';
 import { canSee, canWrite } from '../access.ts';
+import { validator } from '../schemas.ts';
 
 export interface Operation {
   operationId: string;
@@ -141,6 +142,29 @@ async function processOperation(
         return { status: 'rejected', code: 'FORBIDDEN' };
       }
 
+      // memberProfile: schema validation, membership, uniqueness
+      if (entityType === 'memberProfile') {
+        const mpValidator = validator('member-profile.json');
+        if (!mpValidator(payload)) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+        const accountId = payload.accountId as string;
+        const memberRows = await tx.query(
+          `SELECT 1 FROM memberships WHERE account_id = $1 AND household_id = $2`,
+          [accountId, scopeId]
+        );
+        if ((memberRows as unknown[]).length === 0) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+        const dupRows = await tx.query(
+          `SELECT id FROM entities WHERE household_id = $1 AND type = $2 AND deleted = FALSE AND data->>'accountId' = $3`,
+          [scopeId, 'memberProfile', accountId]
+        );
+        if ((dupRows as unknown[]).length > 0) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+      }
+
       const existing = await tx.query(
         `SELECT id FROM entities WHERE id = $1 AND deleted = FALSE`,
         [entityId]
@@ -216,6 +240,17 @@ async function handleUpdate(
   }
   if (!canWrite(viewer, entity, 'update')) {
     return { status: 'rejected', code: 'FORBIDDEN' };
+  }
+
+  // memberProfile: schema validation and accountId immutability
+  if (entityType === 'memberProfile') {
+    const mpValidator = validator('member-profile.json');
+    if (!mpValidator(payload)) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    if (payload.accountId !== current.data.accountId) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
   }
 
   if (current.version !== baseVersion) {

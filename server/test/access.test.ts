@@ -18,6 +18,7 @@ function makeEntity(overrides: {
       ownerId: overrides.data?.ownerId,
       assigneeId: overrides.data?.assigneeId,
       purchased: overrides.data?.purchased,
+      accountId: overrides.data?.accountId,
     },
   } as Entity;
 }
@@ -151,4 +152,80 @@ test('canWrite — minor markPurchased shoppingItem → sí', () => {
 test('canWrite — minor markPurchased task → no', () => {
   const entity = makeEntity({ type: 'task' });
   assert.equal(canWrite({ accountId: noraId, role: 'minor' }, entity, 'markPurchased'), false);
+});
+
+test('canWrite — memberProfile admin create → sí', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: noraId },
+  });
+  assert.equal(canWrite({ accountId: anaId, role: 'admin' }, entity, 'create'), true);
+});
+
+test('canWrite — memberProfile admin update → sí', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: noraId },
+  });
+  assert.equal(canWrite({ accountId: anaId, role: 'admin' }, entity, 'update'), true);
+});
+
+test('canWrite — memberProfile admin delete → sí', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: noraId },
+  });
+  assert.equal(canWrite({ accountId: anaId, role: 'admin' }, entity, 'delete'), true);
+});
+
+test('canWrite — memberProfile adult own account → sí', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: leoId },
+  });
+  assert.equal(canWrite({ accountId: leoId, role: 'adult' }, entity, 'create'), true);
+  assert.equal(canWrite({ accountId: leoId, role: 'adult' }, entity, 'update'), true);
+});
+
+test('canWrite — memberProfile adult own account delete → no', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: leoId },
+  });
+  assert.equal(canWrite({ accountId: leoId, role: 'adult' }, entity, 'delete'), false);
+});
+
+test('canWrite — memberProfile minor own account → sí', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: noraId },
+  });
+  assert.equal(canWrite({ accountId: noraId, role: 'minor' }, entity, 'create'), true);
+  assert.equal(canWrite({ accountId: noraId, role: 'minor' }, entity, 'update'), true);
+});
+
+test('canWrite — memberProfile minor own account delete → no', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: noraId },
+  });
+  assert.equal(canWrite({ accountId: noraId, role: 'minor' }, entity, 'delete'), false);
+});
+
+test('canWrite — memberProfile adult other account → no', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: noraId },
+  });
+  assert.equal(canWrite({ accountId: leoId, role: 'adult' }, entity, 'create'), false);
+  assert.equal(canWrite({ accountId: leoId, role: 'adult' }, entity, 'update'), false);
+});
+
+test('canWrite — memberProfile minor other account → no', () => {
+  const entity = makeEntity({
+    type: 'memberProfile',
+    data: { accountId: anaId },
+  });
+  assert.equal(canWrite({ accountId: noraId, role: 'minor' }, entity, 'create'), false);
+  assert.equal(canWrite({ accountId: noraId, role: 'minor' }, entity, 'update'), false);
 });

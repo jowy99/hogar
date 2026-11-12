@@ -24,7 +24,8 @@
         "recipe",
         "meal",
         "shoppingItem",
-        "attachment"
+        "attachment",
+        "memberProfile"
       ]
     },
     "action": {

@@ -1,0 +1,23 @@
+{
+  "accountId": "e1e1e1e1-0000-0000-0000-000000000004",
+  "restrictions": [
+    {
+      "kind": "allergy",
+      "label": "frutos secos",
+      "strict": true
+    }
+  ],
+  "tastes": [
+    {
+      "label": "macarrones",
+      "sentiment": "likes",
+      "confirmed": true
+    },
+    {
+      "label": "setas",
+      "sentiment": "dislikes",
+      "confirmed": false
+    }
+  ],
+  "consentAt": "2025-01-15T10:30:00.000Z"
+}

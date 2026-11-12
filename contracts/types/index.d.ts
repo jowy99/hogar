@@ -4,6 +4,7 @@ export * from "./attachment";
 export * from "./audience";
 export * from "./error";
 export * from "./meal";
+export * from "./member-profile";
 export * from "./membership";
 export * from "./menu-proposal";
 export * from "./op-result";

@@ -12,7 +12,7 @@ export interface Operation {
   operationId: string;
   scopeId: string;
   entityId: string;
-  entityType: "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment";
+  entityType: "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment" | "memberProfile";
   action: "create" | "update" | "delete" | "markPurchased";
   baseVersion: number | null;
   dependsOn: string[];

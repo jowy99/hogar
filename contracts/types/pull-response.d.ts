@@ -2,13 +2,13 @@
 
 export interface PullResponse {
   changes: {
-    entityType: "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment";
+    entityType: "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment" | "memberProfile";
     entityId: string;
     version: number;
     data: {};
   }[];
   removed: {
-    entityType: "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment";
+    entityType: "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment" | "memberProfile";
     entityId: string;
     reason: "revoked" | "deleted";
   }[];
