@@ -168,3 +168,30 @@
 **Pendiente:**
 - Pruebas reales en dispositivo (iPhone 17 Pro, Mac, Windows).
 - Integración E2E en CI.
+
+### Tab en las casillas (Claude)
+- La casilla tiene `tabIndex={0}` explícito (Safari solo tabula botones que lo tienen) y la fila con casilla ya no es enfocable (sin controles anidados). Shift+F10 / tecla Menú desde la casilla abre el menú contextual.
+- `e2e/teclado.spec.ts` ahora exige llegar a la casilla con Tab en Chromium y WebKit. 6/6 E2E y 84 unitarios en verde.
+
+### Componentes y Liquid Glass (Claude)
+- La interfaz se organiza por componentes: `src/ui/<Componente>/<Componente>.tsx` + `.css` (Banner, ContextMenu, EventRow, GroupedSection, Icon, IconButton, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Sheet, Sidebar, TabBar, TextButton) y `src/ui/index.ts` como punto de entrada. Estilos globales: `src/styles/tokens.css`, `base.css`, `glass.css`. Desaparece `ios.css`.
+- Liquid Glass como material compartido `.glass` (tinte, desenfoque y saturación, borde especular y brillo superior) solo en la capa de navegación y controles: barra de pestañas, botones redondos, control segmentado, hojas, menú contextual y barra lateral. El contenido sigue opaco.
+- Barra de pestañas y control segmentado con lente que se desliza con muelle; la barra se compacta al desplazar hacia abajo. Cabecera sin barra sólida: borde difuminado al desplazar. Hojas flotantes con esquinas de 34 px.
+- Accesibilidad: `prefers-reduced-transparency` vuelve las superficies opacas, `prefers-contrast: more` añade borde sólido, `prefers-reduced-motion` quita animaciones. Tinte subido (claro .68, oscuro .74) para que el texto que pasa por debajo no compita.
+- Limitación de la verificación: Playwright WebKit sin interfaz no pinta `backdrop-filter`; en Chromium sí se ve el desenfoque. Falta verlo en Safari real.
+- `npm run check` 84 OK, E2E 6/6.
+
+### Actualización con cola pendiente (Claude)
+- Nuevo `UpdatePill` (aviso de vidrio arriba: «Nueva versión disponible», con cuántos cambios sin enviar se conservan, y botón «Actualizar») y hook `useUpdateAvailable` (también en Ajustes; sustituye un `onUpdateAvailable` que no repintaba y no se desuscribía).
+- `e2e/actualizacion.spec.ts` (AC-18): cambio sin enviar → se recompila en la misma URL → aparece el aviso → Actualizar → versión distinta y el cambio sigue en cola. Pasa en Chromium y WebKit.
+- E2E en puerto 4174 y carpeta `dist-e2e` para no interferir con la vista previa en 4173. 8/8 E2E, 84 unitarios.
+
+### Tab en todos los botones (Claude, 17:35)
+- `tabIndex={0}` explícito en IconButton, MealCard, Sidebar, SegmentedControl, TabBar, UpdatePill, TextButton y el input de «Añadir foto», para que Safari los incluya al tabular. `npm run check` en verde. E2E «Tab recorre los botones principales» añadido en `e2e/teclado.spec.ts`: 10/10 E2E (Chromium y WebKit), 84 unitarios. `vite.config.ts` usa `import.meta.dirname`.
+
+### Preparación del despliegue (Claude, 17:45)
+- `APP_BASE` permite publicar en la raíz o en una subcarpeta (`base`, `start_url`, `scope`, `navigateFallback` e iconos con `%BASE_URL%`). Comprobado en WebKit: build en `/hogar/` abre y funciona sin red.
+- `public/.htaccess` (Apache): sin caché para `sw.js`, `registerSW.js`, `index.html` y manifiesto; caché larga para `assets/`; tipo MIME del manifiesto; HTTPS obligatorio.
+- `npm run paquete` genera `organizador-hogar.zip`. Instrucciones en `DESPLIEGUE.md`, enlazadas desde `reviews/platforms.md`.
+- `npm run check`: 84 OK.
+- E2E de actualización estabilizado: fallaba ~1 de cada 4 veces en Chromium porque la prueba navegaba antes de la recarga del service worker nuevo y cortaba su activación. Ahora espera a esa recarga y luego comprueba la versión; 6/6 repeticiones en verde en ambos navegadores. Suite completa 10/10.

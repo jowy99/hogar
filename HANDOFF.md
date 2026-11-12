@@ -14,7 +14,7 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 
 ## Estado de TASK-001 · 11 nov 2026
 - **En curso.** Prototipo PWA en `prototype/` (Vite, React, TypeScript, IndexedDB, vite-plugin-pwa). Lógica reutilizable en `prototype/src/core/`. Diseño: dirección 4 de `reviews/direcciones/`.
-- **Comprobado en simulación:** 84 tests unitarios y 10 E2E (Chromium y WebKit): edición y foto persisten tras recargar sin red; la cola sobrevive a recargas con service worker; teclado básico.
+- **Comprobado en simulación:** 84 tests unitarios y 10 E2E (Chromium y WebKit): edición y foto persisten tras recargar sin red; la cola sobrevive a recargas y a una actualización de la app (AC-18); Tab llega a casillas y botones también en WebKit.
 - **Sin comprobar:** iPhone real instalado desde la pantalla de inicio, Mac, Windows y Android (guion en `reviews/platforms.md`). Requiere publicar `prototype/dist/` en un servidor HTTPS.
-- **Pendiente conocido:** Tab en WebKit no llega a la casilla de tarea (fila enfocable con botón anidado). El servidor simulado vive en memoria y se reconstruye al recargar.
+- **Pendiente conocido:** el servidor simulado vive en memoria y se reconstruye al recargar.
 - **Siguiente responsable:** usuario (publicar y probar en iPhone) → frontend (corregir hallazgos).
