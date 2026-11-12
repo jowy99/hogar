@@ -1,0 +1,93 @@
+import Fastify from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+
+export interface DB {
+  query(text: string, params?: unknown[]): Promise<unknown[]>;
+  transaction<T>(fn: (tx: { query: (text: string, params?: unknown[]) => Promise<unknown[]> }) => Promise<T>): Promise<T>;
+  close(): Promise<void>;
+}
+
+interface AccountRow {
+  id: string;
+  display_name: string;
+  is_minor: boolean;
+}
+
+interface MembershipRow {
+  account_id: string;
+  household_id: string;
+  role: string;
+  name: string;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function buildApp({ db }: { db: DB }): FastifyInstance {
+  // La cabecera x-test-account es una identidad ficticia: nunca en producción (DEC-06 pendiente).
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Identidad de prueba desactivada en producción: falta proveedor de identidad (DEC-06).');
+  }
+  const app = Fastify({ logger: process.env.LOG === '1' });
+
+  app.decorate('db', db);
+
+  app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
+    if (request.url === '/health') return;
+
+    const accountId = request.headers['x-test-account'] as string | undefined;
+    if (!accountId || !UUID_RE.test(accountId)) {
+      await reply.status(401).send({ code: 'UNAUTHENTICATED' });
+      return;
+    }
+
+    const result = await db.query(
+      'SELECT id, display_name, is_minor FROM accounts WHERE id = $1',
+      [accountId]
+    );
+    const rows = result as AccountRow[];
+    if (rows.length === 0) {
+      await reply.status(401).send({ code: 'UNAUTHENTICATED' });
+      return;
+    }
+
+    request.account = rows[0];
+  });
+
+  app.get('/health', async () => {
+    return { ok: true, version: '0.1.0' };
+  });
+
+  app.get('/me', async (request: FastifyRequest) => {
+    const account = request.account as AccountRow;
+
+    const membershipsResult = await db.query(
+      `SELECT m.account_id, m.household_id, m.role, h.name
+       FROM memberships m
+       JOIN households h ON h.id = m.household_id
+       WHERE m.account_id = $1`,
+      [account.id]
+    );
+    const memberships = membershipsResult as MembershipRow[];
+
+    return {
+      account: {
+        id: account.id,
+        displayName: account.display_name,
+        isMinor: account.is_minor
+      },
+      memberships: memberships.map(m => ({
+        householdId: m.household_id,
+        householdName: m.name,
+        role: m.role
+      }))
+    };
+  });
+
+  return app;
+}
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    account?: AccountRow;
+  }
+}
