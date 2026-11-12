@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Attachment, CalendarEvent, ConflictCurrent, DietaryRestriction, Entity, Meal, Member, MealSuggestion, MemberProfile, Recipe, ShoppingItem, Taste, Task } from '../core/model'
+import type { Attachment, CalendarEvent, ConflictCurrent, DietaryRestriction, Entity, Meal, Member, MealSuggestion, MemberProfile, Recipe, Routine, Swap, ShoppingItem, Taste, Task } from '../core/model'
 import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
 import { getAllEntities } from '../core/fixtures'
 import { HOGAR_ANA_ID, MEMBER_IDS } from '../core/ids'
@@ -17,6 +17,7 @@ import { compressImage } from './image'
 import { mergeShoppingList, planShopping } from '../core/shopping'
 import { canSeeEvent, type AudienceMember, type HouseholdRole } from '../core/audience'
 import { acceptOutcome, newSuggestion, respond } from '../core/suggestions'
+import { canConfirmSwap, occurrences, type Occurrence } from '../core/routines'
 
 const SCOPE = HOGAR_ANA_ID
 const DEVICE_KEY = 'organizador-device-id'
@@ -47,6 +48,8 @@ export interface AppState {
   attachments: Attachment[]
   profiles: MemberProfile[]
   suggestions: MealSuggestion[]
+  routines: Routine[]
+  swaps: Swap[]
   photoUrls: Record<string, string>
   sync: SyncStatus
   /** El servidor ha retirado el acceso a este hogar (P-08): la copia local ya se ha borrado. */
@@ -57,7 +60,7 @@ export interface AppState {
 }
 
 let state: AppState = {
-  ready: false, members: [], tasks: [], events: [], recipes: [], meals: [], shopping: [], attachments: [], profiles: [], suggestions: [], photoUrls: {},
+  ready: false, members: [], tasks: [], events: [], recipes: [], meals: [], shopping: [], attachments: [], profiles: [], suggestions: [], routines: [], swaps: [], photoUrls: {},
   sync: engine.status(), accessRevoked: false, copyExpired: false, error: null,
 }
 const listeners = new Set<() => void>()
@@ -80,9 +83,9 @@ function deviceId(): string {
 const dataOf = <T,>(list: Entity[]) => list.map((e) => e.data as T)
 
 async function reload(): Promise<void> {
-  const [members, tasks, events, recipes, meals, shopping, attachments, profiles, suggestions, pending] = await Promise.all([
+  const [members, tasks, events, recipes, meals, shopping, attachments, profiles, suggestions, routines, swaps, pending] = await Promise.all([
     repo.list('member'), repo.list('task'), repo.list('calendarEvent'), repo.list('recipe'),
-    repo.list('meal'), repo.list('shoppingItem'), repo.list('attachment'), repo.list('memberProfile'), repo.list('mealSuggestion'), repo.pendingOps(),
+    repo.list('meal'), repo.list('shoppingItem'), repo.list('attachment'), repo.list('memberProfile'), repo.list('mealSuggestion'), repo.list('routine'), repo.list('swap'), repo.pendingOps(),
   ])
   const atts = dataOf<Attachment>(attachments)
   const photoUrls = { ...state.photoUrls }
@@ -93,7 +96,7 @@ async function reload(): Promise<void> {
   }
   emit({
     members: dataOf(members), tasks: dataOf(tasks), events: dataOf(events), recipes: dataOf(recipes),
-    meals: dataOf(meals), shopping: dataOf(shopping), attachments: atts, profiles: dataOf(profiles), suggestions: dataOf(suggestions), photoUrls,
+    meals: dataOf(meals), shopping: dataOf(shopping), attachments: atts, profiles: dataOf(profiles), suggestions: dataOf(suggestions), routines: dataOf(routines), swaps: dataOf(swaps), photoUrls,
     sync: { ...engine.status(), online: navigator.onLine, pending: pending.length },
   })
 }
@@ -103,7 +106,7 @@ export async function initStore(): Promise<void> {
   try {
     await repo.seedIfEmpty(seedEntities())
     if (REMOTE) emit({ copyExpired: isCopyExpired(await getLastVerifiedAt(), new Date()) })
-    for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile', 'mealSuggestion'] as const) {
+    for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile', 'mealSuggestion', 'routine', 'swap'] as const) {
       for (const e of await repo.list(type)) setEntity(e)
     }
     engine.subscribe((sync) => emit({ sync: { ...sync, online: navigator.onLine } }))
@@ -203,6 +206,47 @@ export async function acceptSuggestion(sug: MealSuggestion): Promise<string | nu
 export const respondSuggestion = (sug: MealSuggestion, action: 'dismiss' | 'more' | 'reply', text?: string) =>
   run(() => saveUpdate('mealSuggestion', sug, respond(sug, action, text)))
 export const withdrawSuggestion = (sug: MealSuggestion) => run(() => saveDelete('mealSuggestion', sug))
+
+/* ---------- Rutinas y relevos (REQ-10) ---------- */
+export interface RoutineTurn { routine: Routine; occurrence: Occurrence }
+
+/** Turnos de las rutinas en un rango, con los relevos confirmados ya aplicados. */
+export function routineTurns(s: AppState, from: string, to: string): RoutineTurn[] {
+  return s.routines
+    .flatMap((routine) => occurrences(routine.id, routine, from, to, s.swaps).map((occurrence) => ({ routine, occurrence })))
+    .sort((a, b) => a.occurrence.date.localeCompare(b.occurrence.date) || a.routine.title.localeCompare(b.routine.title))
+}
+
+function turnOwner(s: AppState, routineId: string, date: string, excludeSwapId?: string): string | null {
+  const routine = s.routines.find((r) => r.id === routineId)
+  if (!routine) return null
+  const swaps = s.swaps.filter((w) => w.id !== excludeSwapId)
+  return occurrences(routine.id, routine, date, date, swaps)[0]?.assignee ?? null
+}
+
+/** Ceder un turno propio (sin deuda) o intercambiarlo por otro de quien lo cubre. */
+export const proposeSwap = (routine: Routine, date: string, to: string, compensationDate: string | null) => run(async () => {
+  if (turnOwner(state, routine.id, date) !== ME) throw new Error('Solo puedes ceder un turno tuyo.')
+  if (compensationDate && turnOwner(state, routine.id, compensationDate) !== to) throw new Error('El turno que ofreces a cambio no es de esa persona.')
+  await saveCreate('swap', {
+    id: crypto.randomUUID(), version: 1, occurrence: { routineId: routine.id, date }, from: ME, to,
+    acceptedByFrom: true, acceptedByTo: false, compensation: compensationDate ? { routineId: routine.id, date: compensationDate } : null,
+    status: 'proposed' as const, basedOnVersion: routine.version,
+  })
+})
+
+/** Quien cubre acepta: se confirma solo si el turno sigue siendo de quien lo cede (CON-03). Devuelve el motivo si no. */
+export async function acceptSwap(swap: Swap): Promise<string | null> {
+  const routine = state.routines.find((r) => r.id === swap.occurrence.routineId)
+  if (!routine) return 'Esa rutina ya no existe.'
+  const next = { ...swap, acceptedByTo: true, status: 'confirmed' as const }
+  const check = canConfirmSwap(next, turnOwner(state, routine.id, swap.occurrence.date, swap.id), routine.version)
+  if (!check.ok) return check.reason
+  await run(() => saveUpdate('swap', swap, { acceptedByTo: true, status: 'confirmed' }))
+  return null
+}
+export const rejectSwap = (swap: Swap) => run(() => saveUpdate('swap', swap, { status: 'rejected' }))
+export const cancelSwap = (swap: Swap) => run(() => saveUpdate('swap', swap, { status: 'cancelled' }))
 
 /* ---------- Compra ---------- */
 export const togglePurchased = (i: ShoppingItem) => run(async () => {

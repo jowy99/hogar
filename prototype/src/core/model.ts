@@ -1,6 +1,7 @@
 /** Tipos de dominio del organizador del hogar. */
 
 import type { Audience } from './audience';
+import type { Routine as RoutineRule, Swap as SwapRule } from './routines';
 
 export type MemberRole = 'admin' | 'adulto' | 'menor';
 
@@ -120,6 +121,11 @@ export interface MealSuggestion {
   version: number;
 }
 
+/** Rutina (contracts/schemas/routine.json) con id y versión locales. */
+export type Routine = RoutineRule & { id: string; version: number };
+/** Relevo o intercambio de turnos (contracts/schemas/swap.json) con id y versión locales. */
+export type Swap = SwapRule & { id: string; version: number };
+
 export type Entity =
   | { type: 'member'; data: Member }
   | { type: 'task'; data: Task }
@@ -129,7 +135,9 @@ export type Entity =
   | { type: 'shoppingItem'; data: ShoppingItem }
   | { type: 'attachment'; data: Attachment }
   | { type: 'memberProfile'; data: MemberProfile }
-  | { type: 'mealSuggestion'; data: MealSuggestion };
+  | { type: 'mealSuggestion'; data: MealSuggestion }
+  | { type: 'routine'; data: Routine }
+  | { type: 'swap'; data: Swap };
 
 export type EntityType = Entity['type'];
 

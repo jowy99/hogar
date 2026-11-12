@@ -9,7 +9,7 @@ export interface SyncStatus {
 }
 
 /** Tipo de entidad que puede llegar del servidor (pull-response.json). */
-export type ServerEntityType = 'task' | 'calendarEvent' | 'recipe' | 'meal' | 'shoppingItem' | 'attachment' | 'memberProfile' | 'mealSuggestion';
+export type ServerEntityType = 'task' | 'calendarEvent' | 'recipe' | 'meal' | 'shoppingItem' | 'attachment' | 'memberProfile' | 'mealSuggestion' | 'routine' | 'swap';
 
 /** Respuesta de GET /sync/pull (CON-02, contracts/schemas/pull-response.json). */
 export interface PullResponse {

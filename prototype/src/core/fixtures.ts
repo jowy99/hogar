@@ -1,6 +1,7 @@
 import type {
   Member,
   MemberProfile,
+  Routine,
   Task,
   CalendarEvent,
   Recipe,
@@ -405,6 +406,32 @@ export const calendarEvents: CalendarEvent[] = [
 ];
 
 /** Todas las entidades del hogar. */
+/** Rutinas ficticias: cocinar en rotación Ana/Leo entre semana y el paseo del perro, fijo para Nora. */
+export const routines: Routine[] = [
+  {
+    id: legacyToUuid('routine-cocinar'),
+    title: 'Cocinar la cena',
+    durationMin: 60,
+    startDate: '2026-11-09',
+    recurrence: { every: 'week', interval: 1, weekdays: [0, 1, 2, 3, 4] },
+    assignment: { mode: 'rotating', people: [legacyToUuid('member-ana'), legacyToUuid('member-leo')] },
+    window: { from: '19:00', to: '20:00' },
+    active: true,
+    version: 1,
+  },
+  {
+    id: legacyToUuid('routine-paseo'),
+    title: 'Pasear al perro',
+    durationMin: 30,
+    startDate: '2026-11-09',
+    recurrence: { every: 'day', interval: 1, weekdays: [] },
+    assignment: { mode: 'fixed', people: [legacyToUuid('member-nora')] },
+    window: null,
+    active: true,
+    version: 1,
+  },
+];
+
 /** Perfiles ficticios: Nora con una alergia estricta y una sugerencia sin confirmar. */
 export const memberProfiles: MemberProfile[] = [
   {
@@ -443,5 +470,6 @@ export function getAllEntities(): Entity[] {
       data: e,
     })),
     ...memberProfiles.map((p) => ({ type: 'memberProfile' as const, data: p })),
+    ...routines.map((r) => ({ type: 'routine' as const, data: r })),
   ];
 }
