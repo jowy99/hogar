@@ -33,4 +33,11 @@ El servidor (`server/`) es Node con PostgreSQL. Un alojamiento web normal con Ap
 - un VPS pequeño con Node y PostgreSQL, unidos al Mac por Tailscale;
 - o, en la beta, todo en casa (servidor y modelo en la misma máquina) con la PWA en tu alojamiento.
 
-**Pendiente del usuario:** qué tipo de alojamiento tienes (compartido con Apache o VPS) y qué máquina usarías para el modelo.
+**Dato del usuario (12-11-2026):** su alojamiento es compartido con Apache, sin VPS «que sepa». Se asume que no ejecuta Node.
+
+**Propuesta para la beta:**
+- La PWA va en el alojamiento actual.
+- El servidor y el modelo corren en el Mac de casa y se publican con un túnel HTTPS (p. ej. Tailscale Funnel o Cloudflare Tunnel), sin abrir puertos del router.
+- Cuando haya usuarios fuera de casa de forma continua, pasar el servidor a un VPS pequeño y dejar el modelo en casa, unido por Tailscale.
+
+**Pendiente:** confirmar el plan de alojamiento en el panel del proveedor (si permite aplicaciones Node.js o no) y elegir el túnel.
