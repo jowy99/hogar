@@ -11,6 +11,8 @@ const BUILD_TIME = new Date().toISOString().slice(0, 19).replace('T', ' ')
 
 export default defineConfig({
   base: BASE,
+  // La lógica compartida con el servidor vive en ../contracts/lib (p. ej. rutinas y relevos).
+  server: { fs: { allow: [resolve(import.meta.dirname, '..')] } },
   plugins: [
     react(),
     VitePWA({
@@ -24,8 +26,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: BASE,
         scope: BASE,
-        background_color: '#F2F2F7',
-        theme_color: '#F2F2F7',
+        background_color: '#F7F2EA',
+        theme_color: '#F7F2EA',
         icons: [
           {
             src: 'icons/icon-192.png',

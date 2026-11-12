@@ -69,7 +69,6 @@ export function occurrenceDates(
   if (!r.active) return [];
 
   const start = toDate(r.startDate);
-  const fromD = toDate(from);
   const toD = toDate(to);
   const results: { date: string; index: number }[] = [];
 
