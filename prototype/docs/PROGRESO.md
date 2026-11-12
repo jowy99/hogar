@@ -215,3 +215,9 @@ Plan en `reviews/client-local.md`. Cada bloque con su commit en `feat/task-001-p
 - **F8** Compra prevista desde el menú (REQ-03). **F9** Crear y editar recetas (REQ-07). **F10** Menú manual con huecos, añadir, mover y quitar (REQ-02).
 - Arreglos de paso: hojas desplazadas fuera de pantalla en escritorio, estilos base de `TextButton`, foco inicial de `Sheet`, regla global de `select` que pisaba las hojas.
 - Estado: 173 pruebas unitarias; E2E simulado 18/18; E2E contra servidor 4/4.
+- **F11** Audiencia de eventos con la forma del contrato (`core/audience.ts`), IndexedDB v3 y filtro de visibilidad en Hoy (REQ-11).
+- **F12** Hoja de eventos con «Quién lo ve» (solo yo, hogar excepto…, por rol, personas). E2E `e2e-servidor/agenda.spec.ts` (AC-11).
+- **F13** La vista Semana muestra los eventos visibles de cada día.
+- **F14** Lógica y store de sugerencias de menú (REQ-09): aceptar comprueba la versión de la comida (AC-09). Contrato y servidor en S8.
+- **F15** Pantalla de sugerencias: aceptar, descartar, pedir otra opción, responder y retirar. E2E `e2e-servidor/sugerencias.spec.ts` (AC-09). Commit `b7e0c46`.
+- **Dirección visual «Mesa de casa»** (commit `b91f22c`): crema, ciruela y terracota; títulos en New York; sin vidrio ni botones flotantes; acciones de texto en la cabecera; escritorio con Hoy en dos columnas. Elegida por el usuario.

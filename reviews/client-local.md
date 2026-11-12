@@ -182,3 +182,11 @@ Pull, cursor, `removed`, `cursorExpired`, reserva y subida de fotos y el perfil 
 | REQ-03 | Hecho | `core/shopping.ts` (necesidad por raciones, «revisar», fusión que respeta lo manual y lo comprado) y hoja «Compra prevista» en `CompraScreen.tsx`; aplicar es atómico (`repo.saveBatch`). E2E `e2e/compra.spec.ts`. |
 | REQ-07 | Hecho | `RecipeEditorSheet.tsx`: crear y editar todos los campos. E2E `e2e/recetas.spec.ts`. El impacto sobre una compra revisada se ve en «Compra prevista». |
 | REQ-11 | Sin empezar | El modelo del cliente guarda `audience` como lista de ids; el contrato (`audience.json`) usa un objeto con `household`, `roles`, `accounts`, `excluded` y `onlyMe`. Primero hay que alinear el modelo. |
+
+### Actualización (12-11-2026, noche)
+
+| REQ | Estado | Evidencia |
+|-----|--------|-----------|
+| REQ-09 | Hecho | Regla confirmada por el usuario: todos sugieren; administración y adultos aprueban. Contrato `meal-suggestion.json` y servidor S8 (`36d351f`). Lógica y store F14 (`09089c8`). Pantalla F15 (`b7e0c46`). E2E `e2e-servidor/sugerencias.spec.ts` (AC-09). IA bloqueada por Q-15. |
+| REQ-11 | Hecho | `audience.json` corregido: `roles` son roles, no UUID. IndexedDB v3 con forma del contrato (`b5ac68d`). Hoja «Quién lo ve» (`2ddfbb9`). Eventos en vista Semana (`abe09e0`). E2E `e2e-servidor/agenda.spec.ts` (AC-11). |
+| REQ-17 | Bloqueado | Q-17: pendiente fijar precio y cupo del chat. Sin ello no se avanza. |

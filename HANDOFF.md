@@ -28,3 +28,9 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - Pendiente del usuario: prueba en iPhone (`TASK-001`), máquina para la IA y confirmar si su alojamiento admite Node.
 - Perfil de comensal (`Q-09`) hecho en contratos, servidor (76+ pruebas) y cliente (pantalla en Ajustes > Comensales).
 - `TASK-005` en curso: modelo del cliente alineado con el contrato, UUID con migración de IndexedDB v2, adaptador HTTP (push y pull). Falta aplicar el pull en la copia local (F3b), fotos en dos pasos (F4), caducidad de 30 días (F5) y conectar el adaptador real en la app.
+
+## Estado · 12 nov 2026 (noche)
+- **Hecho:** REQ-09 (sugerencias de menú) terminado: regla de aprobación, contrato, servidor S8, lógica F14, pantalla F15 y E2E. REQ-11 (audiencia de eventos) terminado: `audience.json` corregido, IndexedDB v3, hoja «Quién lo ve», eventos en Semana y E2E. Dirección visual «Mesa de casa» (crema, ciruela, terracota, New York) aplicada en toda la app, commit `b91f22c`.
+- **Hecho:** 224 unitarias, 18 E2E simuladas, 8 E2E contra servidor real; 84 en servidor; 38 en contratos.
+- **Bloqueado:** Propuestas de IA ( REQ-09 parcial) por Q-15: falta elegir la máquina para la IA local. Chat con cupo (REQ-17) bloqueado por Q-17: pendiente fijar precio y cupo.
+- **Acción del usuario:** probar en iPhone con `npm run paquete` y seguir `DESPLIEGUE.md`; elegir la máquina para IA local (Q-15); fijar precio y cupo del chat (Q-17).
