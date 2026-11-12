@@ -26,4 +26,5 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - `TASK-004` en revisión, adelantada a petición del usuario: `server/` con push, pull, permisos y fotos; 59 pruebas con `npm test`. Informe en `reviews/service-sync.md`.
 - Decididos por el usuario: `Q-08` (propuesta adoptada, falta asesoría), `Q-09` (más memoria de gustos), `Q-15` parcial (IA local, `reviews/ia-local.md`) y `Q-16` (30 días). Detalle en `ARCHITECTURE.md`.
 - Pendiente del usuario: prueba en iPhone (`TASK-001`), máquina para la IA y confirmar si su alojamiento admite Node.
-- Siguiente: modelo de datos de restricciones y gustos (`Q-09`) en contratos y servidor.
+- Perfil de comensal (`Q-09`) hecho en contratos, servidor (76+ pruebas) y cliente (pantalla en Ajustes > Comensales).
+- `TASK-005` en curso: modelo del cliente alineado con el contrato, UUID con migración de IndexedDB v2, adaptador HTTP (push y pull). Falta aplicar el pull en la copia local (F3b), fotos en dos pasos (F4), caducidad de 30 días (F5) y conectar el adaptador real en la app.

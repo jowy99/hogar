@@ -623,8 +623,12 @@
       "verification": [
         "Ejecutar recorridos de contenido con mocks del contrato y persistencia real en modo avión."
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "reviews/client-local.md (plan F1-F6)",
+        "prototype/src/core (modelo alineado con contracts, UUID, migración IndexedDB v2, adaptador HTTP con push y pull)",
+        "prototype/src/screens/PerfilScreen.tsx (perfil de comensal, Q-09)"
+      ]
     },
     {
       "id": "TASK-006",

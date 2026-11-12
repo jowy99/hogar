@@ -195,3 +195,16 @@
 - `npm run paquete` genera `organizador-hogar.zip`. Instrucciones en `DESPLIEGUE.md`, enlazadas desde `reviews/platforms.md`.
 - `npm run check`: 84 OK.
 - E2E de actualización estabilizado: fallaba ~1 de cada 4 veces en Chromium porque la prueba navegaba antes de la recarga del service worker nuevo y cortaba su activación. Ahora espera a esa recarga y luego comprueba la versión; 6/6 repeticiones en verde en ambos navegadores. Suite completa 10/10.
+
+## TASK-005 · Integración con el servidor (12 nov)
+
+Plan en `reviews/client-local.md`. Cada bloque con su commit en `feat/task-001-prototipo`.
+
+- **F1a** `OpResult` con `status` y códigos de `op-result.json`; conflicto con `current = { version, data }`; los conflictos ya guardados con la forma antigua se normalizan al cargarlos.
+- **F1b** UUID en todos los identificadores (hogar y miembros con los del servidor) e IndexedDB v2 que migra entidades, fotos, cola y conflictos sin perder datos (`storage/migration.test.ts`).
+- **F1c** `MemberProfile` (restricciones y gustos, Q-09) en el modelo y el estado, con `saveProfile`.
+- **F2** `createHttpAdapter` (push) que quita `id` y `version` locales del payload. **F3a** `pull` con cursor; 404 = acceso retirado.
+- **F6** Pantalla de perfil en Ajustes > Comensales (E2E `perfil.spec.ts` en Chromium y WebKit). `TextButton` recupera sus estilos y `Sheet` enfoca el primer campo.
+- «Nueva tarea»: etiqueta visible y Enter compatible con IME.
+- Estado: 118+ pruebas unitarias y 12 E2E en verde.
+- Pendiente: F3b (aplicar el pull), F4 (fotos en dos pasos), F5 (caducidad de 30 días) y elegir en la app entre el adaptador simulado y el real.
