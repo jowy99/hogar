@@ -106,6 +106,20 @@ export interface MemberProfile {
   version: number;
 }
 
+/** Sugerencia de un miembro para una comida (contracts/schemas/meal-suggestion.json), con id y versión locales. */
+export interface MealSuggestion {
+  id: string;
+  mealId: string;
+  proposedBy: string;
+  title: string;
+  recipeId: string | null;
+  /** Versión de la comida cuando se sugirió: si cambió, aceptar requiere revisión (AC-09). */
+  basedOnVersion: number;
+  status: 'pending' | 'accepted' | 'dismissed' | 'more_requested';
+  reply: string | null;
+  version: number;
+}
+
 export type Entity =
   | { type: 'member'; data: Member }
   | { type: 'task'; data: Task }
@@ -114,7 +128,8 @@ export type Entity =
   | { type: 'meal'; data: Meal }
   | { type: 'shoppingItem'; data: ShoppingItem }
   | { type: 'attachment'; data: Attachment }
-  | { type: 'memberProfile'; data: MemberProfile };
+  | { type: 'memberProfile'; data: MemberProfile }
+  | { type: 'mealSuggestion'; data: MealSuggestion };
 
 export type EntityType = Entity['type'];
 

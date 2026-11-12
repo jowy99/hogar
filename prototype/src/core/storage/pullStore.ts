@@ -1,7 +1,7 @@
 import { openDb } from './db';
 import type { PullResponse } from '../sync/types';
 
-const SERVER_TYPES = ['task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile'] as const;
+const SERVER_TYPES = ['task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile', 'mealSuggestion'] as const;
 
 /** Obtiene el cursor de pull guardado para un hogar. */
 export async function getCursor(householdId: string): Promise<string | null> {
