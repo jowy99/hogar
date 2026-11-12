@@ -152,3 +152,24 @@ Pull, cursor, `removed`, `cursorExpired`, reserva y subida de fotos y el perfil 
 - **Resultado:** plan documental — `reviews/client-local.md`
 - **Archivo escrito:** `reviews/client-local.md`
 - **Siguiente responsable:** frontend — implementación de F1 (alineación de modelos).
+
+## 5. Cobertura de requisitos de TASK-005 (12-11-2026)
+
+| REQ | Criterio (AC) | Estado | Evidencia | Falta |
+|-----|---------------|--------|-----------|-------|
+| REQ-01 | AC-01: Crear y completar una tarea fechada | Hecho | `NewTaskSheet.tsx:6-43` — formulario con título, día, hora, duración y responsable; `HoyScreen.tsx:41-66` — `TaskRow` con toggle de completado; `store.ts:137,140` — `toggleTask` y `addTask`; `TareasScreen.tsx:9-62` — lista de pendientes/hechas agrupada por responsable. | — |
+| REQ-02 | AC-02: Guardar varias comidas y mover una | Parcial | `MenuScreen.tsx:6-40` — muestra comidas agrupadas por día; `HoyScreen.tsx:70-124` — vistas Día/Semana con comidas; `store.ts:167` — `updateMeal` para parchear una comida. | No hay UI para crear una comida nueva ni para arrastrar/mover una comida entre días. Solo existe `updateMeal` en el store pero la pantalla no lo expone. |
+| REQ-03 | AC-03: Pasar de una a cuatro raciones recalcula la compra prevista, conserva lo añadido a mano y marca para revisar | Parcial | `CompraScreen.tsx` — lista con añadir, borrar y marcar comprado (`source: 'manual' | 'menu'` en el modelo); `RecetasScreen.tsx` — escalador de raciones solo en la vista de la receta. | La compra no se genera ni se recalcula desde las raciones de las comidas, y no hay estado «revisar» para un ingrediente dudoso. (Corregido a mano: el agente lo marcaba como hecho por el escalador de la receta.) |
+| REQ-07 | AC-07: Crear y editar una receta | Parcial | `RecetasScreen.tsx:17-61` — lista de recetas con miniaturas; `RecetasScreen.tsx:63-133` — detalle con ingredientes y pasos; `store.ts:168,171,178` — `updateRecipe`, `addRecipePhoto`, `photosOf`; `e2e-servidor/fotos.spec.ts:13` — prueba de subida de foto en dos pasos. | No hay pantalla ni formulario para crear una receta nueva ni para editar nombre, raciones, minutos, ingredientes o pasos. Solo existe `updateRecipe` en el store sin UI de entrada. |
+| REQ-09 | AC-09: Proponer platos, aceptar/descartar | Sin empezar | — | No existe ninguna pantalla de propuestas ni de moderación. No hay acción en `store.ts` para crear o revisar propuestas. Depende de CON-04 (propuestas de menú) y de la IA local (`Q-15`, `reviews/ia-local.md`). |
+| REQ-11 | AC-11: Excluir persona de un evento | Sin empezar | — | No hay pantalla de gestión de eventos con lista de asistentes. No existe acción en `store.ts` para modificar la audiencia de un evento. |
+| REQ-17 | AC-17: Cupo y renovación | Sin empezar | — | No existe chat, UI de cupo ni panel de renovación. Depende de definir el precio y el cupo (`Q-17`). |
+
+### Siguientes bloques propuestos
+
+1. **Compra prevista desde el menú (REQ-03).** Calcular la necesidad por raciones de las comidas, conservar los artículos manuales y marcar «revisar» cuando falten cantidad o unidad compatibles. Prueba de aceptación: AC-03 tal cual.
+2. **Crear receta y editar campos (REQ-07).** Formulario en `RecetasScreen` para nombre, raciones, minutos, ingredientes y pasos. Prueba de aceptación: se crea una receta desde cero y se editan todos los campos; `npm test` pasa.
+3. **Crear y mover comidas (REQ-02).** Sheet para añadir comida al menú y drag-and-drop (o botones) para mover entre días en `MenuScreen`. Prueba de aceptación: se crean tres comidas en días distintos y se mueve una; la vista se actualiza.
+4. **Propuestas de menú (REQ-09).** Pantalla de propuestas con listar, aceptar y descartar platos. Bloqueado por CON-04 (formato de propuesta) y `Q-15` (IA local). Prueba de aceptación: se propone un plato, se acepta y aparece en el menú; se descarta otro y no aparece.
+5. **Audiencia de eventos (REQ-11).** UI para añadir/quitar personas de un evento en `HoyScreen`/`MenuScreen`. Prueba de aceptación: se excluye una persona de un evento y no aparece en su vista; el cambio se sincroniza.
+6. **Chat generativo con cupo (REQ-17).** Pantalla de chat con contador de mensajes y renovación. Bloqueado por `Q-17` (precio y cupo). Prueba de aceptación: tras alcanzar el cupo se muestra aviso; al renovar se reanuda.
