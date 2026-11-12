@@ -1,0 +1,18 @@
+{
+  "proposals": [
+    {
+      "occurrenceId": "a1a1a1a1-0000-0000-0000-000000000011",
+      "accountId": "a1a1a1a1-0000-0000-0000-000000000001",
+      "start": "2026-11-16T09:00:00Z",
+      "end": "2026-11-16T09:45:00Z",
+      "reason": "Ana tiene disponibilidad en ese horario y la tarea requiere 45 minutos.",
+      "revision": 1
+    }
+  ],
+  "unassigned": [
+    {
+      "occurrenceId": "a2a2a2a2-0000-0000-0000-000000000012",
+      "reason": "No hay candidatos disponibles en la ventana indicada."
+    }
+  ]
+}

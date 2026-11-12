@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/planner-response.json",
+  "title": "PlannerResponse",
+  "type": "object",
+  "properties": {
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "occurrenceId": { "type": "string", "format": "uuid" },
+          "accountId": { "type": "string", "format": "uuid" },
+          "start": { "type": "string", "format": "date-time" },
+          "end": { "type": "string", "format": "date-time" },
+          "reason": { "type": "string" },
+          "revision": { "type": "integer" }
+        },
+        "required": ["occurrenceId", "accountId", "start", "end", "reason", "revision"],
+        "additionalProperties": false
+      }
+    },
+    "unassigned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "occurrenceId": { "type": "string", "format": "uuid" },
+          "reason": { "type": "string" }
+        },
+        "required": ["occurrenceId", "reason"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["proposals", "unassigned"],
+  "additionalProperties": false
+}

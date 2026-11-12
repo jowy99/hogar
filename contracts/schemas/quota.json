@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/quota.json",
+  "title": "Quota",
+  "type": "object",
+  "properties": {
+    "householdId": { "type": "string", "format": "uuid" },
+    "remaining": { "type": "integer", "minimum": 0 },
+    "resetAt": { "type": "string", "format": "date-time" },
+    "state": {
+      "type": "string",
+      "enum": ["available", "reserved", "exhausted"]
+    }
+  },
+  "required": ["householdId", "remaining", "resetAt", "state"],
+  "additionalProperties": false
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/menu-proposal.json",
+  "title": "MenuProposal",
+  "type": "object",
+  "properties": {
+    "draftChanges": {
+      "type": "array",
+      "items": { "$ref": "meal.json" }
+    },
+    "declaredIngredients": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "reason": { "type": "string" },
+    "basedOnVersion": { "type": "integer", "minimum": 1 }
+  },
+  "required": ["draftChanges", "declaredIngredients", "warnings", "reason", "basedOnVersion"],
+  "additionalProperties": false
+}

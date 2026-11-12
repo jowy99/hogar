@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/planner-request.json",
+  "title": "PlannerRequest",
+  "type": "object",
+  "properties": {
+    "week": { "type": "string", "format": "date" },
+    "timeZone": { "type": "string" },
+    "availability": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "accountId": { "type": "string", "format": "uuid" },
+          "start": { "type": "string", "format": "date-time" },
+          "end": { "type": "string", "format": "date-time" }
+        },
+        "required": ["accountId", "start", "end"],
+        "additionalProperties": false
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "occurrenceId": { "type": "string", "format": "uuid" },
+          "durationMin": { "type": "integer", "minimum": 5 },
+          "deadline": { "type": "string", "format": "date-time" },
+          "window": {
+            "type": "object",
+            "properties": {
+              "start": { "type": "string", "format": "date-time" },
+              "end": { "type": "string", "format": "date-time" }
+            },
+            "required": ["start", "end"],
+            "additionalProperties": false
+          },
+          "fixedAccountId": { "type": "string", "format": "uuid" },
+          "candidates": {
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["occurrenceId", "durationMin", "deadline", "version"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["week", "timeZone", "availability", "tasks"],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "if": {
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["fixedAccountId"]
+            }
+          }
+        },
+        "required": ["tasks"]
+      },
+      "then": {
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "candidates": false
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["candidates"]
+            }
+          }
+        },
+        "required": ["tasks"]
+      },
+      "then": {
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fixedAccountId": false
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

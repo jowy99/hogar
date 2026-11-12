@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/membership.json",
+  "title": "Membership",
+  "type": "object",
+  "properties": {
+    "householdId": { "type": "string", "format": "uuid" },
+    "accountId": { "type": "string", "format": "uuid" },
+    "roleId": { "type": "string", "format": "uuid" },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "agenda": { "type": "string", "enum": ["none", "read", "write", "approve"] },
+        "tareas": { "type": "string", "enum": ["none", "read", "write", "approve"] },
+        "menu": { "type": "string", "enum": ["none", "read", "write", "approve"] },
+        "recetas": { "type": "string", "enum": ["none", "read", "write", "approve"] },
+        "compra": { "type": "string", "enum": ["none", "read", "write", "approve"] }
+      },
+      "required": ["agenda", "tareas", "menu", "recetas", "compra"],
+      "additionalProperties": false
+    },
+    "accountPolicy": {
+      "type": "object",
+      "properties": {
+        "minor": { "type": "boolean" },
+        "restrictedActions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["minor", "restrictedActions"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["householdId", "accountId", "roleId", "permissions", "accountPolicy"],
+  "additionalProperties": false
+}

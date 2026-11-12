@@ -1,0 +1,9 @@
+{
+  "mealId": "e1e1e1e1-0000-0000-0000-000000000001",
+  "date": "2026-11-16",
+  "slot": "2",
+  "plannedServings": 3,
+  "attendees": ["a1a1a1a1-0000-0000-0000-000000000001"],
+  "recipeRevisionId": "e1e1e1e1-0000-0000-0000-000000000010",
+  "note": "No recuerdo qué receta es esta."
+}

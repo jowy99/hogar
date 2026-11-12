@@ -1,0 +1,13 @@
+# TASK-003 (C3) · Propuesta de stack
+
+Actúas como **agente de backend**. Escribe `reviews/stack.md` (español de España). Es una **propuesta** pendiente de la prueba en iPhone real: no la presentes como decisión cerrada. Lee: `ARCHITECTURE.md` (secciones «Componentes y datos», «Decisiones técnicas» y «Entornos y referencias»), `prototype/docs/PROGRESO.md` (solo las secciones de revisión de Claude), `reviews/platforms.md` (sección «Comprobado en simulación») y `contracts/README.md`. No inventes versiones, precios ni resultados: si un dato no está en esos archivos, escribe «por comprobar».
+
+## Estructura
+1. **Estado**: propuesta `0.1`, 12 nov 2026. Bloqueante: `TASK-001` sin evidencia en iPhone real; `TASK-002` en revisión. Se adelanta a petición del usuario.
+2. **Evidencia disponible** (tabla `Fuente`, `Qué demuestra`, `Qué NO demuestra`): unitarios del núcleo, E2E en Chromium y WebKit simulados (persistencia sin red, foto, cola tras recarga y actualización), fallo real de WebKit encontrado (transacción cerrada al leer el Blob dentro de ella), paquete de despliegue.
+3. **Cliente propuesto**: PWA con React + TypeScript + Vite, IndexedDB (`idb`), `vite-plugin-pwa`; núcleo `src/core` sin React para reutilizarlo; camino nativo posterior (Capacitor reutiliza la web; React Native o Flutter exigirían reescribir la interfaz). Riesgos: política de almacenamiento de WebKit, cuota, borrado de datos del navegador.
+4. **Servicio propuesto** (según `ARCHITECTURE.md`): un servicio modular con API y PostgreSQL; autenticación separada del modelo de roles; recibos de operación en la misma transacción que sus efectos; almacenamiento privado para fotos. Propón TypeScript en el servidor para compartir los esquemas de `contracts/` (validación con los mismos JSON Schema) y explica la ventaja. Marca como «por decidir» el framework HTTP, el proveedor de identidad (`DEC-06`) y el alojamiento (`Q-15`).
+5. **Contratos**: qué hay en `contracts/` y cómo lo usarán cliente y servidor (validar entradas en el servidor, generar tipos, fixtures compartidas en pruebas).
+6. **Alternativas descartadas o aplazadas** (tabla): Firestore como única persistencia (motivo en `DEC-02`), Flutter/Tauri ahora (motivo en `DEC-01`).
+7. **Criterios para confirmar el stack** (lista verificable): resultados de `reviews/platforms.md` en iPhone real; persistencia tras cierre en modo avión; actualización con cola; cuota suficiente para 20 fotos; si falla, reabrir `DEC-01`.
+8. **Entrega**: tarea, revisión, archivos, resultado («propuesta documental»), riesgos pendientes y siguiente responsable (usuario: prueba en iPhone; luego backend `TASK-004` y frontend `TASK-005`).

@@ -1,0 +1,16 @@
+{
+  "householdId": "a1a1a1a1-0000-0000-0000-000000000001",
+  "accountId": "c1c1c1c1-0000-0000-0000-000000000004",
+  "roleId": "d1d1d1d1-0000-0000-0000-000000000010",
+  "permissions": {
+    "agenda": "read",
+    "tareas": "read",
+    "menu": "read",
+    "recetas": "read",
+    "compra": "read"
+  },
+  "accountPolicy": {
+    "minor": true,
+    "restrictedActions": ["crear_hogar", "eliminar_cuenta"]
+  }
+}

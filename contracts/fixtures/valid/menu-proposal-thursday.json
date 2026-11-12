@@ -1,0 +1,16 @@
+{
+  "draftChanges": [
+    {
+      "mealId": "a2a2a2a2-0000-0000-0000-000000000002",
+      "date": "2026-11-19",
+      "slot": "2",
+      "plannedServings": 4,
+      "attendees": ["a1a1a1a1-0000-0000-0000-000000000001", "b1b1b1b1-0000-0000-0000-000000000002", "f1f1f1f1-0000-0000-0000-000000000003"],
+      "recipeRevisionId": "b2b2b2b2-0000-0000-0000-000000000020"
+    }
+  ],
+  "declaredIngredients": ["pollo", "arroz", "verduras"],
+  "warnings": ["Falta indicar la cantidad de arroz para 4 personas."],
+  "reason": "Sustituyo la ensalada por pollo asado porque hay invitados.",
+  "basedOnVersion": 3
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/audience.json",
+  "title": "Audience",
+  "type": "object",
+  "properties": {
+    "household": {
+      "type": "boolean"
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "onlyMe": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "household",
+    "roles",
+    "accounts",
+    "excluded",
+    "onlyMe"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "onlyMe": {
+        "const": true
+      }
+    },
+    "required": [
+      "onlyMe"
+    ]
+  },
+  "then": {
+    "properties": {
+      "accounts": {
+        "type": "array",
+        "maxItems": 0
+      },
+      "roles": {
+        "type": "array",
+        "maxItems": 0
+      },
+      "excluded": {
+        "type": "array",
+        "maxItems": 0
+      },
+      "household": {
+        "const": false
+      }
+    },
+    "required": [
+      "accounts",
+      "household",
+      "roles",
+      "excluded"
+    ]
+  },
+  "description": "«Solo yo» (onlyMe) significa que solo la persona propietaria del objeto lo ve: el resto de campos debe ir vacío. La propietaria no se repite en accounts."
+}

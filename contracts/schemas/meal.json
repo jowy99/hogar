@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/meal.json",
+  "title": "Meal",
+  "type": "object",
+  "properties": {
+    "mealId": { "type": "string", "format": "uuid" },
+    "date": { "type": "string", "format": "date" },
+    "slot": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]?$"
+    },
+    "plannedServings": { "type": "integer", "minimum": 1 },
+    "attendees": {
+      "type": "array",
+      "items": { "type": "string", "format": "uuid" },
+      "uniqueItems": true
+    },
+    "recipeRevisionId": { "type": "string", "format": "uuid" },
+    "note": { "type": "string" }
+  },
+  "required": ["mealId", "date", "slot", "plannedServings", "attendees"],
+  "additionalProperties": false,
+  "if": {
+    "required": ["recipeRevisionId"]
+  },
+  "then": {
+    "properties": {
+      "note": false
+    }
+  },
+  "else": {
+    "required": ["note"],
+    "properties": {
+      "recipeRevisionId": false
+    }
+  }
+}

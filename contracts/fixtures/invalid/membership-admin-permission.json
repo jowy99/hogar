@@ -1,0 +1,16 @@
+{
+  "householdId": "a1a1a1a1-0000-0000-0000-000000000001",
+  "accountId": "a1a1a1a1-0000-0000-0000-000000000001",
+  "roleId": "e1e1e1e1-0000-0000-0000-000000000010",
+  "permissions": {
+    "agenda": "admin",
+    "tareas": "read",
+    "menu": "read",
+    "recetas": "read",
+    "compra": "read"
+  },
+  "accountPolicy": {
+    "minor": false,
+    "restrictedActions": []
+  }
+}

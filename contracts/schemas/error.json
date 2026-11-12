@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/error.json",
+  "title": "Error",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "enum": [
+        "NOT_FOUND",
+        "FORBIDDEN",
+        "NEEDS_REVIEW",
+        "AI_QUOTA_EXHAUSTED",
+        "INVALID_OPERATION_REUSE",
+        "VALIDATION_FAILED"
+      ]
+    },
+    "message": { "type": "string" }
+  },
+  "required": ["code"],
+  "additionalProperties": false,
+  "if": {
+    "properties": { "code": { "const": "AI_QUOTA_EXHAUSTED" } },
+    "required": ["code"]
+  },
+  "then": {
+    "properties": {
+      "resetAt": { "type": "string", "format": "date-time" }
+    },
+    "required": ["code", "resetAt"]
+  }
+}
