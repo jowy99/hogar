@@ -2,16 +2,30 @@ import { useSyncExternalStore } from 'react'
 import type { Attachment, CalendarEvent, ConflictCurrent, DietaryRestriction, Entity, Meal, Member, MemberProfile, Recipe, ShoppingItem, Taste, Task } from '../core/model'
 import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
 import { getAllEntities } from '../core/fixtures'
-import { HOGAR_ANA_ID } from '../core/ids'
+import { HOGAR_ANA_ID, MEMBER_IDS } from '../core/ids'
 import * as repo from '../core/storage/repo'
 import { openDb } from '../core/storage/db'
 import * as engine from '../core/sync/engine'
 import type { SyncStatus } from '../core/sync/types'
 import { clearServer, fakeAdapter, forceConflictFor, setEntity } from '../core/sync/fakeAdapter'
+import type { SyncAdapter } from '../core/sync/adapter'
+import { createHttpAdapter } from '../core/sync/httpAdapter'
+import { isCopyExpired, pullNow } from '../core/sync/pull'
+import { getLastVerifiedAt } from '../core/storage/pullStore'
 import { compressImage } from './image'
 
 const SCOPE = HOGAR_ANA_ID
 const DEVICE_KEY = 'organizador-device-id'
+
+/** Con VITE_SYNC_URL se usa el servidor real; sin ella, el simulado en memoria (pruebas y demo). */
+const SYNC_URL = import.meta.env.VITE_SYNC_URL
+export const REMOTE = !!SYNC_URL
+const adapter: SyncAdapter = SYNC_URL
+  ? createHttpAdapter({ baseUrl: SYNC_URL, accountId: import.meta.env.VITE_TEST_ACCOUNT ?? MEMBER_IDS['member-ana'] })
+  : fakeAdapter
+
+/** En modo real, solo los miembros son locales; el resto llega del servidor. */
+const seedEntities = () => (REMOTE ? getAllEntities().filter((e) => e.type === 'member') : getAllEntities())
 
 export interface AppState {
   ready: boolean
@@ -25,12 +39,16 @@ export interface AppState {
   profiles: MemberProfile[]
   photoUrls: Record<string, string>
   sync: SyncStatus
+  /** El servidor ha retirado el acceso a este hogar (P-08): la copia local ya se ha borrado. */
+  accessRevoked: boolean
+  /** Más de 30 días sin verificar con el servidor (Q-16): el contenido se oculta. */
+  copyExpired: boolean
   error: string | null
 }
 
 let state: AppState = {
   ready: false, members: [], tasks: [], events: [], recipes: [], meals: [], shopping: [], attachments: [], profiles: [], photoUrls: {},
-  sync: engine.status(), error: null,
+  sync: engine.status(), accessRevoked: false, copyExpired: false, error: null,
 }
 const listeners = new Set<() => void>()
 const emit = (patch: Partial<AppState>) => { state = { ...state, ...patch }; listeners.forEach((l) => l()) }
@@ -73,7 +91,8 @@ async function reload(): Promise<void> {
 /** Arranque: datos ficticios si la base está vacía y servidor simulado con el mismo estado. */
 export async function initStore(): Promise<void> {
   try {
-    await repo.seedIfEmpty(getAllEntities())
+    await repo.seedIfEmpty(seedEntities())
+    if (REMOTE) emit({ copyExpired: isCopyExpired(await getLastVerifiedAt(), new Date()) })
     for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile'] as const) {
       for (const e of await repo.list(type)) setEntity(e)
     }
@@ -83,6 +102,7 @@ export async function initStore(): Promise<void> {
     window.addEventListener('offline', onNet)
     await reload()
     emit({ ready: true })
+    if (REMOTE && navigator.onLine) void syncNow()
   } catch (e) {
     emit({ ready: true, error: e instanceof Error ? e.message : 'No se pudieron abrir los datos locales.' })
   }
@@ -155,7 +175,12 @@ export const addRecipePhoto = (recipe: Recipe, file: File) => run(async () => {
 export const photosOf = (s: AppState, recipeId: string) => s.attachments.filter((a) => a.recipeId === recipeId)
 
 /* ---------- Sincronización y diagnóstico ---------- */
-export const syncNow = () => run(async () => { await engine.syncNow(fakeAdapter, deviceId(), 8000) })
+export const syncNow = () => run(async () => {
+  await engine.syncNow(adapter, deviceId(), 8000)
+  const result = await pullNow(adapter, deviceId(), SCOPE)
+  if (result === 'revoked') emit({ accessRevoked: true, copyExpired: false })
+  if (result === 'ok') emit({ accessRevoked: false, copyExpired: false })
+})
 export const simulateConflictOnNextSync = (entityId: string) => forceConflictFor(entityId)
 
 /** Resuelve un conflicto: «mine» reenvía mi versión sobre la del servidor; «theirs» adopta la del servidor. */
@@ -185,6 +210,6 @@ export const resetLocalData = () => run(async () => {
   emit({ photoUrls: {} })
   await repo.resetAll()
   clearServer()
-  await repo.seedIfEmpty(getAllEntities())
+  await repo.seedIfEmpty(seedEntities())
   for (const e of getAllEntities()) setEntity(e)
 })

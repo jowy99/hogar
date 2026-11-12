@@ -4,7 +4,8 @@ import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
 import { Icon } from './ui'
 import './App.css'
-import { useStore } from './state/store'
+import { syncNow, useStore } from './state/store'
+import { LockedScreen } from './screens/LockedScreen'
 import { HoyScreen } from './screens/HoyScreen'
 import { TareasScreen } from './screens/TareasScreen'
 import { MenuScreen } from './screens/MenuScreen'
@@ -59,12 +60,16 @@ export default function App() {
       />
       <main className="content">
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
+        {s.accessRevoked || s.copyExpired ? (
+          <LockedScreen reason={s.accessRevoked ? 'revoked' : 'expired'} online={s.sync.online} onRetry={() => void syncNow()} />
+        ) : <>
         {tab === 'hoy' && <HoyScreen onOpenSettings={() => go('ajustes')} />}
         {tab === 'tareas' && <TareasScreen />}
         {tab === 'menu' && <MenuScreen onOpenRecipe={(id) => { location.hash = `recetas/${id}` }} />}
         {tab === 'compra' && <CompraScreen />}
         {tab === 'recetas' && <RecetasScreen />}
         {tab === 'ajustes' && <AjustesScreen onBack={() => go('hoy')} />}
+        </>}
       </main>
       <UpdatePill visible={update} pending={s.sync.pending} onUpdate={() => void updateNow()} />
       <TabBar items={NAV} value={tab === 'ajustes' ? 'hoy' : tab} onChange={go} />

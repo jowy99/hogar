@@ -1,0 +1,4 @@
+.locked:focus{outline:none}
+.locked:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.locked-body{font-size:17px;line-height:1.45;color:var(--fg);max-width:46ch}
+.locked-actions{margin:16px 24px 0}

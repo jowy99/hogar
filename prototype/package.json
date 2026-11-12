@@ -11,7 +11,8 @@
     "check": "tsc -b && oxlint && vitest run",
     "test": "vitest run",
     "e2e": "playwright test",
-    "paquete": "npm run build && cd dist && rm -f ../organizador-hogar.zip && zip -qr ../organizador-hogar.zip . && echo 'Listo: organizador-hogar.zip'"
+    "paquete": "npm run build && cd dist && rm -f ../organizador-hogar.zip && zip -qr ../organizador-hogar.zip . && echo 'Listo: organizador-hogar.zip'",
+    "e2e:servidor": "playwright test -c playwright.servidor.config.ts"
   },
   "dependencies": {
     "idb": "^8.0.4",
