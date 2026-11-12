@@ -51,10 +51,11 @@ describe('model.ts — tipos de dominio', () => {
       date: '2026-11-11',
       start: '17:00',
       end: '18:00',
-      audience: ['member-ana'],
+      ownerId: 'member-ana',
+      audience: { household: false, roles: [], accounts: [], excluded: [], onlyMe: true },
       version: 1,
     };
-    expect(event.audience).toHaveLength(1);
+    expect(event.audience.onlyMe).toBe(true);
   });
 
   it('Recipe tiene ingredientes y pasos', () => {

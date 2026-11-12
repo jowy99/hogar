@@ -1,9 +1,10 @@
 import { openDB, type IDBPDatabase, type IDBPTransaction } from 'idb';
 import { isUuid, MEMBER_IDS, remapIds } from '../ids';
+import { fromLegacyAudience } from '../audience';
 
 const DB_NAME = 'organizador';
-/** v1: ids legibles ('task-lunes-1'). v2: UUID como pide el contrato (CON-02). */
-const DB_VERSION = 2;
+/** v1: ids legibles ('task-lunes-1'). v2: UUID como pide el contrato (CON-02). v3: audiencia de eventos como objeto (audience.json). */
+const DB_VERSION = 3;
 
 /** Stores de IndexedDB para el organizador del hogar. */
 export type StoreName = 'entities' | 'queue' | 'blobs' | 'meta';
@@ -38,6 +39,7 @@ export async function openDb(): Promise<IDBPDatabase> {
       }
 
       if (oldVersion === 1) await migrateToUuids(tx as unknown as UpgradeTx);
+      if (oldVersion >= 1 && oldVersion < 3) await migrateEventAudience(tx as unknown as UpgradeTx);
     },
     // Si otra pestaña o una versión nueva de la app necesita actualizar la base, cedemos la conexión.
     blocking() {
@@ -92,4 +94,23 @@ function needsRemap(value: unknown, ids: Set<string>): boolean {
   if (Array.isArray(value)) return value.some((v) => needsRemap(v, ids));
   if (value && typeof value === 'object') return Object.values(value).some((v) => needsRemap(v, ids));
   return false;
+}
+
+/** v2 → v3: la audiencia de los eventos pasa de lista de ids a objeto, también en la cola. */
+async function migrateEventAudience(tx: UpgradeTx): Promise<void> {
+  const convert = <T extends { audience?: unknown; ownerId?: string }>(data: T): T => {
+    if (!Array.isArray(data.audience)) return data;
+    const { ownerId, audience } = fromLegacyAudience(data.audience as string[], MEMBER_IDS['member-ana']);
+    return { ...data, ownerId, audience };
+  };
+  const entities = tx.objectStore('entities');
+  for (const e of (await entities.index('type').getAll('calendarEvent')) as { type: string; data: { audience?: unknown } }[]) {
+    if (Array.isArray(e.data.audience)) await entities.put({ ...e, data: convert(e.data) });
+  }
+  const queue = tx.objectStore('queue');
+  for (const op of (await queue.getAll()) as { entityType: string; payload: unknown }[]) {
+    if (op.entityType === 'calendarEvent' && op.payload && typeof op.payload === 'object' && Array.isArray((op.payload as { audience?: unknown }).audience)) {
+      await queue.put({ ...op, payload: convert(op.payload as { audience?: unknown }) });
+    }
+  }
 }

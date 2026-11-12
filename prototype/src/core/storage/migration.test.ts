@@ -18,6 +18,7 @@ async function seedV1(): Promise<void> {
   const task = { id: 'task-lunes-1', title: 'Fregar', assigneeId: 'member-ana', version: 2 };
   await db.put('entities', { type: 'task', data: task });
   await db.put('entities', { type: 'recipe', data: { id: 'recipe-paella', title: 'Paella', version: 1 } });
+  await db.put('entities', { type: 'calendarEvent', data: { id: 'event-dentista', title: 'Dentista', audience: ['member-ana', 'member-leo'], version: 1 } });
   await db.put('entities', { type: 'attachment', data: { id: 'photo-1', recipeId: 'recipe-paella', mime: 'image/jpeg', size: 3, status: 'local' } });
   await db.put('blobs', { id: 'photo-1', blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }) });
   await db.put('queue', {
@@ -50,7 +51,12 @@ describe('migración v1 → v2 (UUID)', () => {
     const photoId = legacyToUuid('photo-1');
 
     const entities = (await db.getAll('entities')) as { type: string; data: Record<string, unknown> }[];
-    expect(entities).toHaveLength(3);
+    expect(entities).toHaveLength(4);
+    const event = entities.find((e) => e.type === 'calendarEvent')!;
+    expect(event.data).toMatchObject({
+      ownerId: MEMBER_IDS['member-ana'],
+      audience: { household: false, roles: [], accounts: [MEMBER_IDS['member-leo']], excluded: [], onlyMe: false },
+    });
     expect(entities.every((e) => isUuid(e.data.id as string))).toBe(true);
     const task = entities.find((e) => e.type === 'task')!;
     expect(task.data).toMatchObject({ id: taskId, title: 'Fregar', assigneeId: MEMBER_IDS['member-ana'], version: 2 });
@@ -77,7 +83,7 @@ describe('migración v1 → v2 (UUID)', () => {
 
   it('una base nueva se crea directamente en v2', async () => {
     const db = await openDb();
-    expect(db.version).toBe(2);
+    expect(db.version).toBe(3);
     expect([...db.objectStoreNames].sort()).toEqual(['blobs', 'entities', 'meta', 'queue']);
     db.close();
   });

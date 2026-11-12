@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { Task } from '../core/model'
 import { EmptyState, EventRow, GroupedSection, IconButton, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar } from '../ui'
 import { addDays, dayLabel, longDate, TODAY, WEEK } from '../state/dates'
-import { deleteTask, photosOf, toggleTask, updateTask, useStore, type AppState } from '../state/store'
+import { audienceMembers, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
+import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
 import { Icon } from '../ui'
 
@@ -72,9 +73,8 @@ function Today({ s }: { s: AppState }) {
   const recipe = dinner?.recipeId ? s.recipes.find((r) => r.id === dinner.recipeId) : undefined
   const photos = recipe ? photosOf(s, recipe.id) : []
   const photo = photos[photos.length - 1]
-  const events = s.events.filter((e) => e.date === TODAY)
+  const events = visibleEvents(s).filter((e) => e.date === TODAY)
   const tasks = s.tasks.filter((t) => t.date === TODAY).sort(byTime)
-  const names = (ids: string[]) => ids.map((id) => s.members.find((m) => m.id === id)?.name).filter(Boolean).join(' y ')
 
   return (
     <>
@@ -91,7 +91,7 @@ function Today({ s }: { s: AppState }) {
 
       {events.length > 0 && (
         <GroupedSection header="Agenda">
-          {events.map((e) => <EventRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · con ${names(e.audience)}`} />)}
+          {events.map((e) => <EventRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} />)}
         </GroupedSection>
       )}
 

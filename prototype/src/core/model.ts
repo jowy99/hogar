@@ -1,5 +1,7 @@
 /** Tipos de dominio del organizador del hogar. */
 
+import type { Audience } from './audience';
+
 export type MemberRole = 'admin' | 'adulto' | 'menor';
 
 export interface Member {
@@ -26,7 +28,10 @@ export interface CalendarEvent {
   date: string;
   start: string;
   end: string;
-  audience: string[];
+  /** Quien crea el evento: siempre lo ve y puede editarlo. */
+  ownerId: string;
+  /** Quién más lo ve (contracts/schemas/audience.json). */
+  audience: Audience;
   version: number;
 }
 

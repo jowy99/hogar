@@ -387,7 +387,9 @@ export const calendarEvents: CalendarEvent[] = [
     date: '2026-11-11',
     start: '17:30',
     end: '18:15',
-    audience: [legacyToUuid('member-ana'), legacyToUuid('member-leo')],
+    ownerId: legacyToUuid('member-ana'),
+    // Caso P-06: la cita de Nora la ven Ana y Leo, no Nora.
+    audience: { household: false, roles: [], accounts: [legacyToUuid('member-leo')], excluded: [], onlyMe: false },
     version: 1,
   },
   {
@@ -396,7 +398,8 @@ export const calendarEvents: CalendarEvent[] = [
     date: '2026-11-13',
     start: '16:00',
     end: '17:00',
-    audience: [legacyToUuid('member-ana')],
+    ownerId: legacyToUuid('member-ana'),
+    audience: { household: false, roles: [], accounts: [], excluded: [], onlyMe: true },
     version: 1,
   },
 ];

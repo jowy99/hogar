@@ -15,15 +15,19 @@ import { isCopyExpired, pullNow } from '../core/sync/pull'
 import { getLastVerifiedAt } from '../core/storage/pullStore'
 import { compressImage } from './image'
 import { mergeShoppingList, planShopping } from '../core/shopping'
+import { canSeeEvent, type AudienceMember, type HouseholdRole } from '../core/audience'
 
 const SCOPE = HOGAR_ANA_ID
 const DEVICE_KEY = 'organizador-device-id'
+
+/** Cuenta que usa este dispositivo (ficticia hasta DEC-06). */
+export const ME = import.meta.env.VITE_TEST_ACCOUNT ?? MEMBER_IDS['member-ana']
 
 /** Con VITE_SYNC_URL se usa el servidor real; sin ella, el simulado en memoria (pruebas y demo). */
 const SYNC_URL = import.meta.env.VITE_SYNC_URL
 export const REMOTE = !!SYNC_URL
 const http = SYNC_URL
-  ? createHttpAdapter({ baseUrl: SYNC_URL, accountId: import.meta.env.VITE_TEST_ACCOUNT ?? MEMBER_IDS['member-ana'] })
+  ? createHttpAdapter({ baseUrl: SYNC_URL, accountId: ME })
   : null
 const adapter: SyncAdapter = http ?? fakeAdapter
 const photoStore = { listPending: repo.pendingPhotos, getBlob: repo.getPhoto, setStatus: repo.setPhotoStatus }
@@ -153,6 +157,21 @@ export const saveProfile = (accountId: string, patch: { restrictions?: DietaryRe
       id: crypto.randomUUID(), accountId, restrictions: [], tastes: [], consentAt: null, version: 1, ...patch,
     })
   })
+
+/* ---------- Agenda (REQ-11) ---------- */
+const ROLE: Record<Member['role'], HouseholdRole> = { admin: 'admin', adulto: 'adult', menor: 'minor' }
+export const audienceMembers = (s: AppState): AudienceMember[] => s.members.map((m) => ({ id: m.id, name: m.name, role: ROLE[m.role] }))
+
+/** Eventos que esta cuenta puede ver: el mismo filtro que aplica el servidor, también en la copia local. */
+export function visibleEvents(s: AppState): CalendarEvent[] {
+  const me = s.members.find((m) => m.id === ME)
+  const viewer = { accountId: ME, role: me ? ROLE[me.role] : 'minor' as const }
+  return s.events.filter((e) => canSeeEvent(viewer, e.ownerId, e.audience))
+}
+export const addEvent = (input: Omit<CalendarEvent, 'id' | 'version' | 'ownerId'>) =>
+  run(() => saveCreate('calendarEvent', { ...input, ownerId: ME, id: crypto.randomUUID(), version: 1 }))
+export const updateEvent = (e: CalendarEvent, patch: Partial<CalendarEvent>) => run(() => saveUpdate('calendarEvent', e, patch))
+export const deleteEvent = (e: CalendarEvent) => run(() => saveDelete('calendarEvent', e))
 
 /* ---------- Compra ---------- */
 export const togglePurchased = (i: ShoppingItem) => run(async () => {

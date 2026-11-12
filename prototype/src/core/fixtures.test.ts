@@ -140,8 +140,8 @@ describe('fixtures.ts — eventos de calendario', () => {
 
   it('la cita de Nora incluye Ana y Leo en la audiencia', () => {
     const noraCita = calendarEvents.find((e) => e.title.includes('dentista'));
-    expect(noraCita?.audience).toContain(legacyToUuid('member-ana'));
-    expect(noraCita?.audience).toContain(legacyToUuid('member-leo'));
+    expect(noraCita?.ownerId).toBe(legacyToUuid('member-ana'));
+    expect(noraCita?.audience.accounts).toEqual([legacyToUuid('member-leo')]);
   });
 });
 
