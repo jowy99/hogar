@@ -165,6 +165,22 @@ async function processOperation(
         }
       }
 
+      // mealSuggestion: schema validation and meal existence
+      if (entityType === 'mealSuggestion') {
+        const msValidator = validator('meal-suggestion.json');
+        if (!msValidator(payload)) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+        const mealId = payload.mealId as string;
+        const mealRows = await tx.query(
+          `SELECT id FROM entities WHERE id = $1 AND household_id = $2 AND type = 'meal' AND deleted = FALSE`,
+          [mealId, scopeId]
+        );
+        if ((mealRows as unknown[]).length === 0) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+      }
+
       const existing = await tx.query(
         `SELECT id FROM entities WHERE id = $1 AND deleted = FALSE`,
         [entityId]
@@ -249,6 +265,20 @@ async function handleUpdate(
       return { status: 'rejected', code: 'VALIDATION_FAILED' };
     }
     if (payload.accountId !== current.data.accountId) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+  }
+
+  // mealSuggestion: schema validation and immutability of proposedBy and mealId
+  if (entityType === 'mealSuggestion') {
+    const msValidator = validator('meal-suggestion.json');
+    if (!msValidator(payload)) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    if (payload.proposedBy !== current.data.proposedBy) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    if (payload.mealId !== current.data.mealId) {
       return { status: 'rejected', code: 'VALIDATION_FAILED' };
     }
   }

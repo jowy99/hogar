@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/meal-suggestion.json",
+  "title": "MealSuggestion",
+  "type": "object",
+  "properties": {
+    "mealId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "proposedBy": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "recipeId": {
+      "oneOf": [
+        { "type": "string", "format": "uuid" },
+        { "type": "null" }
+      ]
+    },
+    "basedOnVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "accepted", "dismissed", "more_requested"]
+    },
+    "reply": {
+      "oneOf": [
+        { "type": "string", "maxLength": 280 },
+        { "type": "null" }
+      ]
+    }
+  },
+  "required": ["mealId", "proposedBy", "title", "recipeId", "basedOnVersion", "status", "reply"],
+  "additionalProperties": false
+}

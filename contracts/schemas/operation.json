@@ -25,7 +25,8 @@
         "meal",
         "shoppingItem",
         "attachment",
-        "memberProfile"
+        "memberProfile",
+        "mealSuggestion"
       ]
     },
     "action": {

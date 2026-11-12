@@ -11,7 +11,7 @@
         "properties": {
           "entityType": {
             "type": "string",
-            "enum": ["task", "calendarEvent", "recipe", "meal", "shoppingItem", "attachment", "memberProfile"]
+            "enum": ["task", "calendarEvent", "recipe", "meal", "shoppingItem", "attachment", "memberProfile", "mealSuggestion"]
           },
           "entityId": { "type": "string", "format": "uuid" },
           "version": { "type": "integer", "minimum": 1 },
@@ -28,7 +28,7 @@
         "properties": {
           "entityType": {
             "type": "string",
-            "enum": ["task", "calendarEvent", "recipe", "meal", "shoppingItem", "attachment", "memberProfile"]
+            "enum": ["task", "calendarEvent", "recipe", "meal", "shoppingItem", "attachment", "memberProfile", "mealSuggestion"]
           },
           "entityId": { "type": "string", "format": "uuid" },
           "reason": {

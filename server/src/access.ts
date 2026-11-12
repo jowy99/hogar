@@ -59,6 +59,22 @@ export function canWrite(viewer: Viewer, entity: Entity, action: string): boolea
     return false;
   }
 
+  // mealSuggestion: proposer can create while pending; admin/adult update; admin/adult/proposer(pending) delete
+  if (entity.type === 'mealSuggestion') {
+    if (action === 'create') {
+      // Se crea siempre pendiente: aceptar o descartar es moderación, no parte de sugerir.
+      return entity.data.proposedBy === viewer.accountId && entity.data.status === 'pending' && entity.data.reply == null;
+    }
+    if (action === 'update') {
+      return viewer.role === 'admin' || viewer.role === 'adult';
+    }
+    if (action === 'delete') {
+      if (viewer.role === 'admin' || viewer.role === 'adult') return true;
+      return entity.data.proposedBy === viewer.accountId && entity.data.status === 'pending';
+    }
+    return false;
+  }
+
   // Admin and adult always yes
   if (viewer.role === 'admin' || viewer.role === 'adult') return true;
 
