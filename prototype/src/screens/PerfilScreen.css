@@ -1,0 +1,7 @@
+/* Perfil de comensal: ajustes locales sobre el sistema de filas agrupadas. */
+.taste-actions{display:inline-flex;gap:2px;margin-inline-end:-8px}
+.perfil-field .frow > span{white-space:nowrap}
+.perfil-switch{margin-top:24px}
+.perfil-switch .frow{cursor:pointer}
+.perfil-switch .frow input[type="checkbox"]{flex:none;inline-size:auto;min-block-size:28px;margin:0;padding:0;accent-color:var(--accent);cursor:pointer}
+.perfil-switch .frow input[type="checkbox"]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}

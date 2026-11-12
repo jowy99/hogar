@@ -1,2 +1,7 @@
+.tbtn{appearance:none;border:0;background:none;margin:0;padding:10px 8px;min-height:44px;border-radius:10px;font-size:17px;font-weight:400;color:var(--accent);-webkit-tap-highlight-color:transparent}
+.tbtn:hover{background:var(--press)}
+.tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tbtn:active{opacity:.55}
 .tbtn.danger{color:var(--sw-del)}
+@media (prefers-color-scheme:dark){.tbtn.danger{color:#FF6961}}
+@media (prefers-reduced-motion:no-preference){.tbtn{transition:opacity .15s,background-color .15s}}

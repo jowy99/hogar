@@ -4,6 +4,12 @@ import { useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLo
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
 import { TODAY } from '../state/dates'
+import { PerfilScreen } from './PerfilScreen'
+
+const profileFromHash = () => {
+  const m = location.hash.match(/^#ajustes\/perfil\/(.+)$/)
+  return m ? decodeURIComponent(m[1]) : null
+}
 
 export function AjustesScreen({ onBack }: { onBack: () => void }) {
   const s = useStore()
@@ -11,6 +17,13 @@ export function AjustesScreen({ onBack }: { onBack: () => void }) {
   const [storage, setStorage] = useState<{ persistent: boolean; usage: number; quota: number } | null>(null)
   const [showReset, setShowReset] = useState(false)
   const [conflictMsg, setConflictMsg] = useState('')
+  const [profileId, setProfileId] = useState(profileFromHash)
+
+  useEffect(() => {
+    const on = () => setProfileId(profileFromHash())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
 
   useEffect(() => {
     void storageInfo().then(setStorage)
@@ -34,6 +47,16 @@ export function AjustesScreen({ onBack }: { onBack: () => void }) {
     setTimeout(() => setConflictMsg(''), 3000)
   }
 
+  if (profileId) return <PerfilScreen memberId={profileId} onBack={() => { location.hash = 'ajustes' }} />
+
+  const profileSummary = (memberId: string) => {
+    const p = s.profiles.find((x) => x.accountId === memberId)
+    if (!p) return 'Sin alergias ni gustos'
+    const r = p.restrictions.length
+    const t = p.tastes.filter((x) => x.confirmed).length
+    return [r ? `${r} ${r === 1 ? 'alergia o dieta' : 'alergias o dietas'}` : 'Sin alergias', `${t} ${t === 1 ? 'gusto' : 'gustos'}`].join(' · ')
+  }
+
   return (
     <>
       <LargeTitleHeader title="Ajustes" actions={<IconButton icon="close" label="Cerrar" onClick={onBack} />} />
@@ -46,6 +69,19 @@ export function AjustesScreen({ onBack }: { onBack: () => void }) {
           <strong>Otra persona cambió esto a la vez.</strong> Elige qué versión se queda.
         </Banner>
       ))}
+
+      <GroupedSection header="Comensales">
+        {s.members.map((m) => (
+          <ListRow
+            key={m.id}
+            leading={<span className="av" aria-hidden="true">{m.initial}</span>}
+            title={m.name}
+            subtitle={profileSummary(m.id)}
+            link
+            onClick={() => { location.hash = `ajustes/perfil/${encodeURIComponent(m.id)}` }}
+          />
+        ))}
+      </GroupedSection>
 
       <GroupedSection header="App">
         <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
