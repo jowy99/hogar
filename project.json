@@ -577,8 +577,10 @@
       "verification": [
         "Probar proyecciones y operaciones del servidor con dos identidades ficticias, revocación, reintento y adjuntos."
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "server/ (esqueleto con identidad ficticia; adelantada a petición del usuario)"
+      ]
     },
     {
       "id": "TASK-005",
