@@ -1,3 +1,4 @@
+import { legacyToUuid } from './ids';
 import { describe, it, expect } from 'vitest';
 import {
   members,
@@ -141,8 +142,8 @@ describe('fixtures.ts — eventos de calendario', () => {
 
   it('la cita de Nora incluye Ana y Leo en la audiencia', () => {
     const noraCita = calendarEvents.find((e) => e.title.includes('dentista'));
-    expect(noraCita?.audience).toContain('member-ana');
-    expect(noraCita?.audience).toContain('member-leo');
+    expect(noraCita?.audience).toContain(legacyToUuid('member-ana'));
+    expect(noraCita?.audience).toContain(legacyToUuid('member-leo'));
   });
 });
 

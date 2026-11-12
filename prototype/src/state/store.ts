@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Attachment, CalendarEvent, ConflictCurrent, Entity, Meal, Member, Recipe, ShoppingItem, Task } from '../core/model'
 import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
 import { getAllEntities } from '../core/fixtures'
+import { HOGAR_ANA_ID } from '../core/ids'
 import * as repo from '../core/storage/repo'
 import { openDb } from '../core/storage/db'
 import * as engine from '../core/sync/engine'
@@ -9,7 +10,7 @@ import type { SyncStatus } from '../core/sync/types'
 import { clearServer, fakeAdapter, forceConflictFor, setEntity } from '../core/sync/fakeAdapter'
 import { compressImage } from './image'
 
-const SCOPE = 'hogar-ana'
+const SCOPE = HOGAR_ANA_ID
 const DEVICE_KEY = 'organizador-device-id'
 
 export interface AppState {
