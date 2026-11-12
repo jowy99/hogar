@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| Tarea | TASK-002 (parte A) |
-| Revisión | 0.1 |
+| Tarea | TASK-002 |
+| Revisión | 0.2 |
 | Fecha | 12 nov 2026 |
 | Alcance | Revisión documental con datos ficticios; nada probado en software real todavía. |
 | Autor | Agente de seguridad |
@@ -63,4 +63,72 @@
 
 ## Requisitos para altas reales
 
-Pendiente: parte B
+### 1. Controles mínimos antes de la primera alta real
+
+1. **Identidad separada del modelo de roles.** La cuenta tiene su propia identidad y la membresía es única por cuenta y hogar (`ARCHITECTURE.md`, tabla «Cuenta, relación de tutela, hogar, membresía, rol y permisos»).
+2. **Autorización en cada lectura y escritura del servidor.** La API autoriza cada lectura y escritura; una sola servicio al principio (`ARCHITECTURE.md`, «Servicio y datos compartidos»).
+3. **Purga local al cerrar sesión o revocar.** Separar almacenamiento por cuenta, purgar datos tras cierre de sesión o revocación detectada (`ARCHITECTURE.md`, «Límite de confianza»).
+4. **Caducidad de la copia local.** `Q-16` — pendiente acordar cuánto tiempo puede seguir leyendo datos descargados un dispositivo desconectado antes de exigir verificación. Probar caducidad, cierre de sesión, perfiles limitados y revocación.
+5. **Registro sin títulos privados, texto del chat ni restricciones.** No registrar texto del chat, títulos privados ni restricciones en trazas (`ARCHITECTURE.md`, «Límite de confianza»).
+6. **Fotos sin metadatos de ubicación.** Eliminar metadatos de ubicación al preparar imágenes (`ARCHITECTURE.md`, «Fotos»).
+7. **Borrado de cuenta.** Preparar entorno de publicación después de probar borrado de cuenta.
+8. **Recuperación de acceso con responsable definido.** Definir quién puede recuperar acceso y quién recibe avisos de fallos de sincronización.
+
+### 2. Menores en España
+
+| Pregunta | Por qué importa | Quién decide | Estado |
+| --- | --- | --- | --- |
+| Edad de consentimiento y autorización de quien ejerce la tutela | En España, si se basa en consentimiento el tratamiento de datos de una persona menor de 14 años, el artículo 7 de la LOPDGDD requiere el de quienes ejerzan patria potestad o tutela. Esa regla se refiere al tratamiento de datos. | Producto + asesoría legal | Pendiente · Q-08 |
+| Qué datos mínimos pide el alta de un menor | Crear un hogar, compartir datos o contratar una mensualidad son decisiones separadas del tratamiento. | Producto | Pendiente · Q-08 |
+| Cómo se verifica y revoca la autorización | Antes de incorporar a menores reales, revisar el alta, qué datos hacen falta, cómo se verifica una autorización cuando proceda, qué capacidades concede y cómo se revoca. | Producto + backend | Pendiente · Q-08 |
+| Si un menor puede crear su propio hogar | No está definido si un menor puede crear su propio hogar ni qué flujo de autorización aplica. | Producto | Pendiente · Q-08 |
+| Facturación solo por adulto | Propuesta de producto: facturación gestionada por una persona adulta. El cobro efectivo se habilita después de fijar precio, condiciones de cancelación, titular de facturación y proveedor. | Producto + finanzas | Pendiente · Q-08 |
+
+*Nota: LOPDGDD art. 7 y RGPD arts. 8 y 9 citados en [RELEASE.md](RELEASE.md) §Acceso de menores en España. El resto a validar con asesoría legal.*
+
+### 3. Restricciones alimentarias (`Q-09`)
+
+- **Quién las consulta y administra (propuesta para validar · `Q-09`):** quienes administran la cuenta de la persona y quien cocina para ella. El resto ve solo indicador de que existe restricción.
+- **Consentimiento explícito:** Las restricciones alimentarias de menores incluyen datos de salud (alergias, diabetes) que constituyen categoría especial de datos según RGPD art. 9. Propuesta: pedir consentimiento explícito de quien ejerce la tutela antes de guardar el detalle. La base legal y la forma del consentimiento están por validar con asesoría.
+- **Envío a la IA:** Propuesta para validar — solo etiquetas mínimas tras revisión, sin nombres ni datos personales. Los datos de restricciones deben revisarse antes de usar un proveedor real (`ARCHITECTURE.md`, «Planificación»). El chat y el planificador reciben solo los datos autorizados por semana y versión (`CONTRACTS.md`, CON-04).
+
+*Datos de salud (restricciones alimentarias, diabetes, alergias) = categoría especial (RGPD art. 9). El resto a validar con asesoría.*
+
+### 4. Proveedor de IA (`Q-15`, `DEC-06`)
+
+Lista de comprobación antes de activar un proveedor real:
+
+| Comprobación | Detalle |
+| --- | --- |
+| Ubicación del tratamiento | Definir dónde se procesan los datos enviados al proveedor. |
+| Retención y uso para entrenamiento | Verificar políticas de retención y si los datos se usan para entrenar modelos. |
+| Contrato de encargado | Acordar tratamiento de datos y proveedores para el mercado inicial (`Q-15`). |
+| Contexto mínimo | El proveedor recibe el contexto mínimo autorizado (`ARCHITECTURE.md`, «Planificación»). Nombres, títulos de eventos y diagnósticos quedan fuera del contexto propuesto. |
+| Límite de coste | Acordar gasto máximo de IA y alojamiento (`Q-15`). La propuesta de menú pasa por un adaptador con límite de coste y tiempo máximo. |
+| Formato validado | Formato validado en el adaptador de servidor. |
+
+**Mientras tanto:** usar un proveedor simulado (adaptador ficticio en pruebas, `DEC-06`).
+
+*DEC-06: elegir identidad, IA y tratamiento tras validar edad, datos permitidos y presupuesto para España. Pendiente de decisión Q-08 y Q-15.*
+
+### 5. Pruebas que deben existir antes del alta real
+
+| Casos | Qué verifican | Implementa | Verifica |
+| --- | --- | --- | --- |
+| P-01a, P-01b, P-05, P-07, P-14, P-15 | Administradores, cuenta ajena, acción denegada e idempotencia de operaciones | `TASK-004` | `TASK-009` |
+| P-02, P-03, P-04, P-06, P-13 | Audiencia, exclusión, «Solo yo», planificador y avisos | `TASK-006` | `TASK-009` |
+| P-08, P-09 | Revocación sin conexión, purga local y cierre de sesión | `TASK-004` (servidor), `TASK-012` (cliente) | `TASK-009` |
+| P-10 | Fotos: acceso por receta y sin metadatos de ubicación | `TASK-004` | `TASK-009` |
+| P-11, P-12 | Restricciones alimentarias y contexto mínimo enviado a la IA | `TASK-008`, con la política de `TASK-011` | `TASK-009` |
+
+*Estas pruebas deben pasar en servidor real antes de la primera alta con datos reales.*
+
+### 6. Entrega
+
+- **Tarea:** TASK-002
+- **Revisión:** 0.2
+- **Archivos revisados:** `RELEASE.md` (§Acceso de menores en España), `ARCHITECTURE.md` (DEC-06, Q-08, Q-09, Q-15, Q-16, «Límite de confianza»)
+- **Escenarios probados:** Ninguno en software real.
+- **Resultados:** Revisión documental. Se ha sustituido «Pendiente: parte B» por controles mínimos, tabla de menores, restricciones alimentarias, checklist de proveedor IA, pruebas requeridas y entrega.
+- **Riesgos pendientes:** Edad de consentimiento y autorización de tutela (Q-08); creación de hogar por menores (Q-08); administración de restricciones alimentarias (Q-09); proveedor de IA y gasto máximo (Q-15); caducidad de copia local offline (Q-16).
+- **Siguiente responsable:** backend en `TASK-003`, que fija stack y contratos teniendo en cuenta esta matriz; la implementación llega en `TASK-004`, `TASK-006` y `TASK-008`, y la verificación en `TASK-009`. Antes de altas reales el usuario debe resolver `Q-08`, `Q-09`, `Q-15` y `Q-16`.
