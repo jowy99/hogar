@@ -27,7 +27,7 @@ Los días del menú y las rutinas se guardan como fechas del calendario del hoga
 | `DEC-03` | Recetas con revisiones. Los cambios afectan al original y se ofrece aplicarlos a futuras comidas. Preserva compras revisadas e historial. | Propuesta técnica |
 | `DEC-04` | Planificador local para limpieza. Cumple el flujo en modo avión con resultados explicables y costes previsibles. | Propuesta técnica |
 | `DEC-05` | Chat generativo en línea con borrador local. Menú manual, recetas descargadas y planificador de limpieza disponibles sin red. | Decisión técnica de la beta |
-| `DEC-06` | Elegir identidad, IA y tratamiento tras validar edad, datos permitidos y presupuesto para España. Usar adaptadores ficticios en pruebas. | Pendiente de decisión `Q-08` y `Q-15` |
+| `DEC-06` | Elegir identidad, IA y tratamiento tras validar edad, datos permitidos y presupuesto para España. Usar adaptadores ficticios en pruebas. | IA: local (Q-15, 12-11-2026). Identidad: pendiente |
 | `DEC-07` | «Solo yo» como audiencia inicial de Mi agenda. Herencia de permisos por rol, ajuste individual y exclusión explícita por elemento. Cambia una regla reversible del producto. | Propuesta |
 | `DEC-08` | Relevo sin deuda por defecto. Compensación opcional con aceptación bilateral y ocurrencias concretas. | Interpretación de la última respuesta |
 
@@ -38,14 +38,31 @@ Los días del menú y las rutinas se guardan como fechas del calendario del hoga
 | `Q-03` | Confirmar qué historial ve cada miembro y si la memoria automática se limita a sugerir nuevas preferencias. Predeterminado propuesto: guardado explícito y editable. |
 | `Q-06` | Fijar navegadores y sistemas mínimos y confirmar equipos de prueba. La beta por enlace precede a las tiendas. Firma nativa en una fase posterior. |
 | `Q-07` | Confirmar nombres, capacidades y disponibilidad de los tres agentes existentes. Backend lleva provisionalmente la integración y seguridad revisa el alcance que afecta a datos. |
-| `Q-08` | España confirmado. Validar alta, autorización, capacidades de cuentas de menores y creación de hogar propio cuando corresponda. Ver [RELEASE.md](RELEASE.md). |
-| `Q-09` | Confirmar precedencia de permisos y quién puede consultar o administrar restricciones alimentarias de adultos y menores. |
+| `Q-08` | **Decidido por el usuario (12-11-2026), detalle en «Decisiones del usuario».** Queda validar con asesoría legal antes de altas reales. |
+| `Q-09` | **Decidido por el usuario (12-11-2026), detalle en «Decisiones del usuario».** |
 | `Q-12` | Confirmar el orden de entrega de las funciones posteriores, en particular hogares adicionales, recetas externas e inventario. |
 | `Q-13` | Evaluar los criterios de reparto en un piloto. El orden inicial respeta restricciones, preferencias y equilibrio de minutos en ese orden. |
 | `Q-14` | Resuelta para la beta. Chat generativo con conexión y borrador local. Edición de contenido y planificación de limpieza sin red. |
-| `Q-15` | Acordar gasto máximo de IA y alojamiento y validar el tratamiento de datos y proveedores para el mercado inicial. |
-| `Q-16` | Acordar cuánto tiempo puede seguir leyendo datos descargados un dispositivo desconectado antes de exigir verificación. Probar caducidad, cierre de sesión, perfiles limitados y revocación. |
+| `Q-15` | **Parcialmente decidido (12-11-2026): IA local, sin proveedor externo.** Pendiente: máquina donde corre el modelo y alojamiento. Ver `reviews/ia-local.md`. |
+| `Q-16` | **Decidido por el usuario (12-11-2026): 30 días.** Pasado ese plazo sin conexión se oculta el contenido hasta verificar; las operaciones pendientes se conservan. |
 | `Q-17` | Acordar precio mensual, hogares adicionales incluidos, cupo por plan y condiciones al cancelar. Usar valores configurables con proveedor simulado para probar el contador. |
+
+## Decisiones del usuario (12-11-2026)
+
+- **`Q-08` · Menores.** El usuario pide «la mejor manera posible»; se adopta la propuesta:
+  - Mientras no haya validación legal, los menores existen solo como perfiles ficticios.
+  - Con cuentas reales, una persona adulta del hogar crea la cuenta del menor y registra la autorización de quien ejerce la tutela (LOPDGDD art. 7 para menores de 14). La autorización se puede revocar y la revocación retira el acceso del dispositivo.
+  - El menor usa su propio dispositivo con las capacidades de su rol (`canWrite` de `server/src/access.ts`).
+  - Un menor puede crear un hogar propio solo con la misma autorización.
+  - La facturación siempre está a nombre de una persona adulta.
+  - Pendiente: validación con asesoría antes de la primera alta real.
+- **`Q-09` · Restricciones alimentarias y gustos.**
+  - Cada persona registra sus propias alergias y restricciones; un administrador del hogar también puede asignarlas (las de un menor las gestiona un adulto responsable).
+  - Las funciones de la app que lo necesitan (menú, recetas, compra, planificador e IA local) pueden leerlas. Los miembros del hogar las ven cuando hace falta para cocinar.
+  - **Nuevo requisito:** la app recuerda los gustos de cada integrante (le gusta, no le gusta, preferencias) y los usa al proponer menús. Por `Q-03`, la memoria se guarda de forma explícita y editable; la app puede sugerir preferencias nuevas y la persona las confirma.
+  - Nota de privacidad: son datos de salud (RGPD art. 9). Antes de altas reales se pide consentimiento explícito al registrarlas.
+- **`Q-15` · IA.** Debe ser **local** (como LM Studio), sin proveedor externo. Recomendaciones en `reviews/ia-local.md`.
+- **`Q-16` · Copia sin conexión.** 30 días.
 
 ## Entornos y referencias
 

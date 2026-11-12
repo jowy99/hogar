@@ -32,6 +32,7 @@ La primera beta privada en España debe incluir hogar e invitaciones, roles y au
 
 - **Confirmado.** Puede sugerir recetas, comidas y postres y admitir varios ajustes sobre el mismo menú. Por defecto, evita repetir un plato en una semana. Se permiten excepciones expresas. Entre semanas puede repetir, con opción para evitarlo.
 - **Propuesta.** Trabajar con un borrador y cambios seleccionables. Guardar preferencias explícitas y permitir revisar o eliminar lo recordado. Distinguir «solo hoy», gustos y restricciones. Respetar platos fijados, comprobar repeticiones por receta y revisar ingredientes al cambiar un comensal o una receta. Si las reglas dejan un hueco, mostrarlo y explicar por qué.
+- **Confirmado (Q-09, 12-11-2026).** Cada persona registra sus alergias y restricciones, y un administrador del hogar también puede asignarlas. Las funciones de la app que las necesitan pueden leerlas. La app recuerda los gustos de cada integrante y los usa al proponer menús; lo recordado es visible, editable y se puede borrar.
 - Las alergias e intolerancias por persona se tratan como restricciones separadas. Las coincidencias conocidas se excluyen. Un ingrediente ambiguo queda pendiente de revisión. Una receta no verifica etiquetas de un producto comprado ni contacto cruzado. La interfaz evita afirmaciones médicas. «Sin azúcares añadidos» es una preferencia culinaria.
 - La gestión manual y el planificador de limpieza funcionan en el dispositivo. El menú sin red permite elegir y filtrar recetas descargadas. El chat generativo requiere conexión y conserva los borradores hasta que el usuario decide enviarlos. Al reenviar se actualiza el contexto y se comprueba el cupo de IA.
 
@@ -46,7 +47,7 @@ La primera beta privada en España debe incluir hogar e invitaciones, roles y au
 | Recetas | Editar texto y adjuntar fotos locales. Ver fotos descargadas y recién adjuntadas. | Las fotos pendientes se suben con identificador estable. Se puede reintentar y revisar el estado de cada foto. |
 | Cuenta y acceso | Seguir con la última sesión local autorizada y preparar cambios. | Primer acceso, invitaciones, permisos efectivos y acceso a datos nuevos se confirman con el servicio. |
 
-Los cambios quedan guardados al cerrar la app y se sincronizan al recuperar red con la app abierta o al volver a abrirla. Una ampliación de acceso necesita confirmación del servidor. Un dispositivo desconectado puede conservar datos que ya descargó. La validez de esa copia se acuerda en `Q-16`. Ante revocación, la siguiente conexión retira el contenido y descarta la publicación de cambios sin permiso.
+Los cambios quedan guardados al cerrar la app y se sincronizan al recuperar red con la app abierta o al volver a abrirla. Una ampliación de acceso necesita confirmación del servidor. Un dispositivo desconectado puede conservar datos que ya descargó. La copia vale 30 días sin conexión (`Q-16`, confirmado); después se oculta hasta verificar, sin perder las operaciones pendientes. Ante revocación, la siguiente conexión retira el contenido y descarta la publicación de cambios sin permiso.
 
 ## Recorridos de interfaz para el prototipo
 
