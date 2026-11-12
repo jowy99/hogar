@@ -1,0 +1,147 @@
+import { describe, it, expect, vi } from 'vitest';
+import type { Operation, OpResult } from '../model';
+import { toWireOperation, SyncHttpError, createHttpAdapter } from './httpAdapter';
+
+const baseOp: Operation = {
+  operationId: 'op-1',
+  scopeId: 'scope-1',
+  entityId: 'entity-1',
+  entityType: 'task',
+  action: 'create',
+  baseVersion: null,
+  dependsOn: [],
+  payload: { id: 'local-1', version: 0, title: 'Tarea' },
+  createdAt: '2026-11-11T12:00:00.000Z',
+};
+
+function mockResponse(body: unknown, init?: ResponseInit): Response {
+  return new Response(JSON.stringify(body), init);
+}
+
+function mockError(status: number, body?: unknown): Response {
+  return new Response(body != null ? JSON.stringify(body) : null, {
+    status,
+    statusText: body != null ? undefined : 'Internal Server Error',
+  });
+}
+
+describe('toWireOperation', () => {
+  it('quita id y version del payload plano', () => {
+    const result = toWireOperation(baseOp);
+    expect(result.payload).toEqual({ title: 'Tarea' });
+    expect((baseOp.payload as Record<string, unknown>).id).toBe('local-1');
+    expect((baseOp.payload as Record<string, unknown>).version).toBe(0);
+  });
+
+  it('no modifica la operacion original', () => {
+    toWireOperation(baseOp);
+    expect((baseOp.payload as Record<string, unknown>).id).toBe('local-1');
+  });
+
+  it('no toca payloads que no son objetos', () => {
+    const op = { ...baseOp, payload: null };
+    expect(toWireOperation(op).payload).toBeNull();
+  });
+});
+
+describe('SyncHttpError', () => {
+  it('almacena status y code', () => {
+    const err = new SyncHttpError(400, 'VALIDATION_FAILED');
+    expect(err.status).toBe(400);
+    expect(err.code).toBe('VALIDATION_FAILED');
+    expect(err.name).toBe('SyncHttpError');
+  });
+});
+
+describe('createHttpAdapter', () => {
+  function makeAdapter(fetchMock: typeof fetch) {
+    return createHttpAdapter({
+      baseUrl: 'http://localhost:3000',
+      accountId: 'acc-uuid-1',
+      fetchFn: fetchMock,
+    });
+  }
+
+  it('envia URL, metodo, cabeceras y cuerpo correctos', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () =>
+      mockResponse({ results: { 'op-1': { status: 'applied', version: 1 } } })
+    );
+    const adapter = makeAdapter(mock);
+    await adapter.push('dev-1', [baseOp]);
+
+    const [url, init] = mock.mock.calls[0];
+    expect(url).toBe('http://localhost:3000/sync/push');
+    expect(init).toMatchObject({ method: 'POST' });
+    expect((init!.headers as Record<string, string>)['content-type']).toBe('application/json');
+    expect((init!.headers as Record<string, string>)['x-test-account']).toBe('acc-uuid-1');
+
+    const body = JSON.parse((init!.body as string));
+    expect(body.deviceId).toBe('dev-1');
+    expect(body.operations[0].operationId).toBe('op-1');
+    expect((body.operations[0].payload as Record<string, unknown>).id).toBeUndefined();
+    expect((body.operations[0].payload as Record<string, unknown>).version).toBeUndefined();
+    expect((body.operations[0].payload as Record<string, unknown>).title).toBe('Tarea');
+  });
+
+  it('quita la barra final de baseUrl', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () => mockResponse({ results: {} }));
+    const adapter = createHttpAdapter({
+      baseUrl: 'http://localhost:3000/',
+      accountId: 'acc-uuid-1',
+      fetchFn: mock,
+    });
+    await adapter.push('dev-1', []);
+    expect(mock.mock.calls[0][0]).toBe('http://localhost:3000/sync/push');
+  });
+
+  it('devuelve los resultados cuando 200', async () => {
+    const expected: Record<string, OpResult> = {
+      'op-1': { status: 'applied', version: 2 },
+    };
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () => mockResponse({ results: expected }));
+    const adapter = makeAdapter(mock);
+    const res = await adapter.push('dev-1', [baseOp]);
+    expect(res).toStrictEqual(expected);
+  });
+
+  it('lanza SyncHttpError con 400 y code', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () => mockError(400, { code: 'VALIDATION_FAILED' }));
+    const adapter = makeAdapter(mock);
+    await expect(adapter.push('dev-1', [baseOp])).rejects.toBeInstanceOf(SyncHttpError);
+    try {
+      await adapter.push('dev-1', [baseOp]);
+    } catch (e) {
+      expect(e).toBeInstanceOf(SyncHttpError);
+      expect((e as SyncHttpError).status).toBe(400);
+      expect((e as SyncHttpError).code).toBe('VALIDATION_FAILED');
+    }
+  });
+
+  it('lanza SyncHttpError con code null cuando 500 y cuerpo no JSON', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () => {
+      const res = mockError(500, 'Internal Server Error');
+      Object.defineProperty(res, 'json', { value: () => { throw new Error('not json'); } });
+      return res;
+    });
+    const adapter = makeAdapter(mock);
+    try {
+      await adapter.push('dev-1', [baseOp]);
+    } catch (e) {
+      expect(e).toBeInstanceOf(SyncHttpError);
+      expect((e as SyncHttpError).status).toBe(500);
+      expect((e as SyncHttpError).code).toBeNull();
+    }
+  });
+
+  it('propaga error de red', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockRejectedValue(new Error('Network failure'));
+    const adapter = makeAdapter(mock);
+    await expect(adapter.push('dev-1', [baseOp])).rejects.toThrow('Network failure');
+  });
+});
