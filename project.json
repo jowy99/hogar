@@ -658,8 +658,10 @@
       "verification": [
         "Verificar reglas de audiencia, recurrencia y aceptación bilateral en el servicio."
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "encargos/TASK-006-R*.md (rutinas y relevos por bloques)"
+      ]
     },
     {
       "id": "TASK-007",
