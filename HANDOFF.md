@@ -23,4 +23,7 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - Rama de trabajo `feat/task-001-prototipo`; un commit por bloque revisado.
 - `TASK-002` en revisión: `reviews/privacy-and-access.md` (matriz P-01a…P-15 y requisitos para altas reales). Documental.
 - `TASK-003` en curso, adelantada a petición del usuario: `contracts/` (JSON Schema de CON-01 a CON-05, 31 fixtures, tipos TypeScript generados) y `reviews/stack.md` (propuesta pendiente de la prueba en iPhone). Arranque en `README.md`.
-- Decisiones del usuario pendientes: prueba en iPhone (`TASK-001`), `Q-08`, `Q-09`, `Q-15`, `Q-16`.
+- `TASK-004` en revisión, adelantada a petición del usuario: `server/` con push, pull, permisos y fotos; 59 pruebas con `npm test`. Informe en `reviews/service-sync.md`.
+- Decididos por el usuario: `Q-08` (propuesta adoptada, falta asesoría), `Q-09` (más memoria de gustos), `Q-15` parcial (IA local, `reviews/ia-local.md`) y `Q-16` (30 días). Detalle en `ARCHITECTURE.md`.
+- Pendiente del usuario: prueba en iPhone (`TASK-001`), máquina para la IA y confirmar si su alojamiento admite Node.
+- Siguiente: modelo de datos de restricciones y gustos (`Q-09`) en contratos y servidor.

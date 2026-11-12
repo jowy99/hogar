@@ -577,9 +577,10 @@
       "verification": [
         "Probar proyecciones y operaciones del servidor con dos identidades ficticias, revocación, reintento y adjuntos."
       ],
-      "status": "in_progress",
+      "status": "review",
       "evidence": [
-        "server/ (esqueleto con identidad ficticia; adelantada a petición del usuario)"
+        "server/ (59 pruebas con npm test; identidad ficticia; adelantada a petición del usuario)",
+        "reviews/service-sync.md"
       ]
     },
     {
