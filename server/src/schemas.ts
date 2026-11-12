@@ -31,3 +31,4 @@ export function validator(name: string): ValidateFunction {
 
 export const validatePushRequest = validator('push-request.json')
 export const validatePushResponse = validator('push-response.json')
+export const validatePullResponse = validator('pull-response.json')

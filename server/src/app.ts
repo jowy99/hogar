@@ -1,6 +1,8 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { validatePushRequest, validatePushResponse } from './schemas.ts';
+import { validatePushRequest, validatePushResponse, validatePullResponse } from './schemas.ts';
 import { processPush, type PushRequest } from './sync/push.ts';
+import { getPull, type PullResponse } from './sync/pull.ts';
+import type { Role } from './access.ts';
 
 export interface DB {
   query(text: string, params?: unknown[]): Promise<unknown[]>;
@@ -23,7 +25,7 @@ interface MembershipRow {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function buildApp({ db }: { db: DB }): FastifyInstance {
+export function buildApp({ db, minRetainedSeq = 0 }: { db: DB; minRetainedSeq?: number }): FastifyInstance {
   // La cabecera x-test-account es una identidad ficticia: nunca en producción (DEC-06 pendiente).
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Identidad de prueba desactivada en producción: falta proveedor de identidad (DEC-06).');
@@ -107,6 +109,70 @@ export function buildApp({ db }: { db: DB }): FastifyInstance {
     }
 
     return { results: result.results };
+  });
+
+  app.get('/sync/pull', async (request: FastifyRequest, reply: FastifyReply) => {
+    const account = request.account as AccountRow;
+    const query = request.query as Record<string, string | undefined>;
+
+    const householdId = query.householdId;
+    const deviceId = query.deviceId;
+    const cursor = query.cursor ?? null;
+
+    if (!householdId || !UUID_RE.test(householdId)) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+    if (!deviceId) {
+      await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+      return;
+    }
+
+    // Verify account is a member of the household and resolve role
+    const membershipRows = await db.query(
+      `SELECT role FROM memberships WHERE account_id = $1 AND household_id = $2`,
+      [account.id, householdId]
+    );
+    if ((membershipRows as unknown[]).length === 0) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+    const viewerRole = (membershipRows as { role: string }[])[0].role as Role;
+
+    // Validate cursor: decode and check account/device match
+    let cursorStr: string | null = cursor;
+    if (cursorStr !== null) {
+      try {
+        const json = Buffer.from(cursorStr, 'base64url').toString('utf8');
+        const parsed = JSON.parse(json) as { a: string; d: string; s: number };
+        if (parsed.a !== account.id || parsed.d !== deviceId) {
+          await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+          return;
+        }
+      } catch {
+        await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+        return;
+      }
+    }
+
+    let result: PullResponse;
+    try {
+      result = await getPull(db, householdId, deviceId, account.id, viewerRole, cursorStr, minRetainedSeq);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'VALIDATION_FAILED') {
+        await reply.status(400).send({ code: 'VALIDATION_FAILED' });
+        return;
+      }
+      await reply.status(500).send({ code: 'INTERNAL_ERROR' });
+      return;
+    }
+
+    if (!validatePullResponse(result)) {
+      await reply.status(500).send({ code: 'INTERNAL_ERROR' });
+      return;
+    }
+
+    return result;
   });
 
   app.delete('/households/:householdId/members/:accountId', async (request: FastifyRequest, reply: FastifyReply) => {
