@@ -1,0 +1,13 @@
+{
+  "operationId": "a1a1a1a1-0000-0000-0000-000000000031",
+  "scopeId": "b2b2b2b2-0000-0000-0000-000000000002",
+  "entityId": "c3c3c3c3-0000-0000-0000-000000000006",
+  "entityType": "shoppingItem",
+  "action": "markPurchased",
+  "baseVersion": 3,
+  "dependsOn": ["a1a1a1a1-0000-0000-0000-000000000030"],
+  "payload": {
+    "purchased": true
+  },
+  "createdAt": "2026-11-11T14:00:00.000Z"
+}

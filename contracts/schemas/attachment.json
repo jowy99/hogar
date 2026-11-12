@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/attachment.json",
+  "title": "Attachment",
+  "type": "object",
+  "properties": {
+    "attachmentId": { "type": "string", "format": "uuid" },
+    "recipeId": { "type": "string", "format": "uuid" },
+    "status": {
+      "type": "string",
+      "enum": ["local", "uploading", "available"]
+    },
+    "mime": {
+      "type": "string",
+      "enum": ["image/jpeg", "image/png", "image/heic"]
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5242880
+    }
+  },
+  "required": ["attachmentId", "recipeId", "status", "mime", "size"],
+  "additionalProperties": false
+}

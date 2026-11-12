@@ -1,0 +1,22 @@
+{
+  "changes": [
+    {
+      "entityType": "task",
+      "entityId": "c3c3c3c3-0000-0000-0000-000000000003",
+      "version": 2,
+      "data": {
+        "title": "Limpiar cocina",
+        "done": false
+      }
+    }
+  ],
+  "removed": [
+    {
+      "entityType": "meal",
+      "entityId": "c3c3c3c3-0000-0000-0000-000000000005",
+      "reason": "revoked"
+    }
+  ],
+  "cursor": "eyJkZXZpY2UiOiJkNGQ0ZDQ0NC0wMDAwIiwic2VxIjo0Mn0",
+  "cursorExpired": false
+}

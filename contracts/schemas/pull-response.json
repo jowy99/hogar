@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/pull-response.json",
+  "title": "PullResponse",
+  "type": "object",
+  "properties": {
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": ["task", "calendarEvent", "recipe", "meal", "shoppingItem", "attachment"]
+          },
+          "entityId": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "data": { "type": "object" }
+        },
+        "required": ["entityType", "entityId", "version", "data"],
+        "additionalProperties": false
+      }
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entityType": {
+            "type": "string",
+            "enum": ["task", "calendarEvent", "recipe", "meal", "shoppingItem", "attachment"]
+          },
+          "entityId": { "type": "string", "format": "uuid" },
+          "reason": {
+            "type": "string",
+            "enum": ["revoked", "deleted"]
+          }
+        },
+        "required": ["entityType", "entityId", "reason"],
+        "additionalProperties": false
+      }
+    },
+    "cursor": { "type": "string" },
+    "cursorExpired": { "type": "boolean" }
+  },
+  "required": ["changes", "removed", "cursor", "cursorExpired"],
+  "additionalProperties": false
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/operation.json",
+  "title": "Operation",
+  "type": "object",
+  "properties": {
+    "operationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scopeId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "entityId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "entityType": {
+      "type": "string",
+      "enum": ["task", "calendarEvent", "recipe", "meal", "shoppingItem", "attachment"]
+    },
+    "action": {
+      "type": "string",
+      "enum": ["create", "update", "delete", "markPurchased"]
+    },
+    "baseVersion": {
+      "oneOf": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "null" }
+      ]
+    },
+    "dependsOn": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "uniqueItems": true
+    },
+    "payload": {
+      "type": "object"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "if": {
+    "properties": { "action": { "const": "create" } },
+    "required": ["action"]
+  },
+  "then": {
+    "properties": {
+      "baseVersion": { "type": "null" }
+    }
+  },
+  "else": {
+    "properties": {
+      "baseVersion": { "type": "integer", "minimum": 1 }
+    }
+  },
+  "required": ["operationId", "scopeId", "entityId", "entityType", "action", "payload", "createdAt"],
+  "additionalProperties": false
+}

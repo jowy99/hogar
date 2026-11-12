@@ -1,0 +1,11 @@
+{
+  "operationId": "a1a1a1a1-0000-0000-0000-000000000021",
+  "scopeId": "b2b2b2b2-0000-0000-0000-000000000002",
+  "entityId": "c3c3c3c3-0000-0000-0000-000000000005",
+  "entityType": "meal",
+  "action": "delete",
+  "baseVersion": 1,
+  "dependsOn": [],
+  "payload": {},
+  "createdAt": "2026-11-11T12:00:00.000Z"
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/op-result.json",
+  "title": "OpResult",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/applied"
+    },
+    {
+      "$ref": "#/$defs/conflict"
+    },
+    {
+      "$ref": "#/$defs/rejected"
+    },
+    {
+      "$ref": "#/$defs/waiting_dependency"
+    }
+  ],
+  "$defs": {
+    "applied": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "applied" },
+        "version": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["status", "version"],
+      "additionalProperties": false
+    },
+    "conflict": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "conflict" },
+        "current": { "type": "object" }
+      },
+      "required": ["status", "current"],
+      "additionalProperties": false
+    },
+    "rejected": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "rejected" },
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_OPERATION_REUSE",
+            "VERSION_MISMATCH",
+            "ENTITY_NOT_FOUND",
+            "NOT_FOUND",
+            "FORBIDDEN",
+            "VALIDATION_FAILED"
+          ]
+        }
+      },
+      "required": ["status", "code"],
+      "additionalProperties": false
+    },
+    "waiting_dependency": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "waiting_dependency" }
+      },
+      "required": ["status"],
+      "additionalProperties": false
+    }
+  }
+}

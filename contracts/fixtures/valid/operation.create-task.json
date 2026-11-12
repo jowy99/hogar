@@ -1,0 +1,15 @@
+{
+  "operationId": "a1a1a1a1-0000-0000-0000-000000000001",
+  "scopeId": "b2b2b2b2-0000-0000-0000-000000000002",
+  "entityId": "c3c3c3c3-0000-0000-0000-000000000003",
+  "entityType": "task",
+  "action": "create",
+  "baseVersion": null,
+  "dependsOn": [],
+  "payload": {
+    "title": "Limpiar cocina",
+    "date": "2026-11-11",
+    "assigneeId": "d4d4d4d4-0000-0000-0000-000000000004"
+  },
+  "createdAt": "2026-11-11T08:00:00.000Z"
+}

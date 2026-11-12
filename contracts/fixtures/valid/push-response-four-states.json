@@ -1,0 +1,23 @@
+{
+  "results": {
+    "a1a1a1a1-0000-0000-0000-000000000001": {
+      "status": "applied",
+      "version": 1
+    },
+    "a1a1a1a1-0000-0000-0000-000000000011": {
+      "status": "conflict",
+      "current": {
+        "id": "c3c3c3c3-0000-0000-0000-000000000003",
+        "title": "Limpiar cocina",
+        "version": 3
+      }
+    },
+    "a1a1a1a1-0000-0000-0000-000000000021": {
+      "status": "rejected",
+      "code": "FORBIDDEN"
+    },
+    "a1a1a1a1-0000-0000-0000-000000000031": {
+      "status": "waiting_dependency"
+    }
+  }
+}

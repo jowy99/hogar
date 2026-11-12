@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/push-response.json",
+  "title": "PushResponse",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "op-result.json"
+      }
+    }
+  },
+  "required": ["results"],
+  "additionalProperties": false
+}

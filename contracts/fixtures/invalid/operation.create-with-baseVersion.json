@@ -1,0 +1,13 @@
+{
+  "operationId": "a1a1a1a1-0000-0000-0000-000000000001",
+  "scopeId": "b2b2b2b2-0000-0000-0000-000000000002",
+  "entityId": "c3c3c3c3-0000-0000-0000-000000000003",
+  "entityType": "task",
+  "action": "create",
+  "baseVersion": 5,
+  "dependsOn": [],
+  "payload": {
+    "title": "Tarea con versión"
+  },
+  "createdAt": "2026-11-11T08:00:00.000Z"
+}
