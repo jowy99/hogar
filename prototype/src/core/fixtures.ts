@@ -1,5 +1,6 @@
 import type {
   Member,
+  MemberProfile,
   Task,
   CalendarEvent,
   Recipe,
@@ -401,6 +402,29 @@ export const calendarEvents: CalendarEvent[] = [
 ];
 
 /** Todas las entidades del hogar. */
+/** Perfiles ficticios: Nora con una alergia estricta y una sugerencia sin confirmar. */
+export const memberProfiles: MemberProfile[] = [
+  {
+    id: legacyToUuid('profile-nora'),
+    accountId: legacyToUuid('member-nora'),
+    restrictions: [{ kind: 'allergy', label: 'Frutos secos', strict: true }],
+    tastes: [
+      { label: 'Macarrones', sentiment: 'likes', confirmed: true },
+      { label: 'Setas', sentiment: 'dislikes', confirmed: false },
+    ],
+    consentAt: '2026-11-01T10:00:00.000Z',
+    version: 1,
+  },
+  {
+    id: legacyToUuid('profile-leo'),
+    accountId: legacyToUuid('member-leo'),
+    restrictions: [{ kind: 'diet', label: 'Vegetariano', strict: false }],
+    tastes: [{ label: 'Gazpacho', sentiment: 'likes', confirmed: true }],
+    consentAt: '2026-11-01T10:00:00.000Z',
+    version: 1,
+  },
+];
+
 export function getAllEntities(): Entity[] {
   return [
     ...members.map((m) => ({ type: 'member' as const, data: m })),
@@ -415,5 +439,6 @@ export function getAllEntities(): Entity[] {
       type: 'calendarEvent' as const,
       data: e,
     })),
+    ...memberProfiles.map((p) => ({ type: 'memberProfile' as const, data: p })),
   ];
 }

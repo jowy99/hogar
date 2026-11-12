@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Attachment, CalendarEvent, ConflictCurrent, Entity, Meal, Member, Recipe, ShoppingItem, Task } from '../core/model'
+import type { Attachment, CalendarEvent, ConflictCurrent, DietaryRestriction, Entity, Meal, Member, MemberProfile, Recipe, ShoppingItem, Taste, Task } from '../core/model'
 import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
 import { getAllEntities } from '../core/fixtures'
 import { HOGAR_ANA_ID } from '../core/ids'
@@ -22,13 +22,14 @@ export interface AppState {
   meals: Meal[]
   shopping: ShoppingItem[]
   attachments: Attachment[]
+  profiles: MemberProfile[]
   photoUrls: Record<string, string>
   sync: SyncStatus
   error: string | null
 }
 
 let state: AppState = {
-  ready: false, members: [], tasks: [], events: [], recipes: [], meals: [], shopping: [], attachments: [], photoUrls: {},
+  ready: false, members: [], tasks: [], events: [], recipes: [], meals: [], shopping: [], attachments: [], profiles: [], photoUrls: {},
   sync: engine.status(), error: null,
 }
 const listeners = new Set<() => void>()
@@ -51,9 +52,9 @@ function deviceId(): string {
 const dataOf = <T,>(list: Entity[]) => list.map((e) => e.data as T)
 
 async function reload(): Promise<void> {
-  const [members, tasks, events, recipes, meals, shopping, attachments, pending] = await Promise.all([
+  const [members, tasks, events, recipes, meals, shopping, attachments, profiles, pending] = await Promise.all([
     repo.list('member'), repo.list('task'), repo.list('calendarEvent'), repo.list('recipe'),
-    repo.list('meal'), repo.list('shoppingItem'), repo.list('attachment'), repo.pendingOps(),
+    repo.list('meal'), repo.list('shoppingItem'), repo.list('attachment'), repo.list('memberProfile'), repo.pendingOps(),
   ])
   const atts = dataOf<Attachment>(attachments)
   const photoUrls = { ...state.photoUrls }
@@ -64,7 +65,7 @@ async function reload(): Promise<void> {
   }
   emit({
     members: dataOf(members), tasks: dataOf(tasks), events: dataOf(events), recipes: dataOf(recipes),
-    meals: dataOf(meals), shopping: dataOf(shopping), attachments: atts, photoUrls,
+    meals: dataOf(meals), shopping: dataOf(shopping), attachments: atts, profiles: dataOf(profiles), photoUrls,
     sync: { ...engine.status(), online: navigator.onLine, pending: pending.length },
   })
 }
@@ -73,7 +74,7 @@ async function reload(): Promise<void> {
 export async function initStore(): Promise<void> {
   try {
     await repo.seedIfEmpty(getAllEntities())
-    for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem'] as const) {
+    for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile'] as const) {
       for (const e of await repo.list(type)) setEntity(e)
     }
     engine.subscribe((sync) => emit({ sync: { ...sync, online: navigator.onLine } }))
@@ -115,6 +116,19 @@ export const updateTask = (t: Task, patch: Partial<Task>) => run(() => saveUpdat
 export const deleteTask = (t: Task) => run(() => saveDelete('task', t))
 export const addTask = (input: Omit<Task, 'id' | 'version' | 'done'>) =>
   run(() => saveCreate('task', { ...input, id: crypto.randomUUID(), done: false, version: 1 }))
+
+/* ---------- Perfil de comensal (Q-09) ---------- */
+export const profileOf = (s: AppState, accountId: string) => s.profiles.find((p) => p.accountId === accountId)
+
+/** Crea el perfil si la persona aún no tiene uno; si lo tiene, aplica el cambio. */
+export const saveProfile = (accountId: string, patch: { restrictions?: DietaryRestriction[]; tastes?: Taste[]; consentAt?: string | null }) =>
+  run(async () => {
+    const existing = profileOf(state, accountId)
+    if (existing) return saveUpdate('memberProfile', existing, patch)
+    await saveCreate('memberProfile', {
+      id: crypto.randomUUID(), accountId, restrictions: [], tastes: [], consentAt: null, version: 1, ...patch,
+    })
+  })
 
 /* ---------- Compra ---------- */
 export const togglePurchased = (i: ShoppingItem) => run(async () => {

@@ -75,6 +75,30 @@ export interface Attachment {
   status: 'local' | 'subiendo' | 'disponible';
 }
 
+/** Restricción alimentaria (Q-09). `strict`: no puede aparecer ni como traza. */
+export interface DietaryRestriction {
+  kind: 'allergy' | 'intolerance' | 'diet';
+  label: string;
+  strict: boolean;
+}
+
+/** Gusto recordado. `confirmed: false` = sugerencia de la app pendiente de aceptar. */
+export interface Taste {
+  label: string;
+  sentiment: 'likes' | 'dislikes';
+  confirmed: boolean;
+}
+
+/** Perfil de comensal (contracts/schemas/member-profile.json) con id y versión locales. */
+export interface MemberProfile {
+  id: string;
+  accountId: string;
+  restrictions: DietaryRestriction[];
+  tastes: Taste[];
+  consentAt: string | null;
+  version: number;
+}
+
 export type Entity =
   | { type: 'member'; data: Member }
   | { type: 'task'; data: Task }
@@ -82,7 +106,8 @@ export type Entity =
   | { type: 'recipe'; data: Recipe }
   | { type: 'meal'; data: Meal }
   | { type: 'shoppingItem'; data: ShoppingItem }
-  | { type: 'attachment'; data: Attachment };
+  | { type: 'attachment'; data: Attachment }
+  | { type: 'memberProfile'; data: MemberProfile };
 
 export type EntityType = Entity['type'];
 
