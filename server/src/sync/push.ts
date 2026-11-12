@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { DB } from '../app.ts';
+import { canSee, canWrite } from '../access.ts';
 
 export interface Operation {
   operationId: string;
@@ -71,14 +72,16 @@ export async function processPush(
 
   for (const operation of body.operations) {
     const result = await db.transaction(async (tx) => {
-      // 1. Verify household membership (scopeId = householdId)
+      // 1. Verify household membership (scopeId = householdId) and resolve role
       const membershipRows = await tx.query(
-        `SELECT 1 FROM memberships WHERE account_id = $1 AND household_id = $2`,
+        `SELECT role FROM memberships WHERE account_id = $1 AND household_id = $2`,
         [accountId, operation.scopeId]
       );
       if ((membershipRows as unknown[]).length === 0) {
         return { status: 'rejected' as const, code: 'NOT_FOUND' } as OpResult;
       }
+      const membership = membershipRows as { role: string }[];
+      const viewerRole = membership[0].role as 'admin' | 'adult' | 'minor';
 
       // 2. Compute payload hash
       const payloadHash = computePayloadHash(operation);
@@ -110,7 +113,7 @@ export async function processPush(
       }
 
       // 5. Process the operation
-      return await processOperation(tx, operation, payloadHash, accountId, deviceId);
+      return await processOperation(tx, operation, payloadHash, accountId, deviceId, viewerRole);
     });
 
     results[operation.operationId] = result;
@@ -124,12 +127,20 @@ async function processOperation(
   operation: Operation,
   payloadHash: string,
   accountId: string,
-  deviceId: string
+  deviceId: string,
+  viewerRole: 'admin' | 'adult' | 'minor'
 ): Promise<OpResult> {
   const { action, entityId, baseVersion, payload, operationId, scopeId, entityType } = operation;
 
+  const viewer = { accountId, role: viewerRole };
+
   switch (action) {
     case 'create': {
+      // Check write permission before creating
+      if (!canWrite(viewer, { type: entityType, data: payload as Record<string, unknown> }, 'create')) {
+        return { status: 'rejected', code: 'FORBIDDEN' };
+      }
+
       const existing = await tx.query(
         `SELECT id FROM entities WHERE id = $1 AND deleted = FALSE`,
         [entityId]
@@ -157,15 +168,15 @@ async function processOperation(
     }
 
     case 'update': {
-      return await handleUpdate(tx, operation, payloadHash, payload, accountId, deviceId);
+      return await handleUpdate(tx, operation, payloadHash, payload, accountId, deviceId, viewerRole);
     }
 
     case 'delete': {
-      return await handleDelete(tx, operation, payloadHash, accountId, deviceId);
+      return await handleDelete(tx, operation, payloadHash, accountId, deviceId, viewerRole);
     }
 
     case 'markPurchased': {
-      return await handleMarkPurchased(tx, operation, payloadHash, accountId, deviceId);
+      return await handleMarkPurchased(tx, operation, payloadHash, accountId, deviceId, viewerRole);
     }
 
     default:
@@ -179,13 +190,15 @@ async function handleUpdate(
   payloadHash: string,
   payload: Record<string, unknown>,
   accountId: string,
-  deviceId: string
+  deviceId: string,
+  viewerRole: 'admin' | 'adult' | 'minor'
 ): Promise<OpResult> {
   const { entityId, baseVersion, operationId, scopeId, entityType } = operation;
 
   const entityRows = await tx.query(
-    `SELECT version, data FROM entities WHERE id = $1 AND deleted = FALSE`,
-    [entityId]
+    // Siempre dentro del hogar de la operación y del mismo tipo: una entidad de otro hogar no existe para esta cuenta.
+    `SELECT version, data FROM entities WHERE id = $1 AND household_id = $2 AND type = $3 AND deleted = FALSE`,
+    [entityId, scopeId, operation.entityType]
   );
   const entities = entityRows as { version: number; data: Record<string, unknown> }[];
 
@@ -194,6 +207,17 @@ async function handleUpdate(
   }
 
   const current = entities[0];
+  const entity = { type: entityType, data: current.data as Record<string, unknown> };
+  const viewer = { accountId, role: viewerRole };
+
+  // Access checks BEFORE version check
+  if (!canSee(viewer, entity)) {
+    return { status: 'rejected', code: 'NOT_FOUND' };
+  }
+  if (!canWrite(viewer, entity, 'update')) {
+    return { status: 'rejected', code: 'FORBIDDEN' };
+  }
+
   if (current.version !== baseVersion) {
     return { status: 'conflict', current: { version: current.version, data: current.data } };
   }
@@ -222,13 +246,15 @@ async function handleDelete(
   operation: Operation,
   payloadHash: string,
   accountId: string,
-  deviceId: string
+  deviceId: string,
+  viewerRole: 'admin' | 'adult' | 'minor'
 ): Promise<OpResult> {
   const { entityId, baseVersion, operationId, scopeId, entityType } = operation;
 
   const entityRows = await tx.query(
-    `SELECT version, data FROM entities WHERE id = $1 AND deleted = FALSE`,
-    [entityId]
+    // Siempre dentro del hogar de la operación y del mismo tipo: una entidad de otro hogar no existe para esta cuenta.
+    `SELECT version, data FROM entities WHERE id = $1 AND household_id = $2 AND type = $3 AND deleted = FALSE`,
+    [entityId, scopeId, operation.entityType]
   );
   const entities = entityRows as { version: number; data: Record<string, unknown> }[];
 
@@ -237,6 +263,17 @@ async function handleDelete(
   }
 
   const current = entities[0];
+  const entity = { type: entityType, data: current.data as Record<string, unknown> };
+  const viewer = { accountId, role: viewerRole };
+
+  // Access checks BEFORE version check
+  if (!canSee(viewer, entity)) {
+    return { status: 'rejected', code: 'NOT_FOUND' };
+  }
+  if (!canWrite(viewer, entity, 'delete')) {
+    return { status: 'rejected', code: 'FORBIDDEN' };
+  }
+
   if (current.version !== baseVersion) {
     return { status: 'conflict', current: { version: current.version, data: current.data } };
   }
@@ -265,13 +302,15 @@ async function handleMarkPurchased(
   operation: Operation,
   payloadHash: string,
   accountId: string,
-  deviceId: string
+  deviceId: string,
+  viewerRole: 'admin' | 'adult' | 'minor'
 ): Promise<OpResult> {
   const { entityId, baseVersion, operationId, scopeId } = operation;
 
   const entityRows = await tx.query(
-    `SELECT version, data FROM entities WHERE id = $1 AND deleted = FALSE`,
-    [entityId]
+    // Siempre dentro del hogar de la operación y del mismo tipo: una entidad de otro hogar no existe para esta cuenta.
+    `SELECT version, data FROM entities WHERE id = $1 AND household_id = $2 AND type = $3 AND deleted = FALSE`,
+    [entityId, scopeId, operation.entityType]
   );
   const entities = entityRows as { version: number; data: Record<string, unknown> }[];
 
@@ -280,6 +319,17 @@ async function handleMarkPurchased(
   }
 
   const current = entities[0];
+  const entity = { type: operation.entityType, data: current.data as Record<string, unknown> };
+  const viewer = { accountId, role: viewerRole };
+
+  // Access checks BEFORE version check
+  if (!canSee(viewer, entity)) {
+    return { status: 'rejected', code: 'NOT_FOUND' };
+  }
+  if (!canWrite(viewer, entity, 'markPurchased')) {
+    return { status: 'rejected', code: 'FORBIDDEN' };
+  }
+
   const data = current.data as { purchased?: boolean };
 
   // Idempotent exception: already purchased → applied with current version,

@@ -1,0 +1,73 @@
+export type Role = 'admin' | 'adult' | 'minor';
+
+export interface Viewer {
+  accountId: string;
+  role: Role;
+}
+
+export interface Entity {
+  type: string;
+  data: {
+    audience?: {
+      household: boolean;
+      roles: string[];
+      accounts: string[];
+      excluded: string[];
+      onlyMe: boolean;
+    };
+    ownerId?: string;
+    assigneeId?: string;
+    purchased?: boolean;
+    [key: string]: unknown;
+  };
+}
+
+export function canSee(viewer: Viewer, entity: Entity): boolean {
+  // Owner always sees
+  if (entity.data.ownerId === viewer.accountId) return true;
+
+  // No audience data → visible to any member
+  if (!entity.data.audience) return true;
+
+  const audience = entity.data.audience;
+
+  // Exclusion takes priority
+  if (audience.excluded.includes(viewer.accountId)) return false;
+
+  // onlyMe → only owner (already handled above)
+  if (audience.onlyMe) return false;
+
+  // Household scope → yes
+  if (audience.household) return true;
+
+  // Account whitelist
+  if (audience.accounts.includes(viewer.accountId)) return true;
+
+  // Role whitelist
+  if (audience.roles.includes(viewer.role)) return true;
+
+  return false;
+}
+
+export function canWrite(viewer: Viewer, entity: Entity, action: string): boolean {
+  // Admin and adult always yes
+  if (viewer.role === 'admin' || viewer.role === 'adult') return true;
+
+  // Minor restrictions
+  if (viewer.role === 'minor') {
+    switch (action) {
+      case 'update':
+        return entity.type === 'task' && entity.data.assigneeId === viewer.accountId;
+      case 'markPurchased':
+        return entity.type === 'shoppingItem';
+      case 'delete':
+        return false;
+      case 'create':
+        return entity.type === 'shoppingItem';
+      default:
+        return false;
+    }
+  }
+
+  return false;
+}

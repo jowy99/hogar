@@ -109,6 +109,55 @@ export function buildApp({ db }: { db: DB }): FastifyInstance {
     return { results: result.results };
   });
 
+  app.delete('/households/:householdId/members/:accountId', async (request: FastifyRequest, reply: FastifyReply) => {
+    const { householdId, accountId } = request.params as { householdId: string; accountId: string };
+    const removerId = request.account!.id;
+
+    // Verify remover is a member of the household
+    const removerMemberships = await db.query(
+      `SELECT role FROM memberships WHERE account_id = $1 AND household_id = $2`,
+      [removerId, householdId]
+    );
+    const removerRows = removerMemberships as { role: string }[];
+    if (removerRows.length === 0) {
+      await reply.status(404).send({ code: 'NOT_FOUND' });
+      return;
+    }
+    const removerRole = removerRows[0].role;
+
+    // Only admins can remove members
+    if (removerRole !== 'admin') {
+      await reply.status(403).send({ code: 'FORBIDDEN' });
+      return;
+    }
+
+    // Check if target is the last admin
+    const adminCountRows = await db.query(
+      `SELECT COUNT(*) as cnt FROM memberships WHERE household_id = $1 AND role = 'admin'`,
+      [householdId]
+    );
+    const adminCount = (adminCountRows as { cnt: number }[])[0].cnt;
+
+    // If target is admin and there's only one admin, prevent removal
+    const targetIsAdminRows = await db.query(
+      `SELECT role FROM memberships WHERE account_id = $1 AND household_id = $2`,
+      [accountId, householdId]
+    );
+    const targetRows = targetIsAdminRows as { role: string }[];
+    if (targetRows.length > 0 && targetRows[0].role === 'admin' && adminCount <= 1) {
+      await reply.status(403).send({ code: 'FORBIDDEN', message: 'El hogar necesita al menos un administrador' });
+      return;
+    }
+
+    // Remove the member
+    await db.query(
+      `DELETE FROM memberships WHERE account_id = $1 AND household_id = $2`,
+      [accountId, householdId]
+    );
+
+    await reply.status(204).send();
+  });
+
   return app;
 }
 
