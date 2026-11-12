@@ -84,7 +84,7 @@ export function RecipeEditorSheet({ open, recipe, onClose, onCreated }: { open: 
 
   return (
     <Sheet open={open} title={recipe ? 'Editar receta' : 'Nueva receta'} onCancel={onClose} onConfirm={() => void save()} confirmLabel="Guardar receta">
-      {error && <p id={`${uid}-err`} className="hint editor-error" role="alert">{error.text}</p>}
+      {error && <p id={`${uid}-err`} className="hint form-error" role="alert">{error.text}</p>}
 
       <div className="group">
         <FormRow label="Nombre">

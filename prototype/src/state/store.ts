@@ -188,6 +188,9 @@ export const applyShoppingPlan = () => run(async () => {
 
 /* ---------- Menú y recetas ---------- */
 export const updateMeal = (m: Meal, patch: Partial<Meal>) => run(() => saveUpdate('meal', m, patch))
+export const addMeal = (input: Omit<Meal, 'id' | 'version'>) =>
+  run(() => saveCreate('meal', { ...input, id: crypto.randomUUID(), version: 1 }))
+export const deleteMeal = (m: Meal) => run(() => saveDelete('meal', m))
 export const updateRecipe = (r: Recipe, patch: Partial<Recipe>) => run(() => saveUpdate('recipe', r, patch))
 export const addRecipe = (input: Omit<Recipe, 'id' | 'version' | 'photoIds'>) => {
   const id = crypto.randomUUID()

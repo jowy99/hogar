@@ -22,3 +22,4 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);}
 @media (prefers-reduced-transparency:reduce){.lg::before{display:none}}
+.form-error{color:var(--warn);font-weight:500}
