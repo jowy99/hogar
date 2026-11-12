@@ -543,8 +543,12 @@
       "verification": [
         "Revisar contratos con frontend y seguridad. Validar los fixtures y fijar la revisión de interfaz."
       ],
-      "status": "planned",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "contracts/ (31 fixtures validados con Ajv)",
+        "reviews/stack.md (propuesta 0.1, pendiente de TASK-001 en iPhone)",
+        "Adelantada a petición del usuario antes de cerrar TASK-001 y TASK-002"
+      ]
     },
     {
       "id": "TASK-004",
