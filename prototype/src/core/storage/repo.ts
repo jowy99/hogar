@@ -85,6 +85,24 @@ export async function remove(
   await tx.done;
 }
 
+/** Cambio de un lote: guardar (`entity`) o borrar (`deleteId`), siempre con su operación. */
+export type BatchChange = { entity: Entity; op: Operation } | { deleteId: string; op: Operation };
+
+/** Aplica varios cambios en una sola transacción: o entran todos o ninguno. */
+export async function saveBatch(changes: BatchChange[]): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction(['entities', 'queue'], 'readwrite');
+  tx.done.catch(() => undefined);
+  const entityStore = tx.objectStore('entities');
+  const queueStore = tx.objectStore('queue');
+  for (const change of changes) {
+    if ('entity' in change) await entityStore.put(change.entity);
+    else await entityStore.delete(change.deleteId);
+    await queueStore.add(change.op);
+  }
+  await tx.done;
+}
+
 // ── Fotos ────────────────────────────────────────────────────────────────────
 
 const MAX_PHOTOS = 20;

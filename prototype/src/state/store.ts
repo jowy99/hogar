@@ -14,6 +14,7 @@ import { uploadPendingPhotos } from '../core/sync/uploads'
 import { isCopyExpired, pullNow } from '../core/sync/pull'
 import { getLastVerifiedAt } from '../core/storage/pullStore'
 import { compressImage } from './image'
+import { mergeShoppingList, planShopping } from '../core/shopping'
 
 const SCOPE = HOGAR_ANA_ID
 const DEVICE_KEY = 'organizador-device-id'
@@ -162,6 +163,28 @@ export const togglePurchased = (i: ShoppingItem) => run(async () => {
 export const addShoppingItem = (input: { name: string; qty: number; unit: string }) =>
   run(() => saveCreate('shoppingItem', { ...input, id: crypto.randomUUID(), purchased: false, source: 'manual' as const, version: 1 }))
 export const deleteShoppingItem = (i: ShoppingItem) => run(() => saveDelete('shoppingItem', i))
+
+/** Cambios previstos en la compra a partir del menú (se muestran antes de aplicarlos). */
+export const shoppingPlanOf = (s: AppState) => mergeShoppingList(s.shopping, planShopping(s.meals, s.recipes))
+
+/** Aplica la compra prevista: cada cambio con su operación; los artículos manuales no se tocan. */
+export const applyShoppingPlan = () => run(async () => {
+  const plan = shoppingPlanOf(state)
+  const capitalize = (t: string) => t.charAt(0).toLocaleUpperCase('es-ES') + t.slice(1)
+  const changes: repo.BatchChange[] = [
+    ...plan.create.map((item) => {
+      const data: ShoppingItem = { ...item, name: capitalize(item.name), id: crypto.randomUUID(), version: 1 }
+      return { entity: { type: 'shoppingItem' as const, data }, op: createOp(SCOPE, data.id, 'shoppingItem', data) }
+    }),
+    ...plan.update.map(({ item, patch }) => {
+      const data: ShoppingItem = { ...item, ...patch, version: item.version + 1 }
+      return { entity: { type: 'shoppingItem' as const, data }, op: updateOp(SCOPE, item.id, 'shoppingItem', item.version, data) }
+    }),
+    ...plan.remove.map((item) => ({ deleteId: item.id, op: deleteOp(SCOPE, item.id, 'shoppingItem', item.version) })),
+  ]
+  // Todo el plan en una transacción: si la app se cierra a mitad, no queda una compra a medias.
+  await repo.saveBatch(changes)
+})
 
 /* ---------- Menú y recetas ---------- */
 export const updateMeal = (m: Meal, patch: Partial<Meal>) => run(() => saveUpdate('meal', m, patch))

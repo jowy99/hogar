@@ -329,7 +329,7 @@ export const shoppingItems: ShoppingItem[] = [
     qty: 1,
     unit: 'barra',
     purchased: false,
-    source: 'menu',
+    source: 'manual',
     version: 1,
   },
   {
@@ -338,7 +338,7 @@ export const shoppingItems: ShoppingItem[] = [
     qty: 2,
     unit: 'litros',
     purchased: false,
-    source: 'menu',
+    source: 'manual',
     version: 1,
   },
   {
@@ -356,7 +356,7 @@ export const shoppingItems: ShoppingItem[] = [
     qty: 12,
     unit: 'unidad',
     purchased: false,
-    source: 'menu',
+    source: 'manual',
     version: 1,
   },
   {
@@ -365,7 +365,7 @@ export const shoppingItems: ShoppingItem[] = [
     qty: 2,
     unit: 'kg',
     purchased: false,
-    source: 'menu',
+    source: 'manual',
     version: 1,
   },
   {

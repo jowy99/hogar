@@ -1,0 +1,3 @@
+/* Aviso de cantidad dudosa: texto, no solo color (WCAG 1.4.1). */
+.review{color:var(--warn);font-weight:500}
+.frow select{flex:1;border:0;background:none;font:inherit;font-size:17px;color:var(--fg);padding:12px 0;text-align:end}

@@ -121,10 +121,8 @@ describe('fixtures.ts — lista de compra', () => {
     expect(shoppingItems.length).toBeGreaterThanOrEqual(6);
   });
 
-  it('tiene artículos de ambos orígenes', () => {
-    const sources = new Set(shoppingItems.map((s) => s.source));
-    expect(sources.has('manual')).toBe(true);
-    expect(sources.has('menu')).toBe(true);
+  it('los artículos de ejemplo son manuales: los del menú los calcula la compra prevista', () => {
+    expect(shoppingItems.every((s) => s.source === 'manual')).toBe(true);
   });
 });
 
