@@ -27,7 +27,7 @@ La primera beta privada en España debe incluir hogar e invitaciones, roles y au
 - **Decisión técnica reversible.** Editar actualiza el recetario inmediatamente. Las comidas pasadas conservan su revisión. Una comida futura sin compra revisada puede mostrar «receta actualizada» y ofrecer adoptar los cambios. Si afecta a una compra revisada, muestra antes qué ingredientes y cantidades cambian. Mantener la versión previa es una opción. Enviar una receta a una amistad más adelante crea una copia de la revisión compartida.
 - La lista puede incluir artículos manuales. En el menú para cuatro se calculan necesidades para cuatro. Si al final se cocina para más personas, ese dato puede registrarse aparte. Una anotación de despensa mantiene visible el ingrediente con «revisar si queda suficiente». Calcular un menú no descuenta existencias.
 - Los miembros autorizados sugieren uno o más platos. Quien puede aprobar el menú acepta, descarta, propone una alternativa o pide otra propuesta. La aprobación comprueba que la comida conserva la revisión sobre la que se hizo la sugerencia.
-- **Propuesta (12-11-2026, pendiente de confirmar).** Cualquier miembro, también un menor, sugiere platos. Aprueban el menú los roles administrador y adulto. Quien sugirió puede retirar su sugerencia mientras está pendiente. Las sugerencias de miembros no necesitan IA; las propuestas generadas siguen bloqueadas por `Q-15`.
+- **Confirmado por el usuario (12-11-2026).** Cualquier miembro, también un menor, sugiere platos. Aprueban el menú los roles administrador y adulto. Quien sugirió puede retirar su sugerencia mientras está pendiente. Las sugerencias de miembros no necesitan IA; las propuestas generadas siguen bloqueadas por `Q-15`.
 
 ### Asistencia de IA
 

@@ -1,6 +1,6 @@
 # TASK-004 (S8) · Sugerencias de menú: contrato y permisos en el servidor (REQ-09)
 
-Actúas como **agente de backend**. Regla de producto (**propuesta**, pendiente de confirmar por el usuario): cualquier miembro, también un menor, puede **sugerir** un plato para una comida. Quien aprueba el menú (roles `admin` y `adult`) acepta, descarta, responde o pide otra opción. Quien sugirió puede retirar su sugerencia mientras esté pendiente.
+Actúas como **agente de backend**. Regla de producto (**confirmada por el usuario el 12-11-2026**): cualquier miembro, también un menor, puede **sugerir** un plato para una comida. Quien aprueba el menú (roles `admin` y `adult`) acepta, descarta, responde o pide otra opción. Quien sugirió puede retirar su sugerencia mientras esté pendiente.
 
 Node ejecuta TypeScript sin compilar: nada de `enum`, `namespace` ni `import x = require()`. Sin dependencias nuevas.
 
