@@ -122,20 +122,20 @@ describe('model.ts — tipos de dominio', () => {
 });
 
 describe('model.ts — tipos de operación', () => {
-  it('OpResult es una unión discriminada por kind', () => {
-    const applied: OpApplied = { kind: 'applied', version: 2 };
-    expect(applied.kind).toBe('applied');
+  it('OpResult es una unión discriminada por status', () => {
+    const applied: OpApplied = { status: 'applied', version: 2 };
+    expect(applied.status).toBe('applied');
 
-    const conflict: OpConflict = { kind: 'conflict', current: { type: 'task', data: {
+    const conflict: OpConflict = { status: 'conflict', current: { version: 1, data: {
       id: 't1', title: 'X', date: '2026-11-11', assigneeId: 'm1', done: false, version: 1,
     }}};
-    expect(conflict.kind).toBe('conflict');
+    expect(conflict.status).toBe('conflict');
 
-    const rejected: OpRejected = { kind: 'rejected', code: 'ENTITY_NOT_FOUND' };
-    expect(rejected.kind).toBe('rejected');
+    const rejected: OpRejected = { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
+    expect(rejected.status).toBe('rejected');
 
-    const waiting: OpWaitingDependency = { kind: 'waiting_dependency' };
-    expect(waiting.kind).toBe('waiting_dependency');
+    const waiting: OpWaitingDependency = { status: 'waiting_dependency' };
+    expect(waiting.status).toBe('waiting_dependency');
   });
 
   it('Operation tiene todos los campos', () => {

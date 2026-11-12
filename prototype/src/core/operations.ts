@@ -4,7 +4,6 @@ import type {
   Operation,
   OpRejected,
   OpResult,
-  RejectionCode,
 } from './model';
 
 /** Genera una operación de creación. */
@@ -97,9 +96,9 @@ export function applyCreate(
   baseVersion: number | null,
 ): OpResult {
   if (baseVersion !== null) {
-    return { kind: 'rejected', code: 'VERSION_MISMATCH' };
+    return { status: 'rejected', code: 'VERSION_MISMATCH' };
   }
-  return { kind: 'applied', version: 1 };
+  return { status: 'applied', version: 1 };
 }
 
 /** Entidades con versión para actualización y eliminación. */
@@ -111,9 +110,9 @@ export function applyUpdate(
   baseVersion: number,
 ): OpResult {
   if (current.data.version !== baseVersion) {
-    return { kind: 'conflict', current };
+    return { status: 'conflict', current: { version: current.data.version, data: current.data } };
   }
-  return { kind: 'applied', version: current.data.version + 1 };
+  return { status: 'applied', version: current.data.version + 1 };
 }
 
 /** Aplica una operación de eliminación. */
@@ -122,9 +121,9 @@ export function applyDelete(
   baseVersion: number,
 ): OpResult {
   if (current.data.version !== baseVersion) {
-    return { kind: 'conflict', current };
+    return { status: 'conflict', current: { version: current.data.version, data: current.data } };
   }
-  return { kind: 'applied', version: current.data.version + 1 };
+  return { status: 'applied', version: current.data.version + 1 };
 }
 
 /** Aplica una operación de markPurchased. */
@@ -133,12 +132,12 @@ export function applyMarkPurchased(
   baseVersion: number,
 ): OpResult {
   if (current.type !== 'shoppingItem') {
-    return { kind: 'rejected', code: 'ENTITY_NOT_FOUND' as RejectionCode };
+    return { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
   }
   if (current.data.version !== baseVersion) {
-    return { kind: 'conflict', current };
+    return { status: 'conflict', current: { version: current.data.version, data: current.data } };
   }
-  return { kind: 'applied', version: current.data.version + 1 };
+  return { status: 'applied', version: current.data.version + 1 };
 }
 
 /** Comprueba si una operación tiene dependencias pendientes. */
@@ -156,7 +155,7 @@ export function checkReuse(
 ): OpRejected | null {
   const existing = knownOps.get(operation.operationId);
   if (existing !== undefined && existing !== operation.payload) {
-    return { kind: 'rejected', code: 'INVALID_OPERATION_REUSE' };
+    return { status: 'rejected', code: 'INVALID_OPERATION_REUSE' };
   }
   return null;
 }
@@ -172,21 +171,21 @@ export function resolveOp(
   }
   if (action === 'update') {
     if (!entity) {
-      return { kind: 'rejected', code: 'ENTITY_NOT_FOUND' };
+      return { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
     }
     return applyUpdate(entity as VersionedEntity, baseVersion!);
   }
   if (action === 'delete') {
     if (!entity) {
-      return { kind: 'rejected', code: 'ENTITY_NOT_FOUND' };
+      return { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
     }
     return applyDelete(entity as VersionedEntity, baseVersion!);
   }
   if (action === 'markPurchased') {
     if (!entity) {
-      return { kind: 'rejected', code: 'ENTITY_NOT_FOUND' };
+      return { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
     }
     return applyMarkPurchased(entity as VersionedEntity, baseVersion!);
   }
-  return { kind: 'rejected', code: 'ENTITY_NOT_FOUND' };
+  return { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
 }

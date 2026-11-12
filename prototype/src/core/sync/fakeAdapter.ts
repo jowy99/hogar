@@ -51,11 +51,11 @@ export const fakeAdapter: SyncAdapter = {
       // Dependencias pendientes
       const appliedIds = new Set(
         [...knownOps.entries()]
-          .filter(([, entry]) => entry.result.kind === 'applied')
+          .filter(([, entry]) => entry.result.status === 'applied')
           .map(([id]) => id),
       );
       if (hasPendingDependencies(op, appliedIds)) {
-        const waiting: OpResult = { kind: 'waiting_dependency' };
+        const waiting: OpResult = { status: 'waiting_dependency' };
         results[op.operationId] = waiting;
         knownOps.set(op.operationId, { payload: op.payload, result: waiting });
         continue;
@@ -66,8 +66,8 @@ export const fakeAdapter: SyncAdapter = {
         forceConflictIds.delete(op.entityId);
         const current = entities.get(op.entityId);
         const conflict: OpResult = current
-          ? { kind: 'conflict', current }
-          : { kind: 'rejected', code: 'ENTITY_NOT_FOUND' };
+          ? { status: 'conflict', current: { version: (current.data as { version: number }).version, data: current.data } }
+          : { status: 'rejected', code: 'ENTITY_NOT_FOUND' };
         results[op.operationId] = conflict;
         knownOps.set(op.operationId, { payload: op.payload, result: conflict });
         continue;
@@ -78,17 +78,17 @@ export const fakeAdapter: SyncAdapter = {
 
       if (op.action === 'create') {
         if (op.baseVersion !== null) {
-          result = { kind: 'rejected', code: 'VERSION_MISMATCH' };
+          result = { status: 'rejected', code: 'VERSION_MISMATCH' };
         } else {
           const entity = { type: op.entityType, data: op.payload } as Entity;
           entities.set(op.entityId, entity);
-          result = { kind: 'applied', version: 1 };
+          result = { status: 'applied', version: 1 };
         }
       } else {
         const current = entities.get(op.entityId);
         result = resolveOp(op.action, current, op.baseVersion);
 
-        if (result.kind === 'applied') {
+        if (result.status === 'applied') {
           if (op.action === 'update') {
             const updated = {
               type: op.entityType,

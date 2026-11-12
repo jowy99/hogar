@@ -24,7 +24,7 @@ describe('fakeAdapter', () => {
     const op = makeOp();
     const results = await fakeAdapter.push('device-1', [op]);
 
-    expect(results[op.operationId]).toEqual({ kind: 'applied', version: 1 });
+    expect(results[op.operationId]).toEqual({ status: 'applied', version: 1 });
   });
 
   it('es idempotente: mismo operationId devuelve mismo resultado', async () => {
@@ -42,7 +42,7 @@ describe('fakeAdapter', () => {
     await fakeAdapter.push('device-1', [op1]);
     const r2 = await fakeAdapter.push('device-1', [op2]);
 
-    expect(r2[op2.operationId]).toEqual({ kind: 'rejected', code: 'INVALID_OPERATION_REUSE' });
+    expect(r2[op2.operationId]).toEqual({ status: 'rejected', code: 'INVALID_OPERATION_REUSE' });
   });
 
   it('devuelve waiting_dependency si falta dependsOn', async () => {
@@ -53,7 +53,7 @@ describe('fakeAdapter', () => {
 
     const results = await fakeAdapter.push('device-1', [op]);
 
-    expect(results[op.operationId]).toEqual({ kind: 'waiting_dependency' });
+    expect(results[op.operationId]).toEqual({ status: 'waiting_dependency' });
   });
 
   it('devuelve conflict si baseVersion no coincide', async () => {
@@ -70,10 +70,11 @@ describe('fakeAdapter', () => {
     });
 
     const results = await fakeAdapter.push('device-1', [op]);
-    const result = results[op.operationId] as Extract<OpResult, { kind: 'conflict' }>;
+    const result = results[op.operationId] as Extract<OpResult, { status: 'conflict' }>;
 
-    expect(result.kind).toBe('conflict');
-    expect((result.current as { data: { version: number } }).data.version).toBe(3);
+    expect(result.status).toBe('conflict');
+    expect((result.current as { version: number }).version).toBe(3);
+    expect((result.current as { data: Record<string, unknown> }).data).toBeDefined();
   });
 
   it('actualiza la entidad cuando no hay conflicto', async () => {
@@ -108,6 +109,6 @@ describe('fakeAdapter', () => {
     });
 
     const results = await fakeAdapter.push('device-1', [op]);
-    expect(results[op.operationId]).toEqual({ kind: 'applied', version: 2 });
+    expect(results[op.operationId]).toEqual({ status: 'applied', version: 2 });
   });
 });

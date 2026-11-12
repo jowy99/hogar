@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fakeAdapter, setEntity, clearServer } from './fakeAdapter';
-import { syncNow, status, subscribe, clearEngine } from './engine';
+import { syncNow, status, subscribe, clearEngine, loadConflicts } from './engine';
+import { openDb } from '../storage/db';
 import { pendingOps, resetAll } from '../storage/repo';
 import type { Entity, Operation } from '../model';
 
@@ -97,5 +98,15 @@ describe('engine', () => {
     await syncNow(fakeAdapter, 'device-1');
 
     expect(fn).toHaveBeenCalled();
+  });
+
+  it('normaliza conflictos guardados con la forma antigua { type, data }', async () => {
+    const op = makeOp({ operationId: 'op-antigua', action: 'update', baseVersion: 2 });
+    const data = { id: 'task-1', title: 'Servidor', date: '2026-11-11', assigneeId: 'ana', done: false, version: 3 };
+    const db = await openDb();
+    await db.put('meta', { key: 'conflict:op-antigua', operation: op, current: { type: 'task', data } });
+
+    const conflicts = await loadConflicts();
+    expect(conflicts).toEqual([{ operation: op, current: { version: 3, data } }]);
   });
 });

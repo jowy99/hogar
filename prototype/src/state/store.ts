@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { Attachment, CalendarEvent, Entity, Meal, Member, Recipe, ShoppingItem, Task } from '../core/model'
+import type { Attachment, CalendarEvent, ConflictCurrent, Entity, Meal, Member, Recipe, ShoppingItem, Task } from '../core/model'
 import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
 import { getAllEntities } from '../core/fixtures'
 import * as repo from '../core/storage/repo'
@@ -147,13 +147,14 @@ export const simulateConflictOnNextSync = (entityId: string) => forceConflictFor
 export const resolveConflict = (operationId: string, choice: 'mine' | 'theirs') => run(async () => {
   const c = state.sync.conflicts.find((x) => x.operation.operationId === operationId)
   if (!c) return
-  const current = c.current as Entity | undefined
+  const current = c.current as ConflictCurrent | undefined
   if (current && choice === 'theirs') {
+    const entity = { type: c.operation.entityType, data: { ...current.data, version: current.version } } as Entity
     const db = await openDb()
-    await db.put('entities', current)
+    await db.put('entities', entity)
   } else if (current && choice === 'mine') {
     const mine = await repo.get(c.operation.entityId)
-    const base = (current.data as { version: number }).version
+    const base = current.version
     if (mine) {
       const next = { ...(mine.data as object), version: base + 1 }
       await repo.save({ ...mine, data: next } as Entity, updateOp(SCOPE, mine.data.id, mine.type, base, next))

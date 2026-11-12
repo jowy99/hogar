@@ -64,32 +64,32 @@ describe('operations.ts — generadores', () => {
 describe('operations.ts — aplicadores', () => {
   it('applyCreate con baseVersion null devuelve applied v1', () => {
     const result = applyCreate(task, null);
-    expect(result).toEqual({ kind: 'applied', version: 1 });
+    expect(result).toEqual({ status: 'applied', version: 1 });
   });
 
   it('applyCreate con baseVersion no nulo devuelve rejected', () => {
     const result = applyCreate(task, 1);
-    expect(result).toEqual({ kind: 'rejected', code: 'VERSION_MISMATCH' });
+    expect(result).toEqual({ status: 'rejected', code: 'VERSION_MISMATCH' });
   });
 
   it('applyUpdate con versión coincidente devuelve applied incremented', () => {
     const result = applyUpdate(task, 1);
-    expect(result).toEqual({ kind: 'applied', version: 2 });
+    expect(result).toEqual({ status: 'applied', version: 2 });
   });
 
   it('applyUpdate con versión distinta devuelve conflict', () => {
     const result = applyUpdate(task, 2);
-    expect(result).toEqual({ kind: 'conflict', current: task });
+    expect(result).toEqual({ status: 'conflict', current: { version: task.data.version, data: task.data } });
   });
 
   it('applyDelete con versión coincidente devuelve applied incremented', () => {
     const result = applyDelete(task, 1);
-    expect(result).toEqual({ kind: 'applied', version: 2 });
+    expect(result).toEqual({ status: 'applied', version: 2 });
   });
 
   it('applyDelete con versión distinta devuelve conflict', () => {
     const result = applyDelete(task, 2);
-    expect(result).toEqual({ kind: 'conflict', current: task });
+    expect(result).toEqual({ status: 'conflict', current: { version: task.data.version, data: task.data } });
   });
 
   it('applyMarkPurchased con shoppingItem y versión correcta devuelve applied', () => {
@@ -106,12 +106,12 @@ describe('operations.ts — aplicadores', () => {
       },
     };
     const result = applyMarkPurchased(item, 1);
-    expect(result).toEqual({ kind: 'applied', version: 2 });
+    expect(result).toEqual({ status: 'applied', version: 2 });
   });
 
   it('applyMarkPurchased con entidad no shoppingItem devuelve rejected', () => {
     const result = applyMarkPurchased(task, 1);
-    expect(result).toEqual({ kind: 'rejected', code: 'ENTITY_NOT_FOUND' });
+    expect(result).toEqual({ status: 'rejected', code: 'ENTITY_NOT_FOUND' });
   });
 });
 
@@ -215,28 +215,28 @@ describe('operations.ts — detección de reutilización', () => {
     };
     map.set('op-1', { title: 'Nuevo' });
     const result = checkReuse(map, op);
-    expect(result).toEqual({ kind: 'rejected', code: 'INVALID_OPERATION_REUSE' });
+    expect(result).toEqual({ status: 'rejected', code: 'INVALID_OPERATION_REUSE' });
   });
 });
 
 describe('operations.ts — resolveOp', () => {
   it('resolveOp create con entidad devuelve applied', () => {
     const result = resolveOp('create', task, null);
-    expect(result).toEqual({ kind: 'applied', version: 1 });
+    expect(result).toEqual({ status: 'applied', version: 1 });
   });
 
   it('resolveOp update con versión correcta devuelve applied', () => {
     const result = resolveOp('update', task, 1);
-    expect(result).toEqual({ kind: 'applied', version: 2 });
+    expect(result).toEqual({ status: 'applied', version: 2 });
   });
 
   it('resolveOp delete con entidad inexistente devuelve rejected', () => {
     const result = resolveOp('delete', undefined, 1);
-    expect(result).toEqual({ kind: 'rejected', code: 'ENTITY_NOT_FOUND' });
+    expect(result).toEqual({ status: 'rejected', code: 'ENTITY_NOT_FOUND' });
   });
 
   it('resolveOp markPurchased con entidad inexistente devuelve rejected', () => {
     const result = resolveOp('markPurchased', undefined, 1);
-    expect(result).toEqual({ kind: 'rejected', code: 'ENTITY_NOT_FOUND' });
+    expect(result).toEqual({ status: 'rejected', code: 'ENTITY_NOT_FOUND' });
   });
 });

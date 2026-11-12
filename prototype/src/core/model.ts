@@ -99,29 +99,36 @@ export interface Operation {
 }
 
 export interface OpApplied {
-  kind: 'applied';
+  status: 'applied';
   version: number;
 }
 
+/** Estado del servidor en un conflicto (CON-02): versión y datos actuales. */
+export interface ConflictCurrent {
+  version: number;
+  data: object;
+}
+
 export interface OpConflict {
-  kind: 'conflict';
-  current: Entity;
+  status: 'conflict';
+  current: ConflictCurrent;
 }
 
 export type RejectionCode =
   | 'INVALID_OPERATION_REUSE'
-  | 'MISSING_DEPENDENCY'
   | 'ENTITY_NOT_FOUND'
+  | 'NOT_FOUND'
   | 'VERSION_MISMATCH'
-  | 'FORBIDDEN';
+  | 'FORBIDDEN'
+  | 'VALIDATION_FAILED';
 
 export interface OpRejected {
-  kind: 'rejected';
+  status: 'rejected';
   code: RejectionCode;
 }
 
 export interface OpWaitingDependency {
-  kind: 'waiting_dependency';
+  status: 'waiting_dependency';
 }
 
 export type OpResult = OpApplied | OpConflict | OpRejected | OpWaitingDependency;

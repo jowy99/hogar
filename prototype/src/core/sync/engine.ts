@@ -1,5 +1,5 @@
 import { openDb } from '../storage/db';
-import type { Operation, OpResult } from '../model';
+import type { ConflictCurrent, OpConflict, Operation, OpResult } from '../model';
 import type { SyncStatus } from './types';
 import type { SyncAdapter } from './adapter';
 import { pendingOps, removeOps } from '../storage/repo';
@@ -86,9 +86,9 @@ export async function syncNow(
     const results = await pushWithRetry(adapter, deviceId, ops, maxRetryDelay);
 
     for (const [opId, result] of Object.entries(results)) {
-      if (result.kind === 'applied') {
+      if (result.status === 'applied') {
         appliedIds.push(opId);
-      } else if (result.kind === 'conflict') {
+      } else if (result.status === 'conflict') {
         const op = ops.find((o) => o.operationId === opId);
         if (op) conflictOps.push({ op, result });
       }
@@ -100,7 +100,7 @@ export async function syncNow(
 
     // Guardar conflictos en meta
     for (const { op, result } of conflictOps) {
-      await saveConflict(op, (result as { kind: 'conflict'; current: unknown }).current);
+      await saveConflict(op, (result as OpConflict).current);
     }
   } catch {
     // Error persistente: la cola se mantiene intacta
@@ -133,7 +133,7 @@ async function saveConflict(op: Operation, current: unknown): Promise<void> {
 }
 
 /** Carga todos los conflictos almacenados. */
-async function loadConflicts(): Promise<SyncStatus['conflicts']> {
+export async function loadConflicts(): Promise<SyncStatus['conflicts']> {
   try {
     const db = await openDb();
     const tx = db.transaction('meta', 'readonly');
@@ -142,10 +142,21 @@ async function loadConflicts(): Promise<SyncStatus['conflicts']> {
     await tx.done;
     return all
       .filter((item: { key: string }) => item.key.startsWith('conflict:'))
-      .map((item: { operation: Operation; current: unknown }) => ({
-        operation: item.operation,
-        current: item.current,
-      }));
+      .map((item: { operation: Operation; current: unknown }) => {
+        const raw = item.current;
+        // Normaliza formato antiguo { type, data } al nuevo { version, data }
+        if (raw && typeof raw === 'object' && 'type' in raw && 'data' in raw) {
+          const old = raw as { type: string; data: Record<string, unknown> };
+          return {
+            operation: item.operation,
+            current: { version: (old.data as { version: number }).version, data: old.data },
+          };
+        }
+        return {
+          operation: item.operation,
+          current: raw as ConflictCurrent,
+        };
+      });
   } catch {
     return [];
   }
