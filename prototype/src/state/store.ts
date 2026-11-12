@@ -10,6 +10,7 @@ import type { SyncStatus } from '../core/sync/types'
 import { clearServer, fakeAdapter, forceConflictFor, setEntity } from '../core/sync/fakeAdapter'
 import type { SyncAdapter } from '../core/sync/adapter'
 import { createHttpAdapter } from '../core/sync/httpAdapter'
+import { uploadPendingPhotos } from '../core/sync/uploads'
 import { isCopyExpired, pullNow } from '../core/sync/pull'
 import { getLastVerifiedAt } from '../core/storage/pullStore'
 import { compressImage } from './image'
@@ -20,9 +21,11 @@ const DEVICE_KEY = 'organizador-device-id'
 /** Con VITE_SYNC_URL se usa el servidor real; sin ella, el simulado en memoria (pruebas y demo). */
 const SYNC_URL = import.meta.env.VITE_SYNC_URL
 export const REMOTE = !!SYNC_URL
-const adapter: SyncAdapter = SYNC_URL
+const http = SYNC_URL
   ? createHttpAdapter({ baseUrl: SYNC_URL, accountId: import.meta.env.VITE_TEST_ACCOUNT ?? MEMBER_IDS['member-ana'] })
-  : fakeAdapter
+  : null
+const adapter: SyncAdapter = http ?? fakeAdapter
+const photoStore = { listPending: repo.pendingPhotos, getBlob: repo.getPhoto, setStatus: repo.setPhotoStatus }
 
 /** En modo real, solo los miembros son locales; el resto llega del servidor. */
 const seedEntities = () => (REMOTE ? getAllEntities().filter((e) => e.type === 'member') : getAllEntities())
@@ -166,10 +169,10 @@ export const updateRecipe = (r: Recipe, patch: Partial<Recipe>) => run(() => sav
 
 /** Comprime la imagen y la guarda junto con su adjunto y su operación. */
 export const addRecipePhoto = (recipe: Recipe, file: File) => run(async () => {
-  const blob = await compressImage(file)
+  const blob = await compressImage(file).catch(() => { throw new Error('No se pudo leer la foto. Prueba con otra imagen.') })
   const id = crypto.randomUUID()
   const attachment: Attachment = { id, recipeId: recipe.id, mime: blob.type, size: blob.size, status: 'local' }
-  await repo.addPhoto(recipe.id, blob, createOp(SCOPE, id, 'attachment', attachment, []))
+  await repo.addPhoto(recipe.id, blob, id, REMOTE ? null : createOp(SCOPE, id, 'attachment', attachment, []))
 })
 
 export const photosOf = (s: AppState, recipeId: string) => s.attachments.filter((a) => a.recipeId === recipeId)
@@ -180,6 +183,8 @@ export const syncNow = () => run(async () => {
   const result = await pullNow(adapter, deviceId(), SCOPE)
   if (result === 'revoked') emit({ accessRevoked: true, copyExpired: false })
   if (result === 'ok') emit({ accessRevoked: false, copyExpired: false })
+  // Las fotos van después del push: su receta tiene que existir ya en el servidor.
+  if (http && result === 'ok') await uploadPendingPhotos(http, photoStore, SCOPE)
 })
 export const simulateConflictOnNextSync = (entityId: string) => forceConflictFor(entityId)
 

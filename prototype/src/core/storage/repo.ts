@@ -1,4 +1,4 @@
-import type { Entity, EntityType, Operation } from '../model';
+import type { Attachment, Entity, EntityType, Operation } from '../model';
 import { openDb } from './db';
 
 // ── Entidades ────────────────────────────────────────────────────────────────
@@ -96,11 +96,13 @@ const MAX_PHOTOS = 20;
 export async function addPhoto(
   recipeId: string,
   blob: Blob,
-  op: Operation,
+  attachmentId: string,
+  op: Operation | null,
 ): Promise<void> {
   // Leer el archivo ANTES de abrir la transacción: un await ajeno a IndexedDB la cierra (Safari).
   const arrayBuffer = await blob.arrayBuffer();
   const db = await openDb();
+  // Con servidor real la foto no viaja en la cola: se sube en dos pasos (uploads.ts).
   const tx = db.transaction(['blobs', 'entities', 'queue'], 'readwrite');
   tx.done.catch(() => undefined);
   const blobStore = tx.objectStore('blobs');
@@ -108,7 +110,7 @@ export async function addPhoto(
   const queueStore = tx.objectStore('queue');
 
   const attachments = await entityStore.index('type').getAll('attachment');
-  const localCount = attachments.filter((e) => e.data.status === 'local').length;
+  const localCount = attachments.filter((e) => e.data.status !== 'disponible').length;
   if (localCount >= MAX_PHOTOS) {
     tx.abort();
     throw new Error(
@@ -117,7 +119,6 @@ export async function addPhoto(
   }
 
   // Guardar blob como ArrayBuffer
-  const attachmentId = op.entityId; // El entityId de la op es el attachment id
   await blobStore.put({ id: attachmentId, data: arrayBuffer, mime: blob.type || 'image/jpeg' });
 
   // Guardar entidad Attachment
@@ -133,9 +134,25 @@ export async function addPhoto(
   };
   await entityStore.put(attachment);
 
-  // Guardar operación en la cola
-  await queueStore.add(op);
+  if (op) await queueStore.add(op);
 
+  await tx.done;
+}
+
+/** Adjuntos aún no subidos al servidor. */
+export async function pendingPhotos(): Promise<Attachment[]> {
+  const db = await openDb();
+  const all = (await db.getAllFromIndex('entities', 'type', 'attachment')) as { data: Attachment }[];
+  return all.map((e) => e.data).filter((a) => a.status !== 'disponible');
+}
+
+/** Cambia el estado de subida de un adjunto (sin operación: no es un cambio del usuario). */
+export async function setPhotoStatus(id: string, status: Attachment['status']): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction('entities', 'readwrite');
+  tx.done.catch(() => undefined);
+  const entity = (await tx.objectStore('entities').get(id)) as { type: 'attachment'; data: Attachment } | undefined;
+  if (entity) await tx.objectStore('entities').put({ ...entity, data: { ...entity.data, status } });
   await tx.done;
 }
 

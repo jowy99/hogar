@@ -146,6 +146,114 @@ describe('createHttpAdapter', () => {
   });
 });
 
+describe('createHttpAdapter.reserveAttachment', () => {
+  it('envía URL, metodo, cabeceras y cuerpo correctos', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(
+      async () =>
+        mockResponse({ attachmentId: 'att-1', status: 'uploading' })
+    );
+    const adapter = createHttpAdapter({
+      baseUrl: 'http://localhost:3000',
+      accountId: 'acc-uuid-1',
+      fetchFn: mock,
+    });
+
+    const input = {
+      attachmentId: 'att-1',
+      householdId: 'hog-1',
+      recipeId: 'rec-1',
+      mime: 'image/jpeg',
+      size: 12345,
+    };
+    const status = await adapter.reserveAttachment(input);
+
+    expect(status).toBe('uploading');
+    const [url, init] = mock.mock.calls[0];
+    expect(url).toBe('http://localhost:3000/attachments');
+    expect(init).toMatchObject({ method: 'POST' });
+    expect((init!.headers as Record<string, string>)['content-type']).toBe('application/json');
+    expect((init!.headers as Record<string, string>)['x-test-account']).toBe('acc-uuid-1');
+    const body = JSON.parse((init!.body as string));
+    expect(body).toStrictEqual(input);
+  });
+
+  it('devuelve "available" cuando el servidor lo responde', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () =>
+      mockResponse({ attachmentId: 'att-1', status: 'available' })
+    );
+    const adapter = createHttpAdapter({
+      baseUrl: 'http://localhost:3000',
+      accountId: 'acc-1',
+      fetchFn: mock,
+    });
+    const status = await adapter.reserveAttachment({
+      attachmentId: 'att-1',
+      householdId: 'hog-1',
+      recipeId: 'rec-1',
+      mime: 'image/png',
+      size: 100,
+    });
+    expect(status).toBe('available');
+  });
+
+  it('lanza SyncHttpError con 404', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () => mockError(404, { code: 'NOT_FOUND' }));
+    const adapter = createHttpAdapter({
+      baseUrl: 'http://localhost:3000',
+      accountId: 'acc-1',
+      fetchFn: mock,
+    });
+    await expect(
+      adapter.reserveAttachment({
+        attachmentId: 'att-1',
+        householdId: 'hog-1',
+        recipeId: 'rec-1',
+        mime: 'image/jpeg',
+        size: 100,
+      })
+    ).rejects.toBeInstanceOf(SyncHttpError);
+  });
+});
+
+describe('createHttpAdapter.uploadAttachment', () => {
+  it('envía binario con content-type correcto', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () =>
+      mockResponse({ attachmentId: 'att-1', status: 'available' })
+    );
+    const adapter = createHttpAdapter({
+      baseUrl: 'http://localhost:3000',
+      accountId: 'acc-uuid-1',
+      fetchFn: mock,
+    });
+
+    const blob = new Blob(['data'], { type: 'image/jpeg' });
+    await adapter.uploadAttachment('att-1', blob, 'image/jpeg');
+
+    const [url, init] = mock.mock.calls[0];
+    expect(url).toBe('http://localhost:3000/attachments/att-1/content');
+    expect(init).toMatchObject({ method: 'PUT' });
+    expect((init!.headers as Record<string, string>)['content-type']).toBe('image/jpeg');
+    expect((init!.headers as Record<string, string>)['x-test-account']).toBe('acc-uuid-1');
+    expect(init!.body).toBe(blob);
+  });
+
+  it('lanza SyncHttpError con 403', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () => mockError(403, { code: 'FORBIDDEN' }));
+    const adapter = createHttpAdapter({
+      baseUrl: 'http://localhost:3000',
+      accountId: 'acc-1',
+      fetchFn: mock,
+    });
+    const blob = new Blob(['data'], { type: 'image/png' });
+    await expect(adapter.uploadAttachment('att-1', blob, 'image/png')).rejects.toBeInstanceOf(SyncHttpError);
+  });
+});
+
 describe('createHttpAdapter.pull', () => {
   const pullBody = { changes: [], removed: [], cursor: 'c-1', cursorExpired: false };
 

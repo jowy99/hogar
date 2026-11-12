@@ -208,3 +208,7 @@ Plan en `reviews/client-local.md`. Cada bloque con su commit en `feat/task-001-p
 - «Nueva tarea»: etiqueta visible y Enter compatible con IME.
 - Estado: 118+ pruebas unitarias y 12 E2E en verde.
 - Pendiente: F3b (aplicar el pull), F4 (fotos en dos pasos), F5 (caducidad de 30 días) y elegir en la app entre el adaptador simulado y el real.
+- **F3b/F3c/F5** Pull aplicado en la copia local, la app usa el servidor real con `VITE_SYNC_URL` y avisos de copia caducada (30 días) y acceso retirado.
+- **F4** Fotos en dos pasos: sin red se guardan en el dispositivo; al sincronizar se reservan y se suben (`uploads.ts`), después del push para que la receta exista.
+- **E2E contra el servidor real** (`npm run e2e:servidor`): perfil enviado, validado y recibido en otra instalación; acceso retirado; foto subida sin ubicación que Leo descarga y Carla no. 4/4 en Chromium y WebKit, repetido.
+- Pendiente: el E2E simulado falló 1 vez de 5 ejecuciones seguidas (no se vio cuál; las 4 siguientes en verde). Vigilar.

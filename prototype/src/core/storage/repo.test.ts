@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { resetAll, seedIfEmpty, list, get, save, remove, addPhoto, getPhoto, pendingOps } from './repo';
+import { resetAll, seedIfEmpty, list, get, save, remove, addPhoto, getPhoto, pendingOps, pendingPhotos, setPhotoStatus } from './repo';
 import { openDb } from './db';
 import { getAllEntities } from '../fixtures';
 import type { Entity, EntityType, Operation } from '../model';
@@ -275,6 +275,9 @@ describe('pendingOps', () => {
   });
 });
 
+/** Firma anterior: el id del adjunto es el entityId de la operación. */
+const addPhotoOp = (recipeId: string, blob: Blob, op: Operation) => addPhoto(recipeId, blob, op.entityId, op);
+
 // ── addPhoto / getPhoto ──────────────────────────────────────────────────────
 
 describe('addPhoto', () => {
@@ -295,7 +298,7 @@ describe('addPhoto', () => {
       createdAt: '2026-11-11T10:00:00.000Z',
     };
 
-    await addPhoto('recipe-1', blob, op);
+    await addPhotoOp('recipe-1', blob, op);
 
     // Verificar blob
     const retrieved = await getPhoto(attachmentId);
@@ -330,7 +333,7 @@ describe('addPhoto', () => {
     // Crear 20 fotos (límite)
     for (let i = 1; i <= 20; i++) {
       const blob = new Blob([`foto-${i}`], { type: 'image/jpeg' });
-      await addPhoto('recipe-limit', blob, opFactory(i));
+      await addPhotoOp('recipe-limit', blob, opFactory(i));
     }
 
     // Verificar que hay exactamente 20
@@ -340,7 +343,7 @@ describe('addPhoto', () => {
     // Intentar añadir la 21ª
     const blob21 = new Blob(['foto-21'], { type: 'image/jpeg' });
     await expect(
-      addPhoto('recipe-limit', blob21, opFactory(21)),
+      addPhotoOp('recipe-limit', blob21, opFactory(21)),
     ).rejects.toThrow('Límite de fotos alcanzado');
 
     // Seguir habiendo 20
@@ -365,7 +368,7 @@ describe('addPhoto', () => {
       createdAt: '2026-11-11T10:00:00.000Z',
     };
 
-    await addPhoto('recipe-photo', blob, op);
+    await addPhotoOp('recipe-photo', blob, op);
 
     const retrieved = await getPhoto(attachmentId);
     expect(retrieved).toBeDefined();
@@ -392,7 +395,7 @@ describe('addPhoto', () => {
       createdAt: '2026-11-11T10:00:00.000Z',
     };
 
-    await addPhoto('recipe-persist', blob, op);
+    await addPhotoOp('recipe-persist', blob, op);
 
     // Cerrar y reabrir
     const retrieved = await getPhoto(attachmentId);
@@ -414,5 +417,21 @@ describe('resetAll', () => {
     expect((await list('task')).length).toBe(0);
     expect((await list('member')).length).toBe(0);
     expect(await pendingOps()).toEqual([]);
+  });
+});
+
+describe('fotos con servidor real', () => {
+  it('addPhoto sin operación no toca la cola; pendingPhotos y setPhotoStatus siguen el estado de subida', async () => {
+    await resetAll();
+    const blob = new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' });
+    await addPhoto('recipe-x', blob, 'foto-x', null);
+    expect(await pendingOps()).toHaveLength(0);
+    expect((await pendingPhotos()).map((a) => a.id)).toEqual(['foto-x']);
+
+    await setPhotoStatus('foto-x', 'subiendo');
+    expect((await pendingPhotos())[0].status).toBe('subiendo');
+    await setPhotoStatus('foto-x', 'disponible');
+    expect(await pendingPhotos()).toHaveLength(0);
+    expect(await getPhoto('foto-x')).toBeDefined();
   });
 });
