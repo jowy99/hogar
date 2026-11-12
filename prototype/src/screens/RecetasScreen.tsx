@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
-import { EmptyState, GroupedSection, IconButton, LargeTitleHeader, ListRow } from '../ui'
+import { EmptyState, GroupedSection, IconButton, LargeTitleHeader, ListRow, TextButton } from '../ui'
+import { RecipeEditorSheet } from './RecipeEditorSheet'
 import { Icon } from '../ui'
 import './RecetasScreen.css'
 import { addRecipePhoto, photosOf, useStore } from '../state/store'
@@ -17,6 +18,7 @@ function parseHash(): { view: 'list'; recipeId?: undefined } | { view: 'detail';
 export function RecetasScreen() {
   const s = useStore()
   const [hashState, setHashState] = useState(parseHash)
+  const [creating, setCreating] = useState(false)
 
   useEffect(() => {
     const onHash = () => setHashState(parseHash())
@@ -32,9 +34,10 @@ export function RecetasScreen() {
 
   return (
     <>
-      <LargeTitleHeader title="Recetas" />
+      <LargeTitleHeader title="Recetas" actions={<IconButton icon="plus" label="Nueva receta" onClick={() => setCreating(true)} />} />
+      <RecipeEditorSheet open={creating} onClose={() => setCreating(false)} onCreated={(id) => { location.hash = `recetas/${id}` }} />
       {s.recipes.length === 0 ? (
-        <EmptyState text="No hay recetas aún." />
+        <EmptyState text="Aún no hay recetas." action={<TextButton onClick={() => setCreating(true)}>Crear la primera</TextButton>} />
       ) : (
         s.recipes.map((recipe) => {
           const photos = photosOf(s, recipe.id)
@@ -62,6 +65,8 @@ export function RecetasScreen() {
 
 function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useStore> }) {
   const [servings, setServings] = useState(recipe.servings)
+  const [editing, setEditing] = useState(false)
+  useEffect(() => { setServings(recipe.servings) }, [recipe.servings])
   const photos = photosOf(s, recipe.id)
 
   const scaleQty = (qty: number) => Math.round((qty * servings) / recipe.servings * 10) / 10
@@ -78,8 +83,13 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
     <>
       <LargeTitleHeader
         title={recipe.name}
-        actions={<IconButton icon="close" label="Volver" onClick={handleBack} />}
+        subtitle={`${recipe.servings} raciones · ${recipe.minutes} min`}
+        actions={<>
+          <IconButton icon="pencil" label="Editar receta" onClick={() => setEditing(true)} />
+          <IconButton icon="close" label="Volver a Recetas" onClick={handleBack} />
+        </>}
       />
+      <RecipeEditorSheet open={editing} recipe={recipe} onClose={() => setEditing(false)} />
 
       <section>
         <h3 className="ghead">Fotos</h3>

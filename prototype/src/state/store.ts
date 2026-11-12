@@ -189,6 +189,10 @@ export const applyShoppingPlan = () => run(async () => {
 /* ---------- Menú y recetas ---------- */
 export const updateMeal = (m: Meal, patch: Partial<Meal>) => run(() => saveUpdate('meal', m, patch))
 export const updateRecipe = (r: Recipe, patch: Partial<Recipe>) => run(() => saveUpdate('recipe', r, patch))
+export const addRecipe = (input: Omit<Recipe, 'id' | 'version' | 'photoIds'>) => {
+  const id = crypto.randomUUID()
+  return run(() => saveCreate('recipe', { ...input, id, photoIds: [], version: 1 })).then(() => id)
+}
 
 /** Comprime la imagen y la guarda junto con su adjunto y su operación. */
 export const addRecipePhoto = (recipe: Recipe, file: File) => run(async () => {

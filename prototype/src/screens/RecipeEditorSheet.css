@@ -1,0 +1,18 @@
+/* Editor de recetas: filas compactas dentro del sistema agrupado. */
+.editor-error{color:var(--warn);font-weight:500}
+.ing-row{display:grid;grid-template-columns:4.5em minmax(5.5em,8em) 1fr 44px;grid-template-areas:"name name name del" "qty unit . del";align-items:center;column-gap:8px;margin:0;padding:2px 8px 6px 16px;border:0;position:relative}
+.ing-name{grid-area:name}
+.ing-qty{grid-area:qty}
+.ing-unit{grid-area:unit}
+.ing-row .icon-btn{grid-area:del;align-self:center}
+.ing-row .ing-qty,.ing-row .ing-unit{padding-block:6px;background:var(--fill);border-radius:8px;padding-inline:10px}
+.ing-row:not(:last-child)::after,.step-row:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--sep)}
+.ing-row input,.ing-row select,.step-row textarea{border:0;background:none;font:inherit;font-size:max(1rem,17px);color:var(--fg);padding:12px 0;min-width:0}
+.ing-row :is(input,select):focus-visible,.step-row textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.ing-row[aria-invalid="true"]{box-shadow:inset 3px 0 0 var(--warn)}
+.step-row{display:grid;grid-template-columns:1.5em minmax(0,1fr) 44px;align-items:start;gap:8px;padding:0 8px 0 16px;position:relative}
+.step-n{padding-top:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Crece con el texto donde se admite (modern-web-guidance: form-fields-automatically-fit-contents). */
+.step-row textarea{field-sizing:content;inline-size:100%;min-block-size:2lh;max-block-size:8lh;resize:vertical;line-height:1.4}
+.step-row .icon-btn{margin-top:4px}
+.sheet-body > .tbtn{margin:8px 24px 0}
