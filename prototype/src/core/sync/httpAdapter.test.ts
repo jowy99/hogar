@@ -145,3 +145,26 @@ describe('createHttpAdapter', () => {
     await expect(adapter.push('dev-1', [baseOp])).rejects.toThrow('Network failure');
   });
 });
+
+describe('createHttpAdapter.pull', () => {
+  const pullBody = { changes: [], removed: [], cursor: 'c-1', cursorExpired: false };
+
+  it('pide la copia inicial sin cursor y luego con cursor', async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(mockResponse(pullBody));
+    const adapter = createHttpAdapter({ baseUrl: 'http://api.test/', accountId: 'acc-1', fetchFn });
+
+    expect(await adapter.pull!('hogar-1', 'dev-1', null)).toEqual(pullBody);
+    expect(fetchFn.mock.calls[0][0]).toBe('http://api.test/sync/pull?householdId=hogar-1&deviceId=dev-1');
+    expect(fetchFn.mock.calls[0][1]).toEqual({ headers: { 'x-test-account': 'acc-1' } });
+
+    fetchFn.mockResolvedValue(mockResponse(pullBody));
+    await adapter.pull!('hogar-1', 'dev-1', 'abc');
+    expect(fetchFn.mock.calls[1][0]).toBe('http://api.test/sync/pull?householdId=hogar-1&deviceId=dev-1&cursor=abc');
+  });
+
+  it('404 (acceso retirado) lanza SyncHttpError con NOT_FOUND', async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(mockError(404, { code: 'NOT_FOUND' }));
+    const adapter = createHttpAdapter({ baseUrl: 'http://api.test', accountId: 'acc-1', fetchFn });
+    await expect(adapter.pull!('hogar-1', 'dev-1', null)).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' });
+  });
+});

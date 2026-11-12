@@ -1,5 +1,6 @@
 import type { Operation, OpResult } from '../model';
 import type { SyncAdapter } from './adapter';
+import type { PullResponse } from './types';
 
 /** Quita `id` y `version` del payload plano para enviarlo al servidor. */
 export function toWireOperation(op: Operation): Operation {
@@ -54,14 +55,24 @@ export function createHttpAdapter(opts: {
         return json.results;
       }
 
-      let code: string | null = null;
-      try {
-        const json = (await res.json()) as { code?: string };
-        code = json.code ?? null;
-      } catch {
-        // cuerpo no JSON
-      }
-      throw new SyncHttpError(res.status, code);
+      throw await httpError(res);
+    },
+
+    async pull(householdId, deviceId, cursor) {
+      const q = new URLSearchParams({ householdId, deviceId });
+      if (cursor) q.set('cursor', cursor);
+      const res = await fetchFn(`${baseUrl}/sync/pull?${q}`, { headers: { 'x-test-account': opts.accountId } });
+      if (res.ok) return (await res.json()) as PullResponse;
+      throw await httpError(res);
     },
   };
+}
+
+async function httpError(res: Response): Promise<SyncHttpError> {
+  try {
+    const json = (await res.json()) as { code?: string };
+    return new SyncHttpError(res.status, json.code ?? null);
+  } catch {
+    return new SyncHttpError(res.status, null);
+  }
 }
