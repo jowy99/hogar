@@ -75,6 +75,29 @@ export function canWrite(viewer: Viewer, entity: Entity, action: string): boolea
     return false;
   }
 
+  // routine: solo admin y adult pueden crear, actualizar o borrar; un menor, nunca.
+  if (entity.type === 'routine') {
+    if (action === 'create' || action === 'update' || action === 'delete') {
+      return viewer.role === 'admin' || viewer.role === 'adult';
+    }
+    return false;
+  }
+
+  // swap: create solo si el viewer es `from`; update si es `from` o `to`; delete nunca.
+  if (entity.type === 'swap') {
+    if (action === 'create') {
+      return entity.data.from === viewer.accountId;
+    }
+    if (action === 'update') {
+      return entity.data.from === viewer.accountId || entity.data.to === viewer.accountId;
+    }
+    // delete: nunca (se cancela con status: 'cancelled')
+    if (action === 'delete') {
+      return false;
+    }
+    return false;
+  }
+
   // Admin and adult always yes
   if (viewer.role === 'admin' || viewer.role === 'adult') return true;
 

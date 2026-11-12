@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { DB } from '../app.ts';
 import { canSee, canWrite } from '../access.ts';
 import { validator } from '../schemas.ts';
+import { occurrences, canConfirmSwap } from '../../../contracts/lib/routines.ts';
 
 export interface Operation {
   operationId: string;
@@ -58,6 +59,42 @@ function canonical(value: unknown): string {
 /** Huella de la operación completa (no solo del payload): mismo id con otra versión base o acción también es reutilización inválida. */
 function computePayloadHash(operation: Operation): string {
   return createHash('sha256').update(canonical(operation)).digest('hex')
+}
+
+/** Devuelve quién tiene el turno de una ocurrencia y la versión de la rutina, o `null`. */
+async function assigneeOf(
+  tx: { query: (text: string, params?: unknown[]) => Promise<unknown[]> },
+  householdId: string,
+  routineId: string,
+  date: string,
+  excludeSwapId?: string,
+): Promise<{ assignee: string | null; version: number } | null> {
+  const routineRows = await tx.query(
+    `SELECT version, data FROM entities WHERE id = $1 AND household_id = $2 AND type = 'routine' AND deleted = FALSE`,
+    [routineId, householdId]
+  );
+  const routines = routineRows as { version: number; data: Record<string, unknown> }[];
+  if (routines.length === 0) return null;
+  const routine = routines[0].data as Record<string, unknown>;
+
+  let swapRows;
+  if (excludeSwapId) {
+    swapRows = await tx.query(
+      `SELECT data FROM entities WHERE household_id = $1 AND type = 'swap' AND deleted = FALSE AND id != $2`,
+      [householdId, excludeSwapId]
+    );
+  } else {
+    swapRows = await tx.query(
+      `SELECT data FROM entities WHERE household_id = $1 AND type = 'swap' AND deleted = FALSE`,
+      [householdId]
+    );
+  }
+  const swaps = (swapRows as { data: Record<string, unknown> }[]).map(r => r.data as Record<string, unknown>);
+
+  const occs = occurrences(routineId, routine as any, date, date, swaps as any);
+  if (occs.length === 0) return null;
+
+  return { assignee: occs[0].assignee, version: routines[0].version };
 }
 
 /**
@@ -181,6 +218,51 @@ async function processOperation(
         }
       }
 
+      // routine: schema validation and membership check
+      if (entityType === 'routine') {
+        const rValidator = validator('routine.json');
+        if (!rValidator(payload)) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+        const people = (payload.assignment as { people: string[] }).people;
+        for (const personId of people) {
+          const memberRows = await tx.query(
+            `SELECT 1 FROM memberships WHERE account_id = $1 AND household_id = $2`,
+            [personId, scopeId]
+          );
+          if ((memberRows as unknown[]).length === 0) {
+            return { status: 'rejected', code: 'VALIDATION_FAILED' };
+          }
+        }
+      }
+
+      // swap: schema validation, status/acceptance, assignee checks
+      if (entityType === 'swap') {
+        const sValidator = validator('swap.json');
+        if (!sValidator(payload)) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+        if (payload.status !== 'proposed') {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+        if (payload.acceptedByFrom !== true || payload.acceptedByTo !== false) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+        const from = payload.from as string;
+        const occ = payload.occurrence as { routineId: string; date: string };
+        const occResult = await assigneeOf(tx, scopeId, occ.routineId, occ.date);
+        if (!occResult || occResult.assignee !== from || occResult.version !== (payload.basedOnVersion as number)) {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+        const comp = payload.compensation as Record<string, unknown> | null;
+        if (comp) {
+          const compResult = await assigneeOf(tx, scopeId, (comp as { routineId: string }).routineId, (comp as { date: string }).date);
+          if (!compResult || compResult.assignee !== (payload.to as string)) {
+            return { status: 'rejected', code: 'VALIDATION_FAILED' };
+          }
+        }
+      }
+
       const existing = await tx.query(
         `SELECT id FROM entities WHERE id = $1 AND deleted = FALSE`,
         [entityId]
@@ -280,6 +362,102 @@ async function handleUpdate(
     }
     if (payload.mealId !== current.data.mealId) {
       return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+  }
+
+  // routine: schema validation and membership check
+  if (entityType === 'routine') {
+    const rValidator = validator('routine.json');
+    if (!rValidator(payload)) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    const people = (payload.assignment as { people: string[] }).people;
+    for (const personId of people) {
+      const memberRows = await tx.query(
+        `SELECT 1 FROM memberships WHERE account_id = $1 AND household_id = $2`,
+        [personId, scopeId]
+      );
+      if ((memberRows as unknown[]).length === 0) {
+        return { status: 'rejected', code: 'VALIDATION_FAILED' };
+      }
+    }
+  }
+
+  // swap: schema validation, immutability, authenticated acceptances, state transitions
+  if (entityType === 'swap') {
+    const sValidator = validator('swap.json');
+    if (!sValidator(payload)) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    // Immutability checks
+    // Objetos: se comparan por contenido, no por referencia.
+    if (canonical(payload.occurrence) !== canonical(current.data.occurrence)) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    if (payload.from !== current.data.from) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    if (payload.to !== current.data.to) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    if (canonical(payload.compensation) !== canonical(current.data.compensation)) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    if (payload.basedOnVersion !== current.data.basedOnVersion) {
+      return { status: 'rejected', code: 'VALIDATION_FAILED' };
+    }
+    // Authenticated acceptances
+    const currentTo = current.data.acceptedByTo as boolean;
+    const currentFrom = current.data.acceptedByFrom as boolean;
+    const newTo = payload.acceptedByTo as boolean;
+    const newFrom = payload.acceptedByFrom as boolean;
+    if (newTo !== currentTo && (payload.to as string) !== accountId) {
+      return { status: 'rejected', code: 'FORBIDDEN' };
+    }
+    if (newFrom !== currentFrom && (payload.from as string) !== accountId) {
+      return { status: 'rejected', code: 'FORBIDDEN' };
+    }
+    // State transitions
+    const currentStatus = current.data.status as string;
+    const newStatus = payload.status as string;
+    if (newStatus !== currentStatus) {
+      if (currentStatus === 'proposed') {
+        if (newStatus === 'rejected') {
+          if ((payload.to as string) !== accountId) {
+            return { status: 'rejected', code: 'FORBIDDEN' };
+          }
+        } else if (newStatus === 'cancelled') {
+          if ((payload.from as string) !== accountId) {
+            return { status: 'rejected', code: 'FORBIDDEN' };
+          }
+        } else if (newStatus === 'confirmed') {
+          if ((payload.to as string) !== accountId) {
+            return { status: 'rejected', code: 'FORBIDDEN' };
+          }
+          if (newTo !== true || newFrom !== true) {
+            return { status: 'rejected', code: 'VALIDATION_FAILED' };
+          }
+          const occ = payload.occurrence as { routineId: string; date: string };
+          const swapId = entityId as string;
+          const occResult = await assigneeOf(tx, scopeId, occ.routineId, occ.date, swapId);
+          if (!occResult) {
+            return { status: 'rejected', code: 'VALIDATION_FAILED' };
+          }
+          // La versión que cuenta es la de la rutina, no la del relevo.
+          const confirmResult = canConfirmSwap(
+            payload as any,
+            occResult.assignee,
+            occResult.version
+          );
+          if (!confirmResult.ok) {
+            return { status: 'rejected', code: 'VALIDATION_FAILED' };
+          }
+        } else {
+          return { status: 'rejected', code: 'VALIDATION_FAILED' };
+        }
+      } else {
+        return { status: 'rejected', code: 'VALIDATION_FAILED' };
+      }
     }
   }
 
