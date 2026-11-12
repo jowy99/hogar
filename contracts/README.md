@@ -17,6 +17,17 @@ npm install
 npm test
 ```
 
+## Tipos TypeScript
+
+Los archivos `types/*.d.ts` se generan automáticamente desde los esquemas JSON en `schemas/`:
+
+```bash
+npm run types          # regenera todos los tipos
+npm run types:check    # falla (exit 1) si algo difiere del disco
+```
+
+`npm test` ejecuta `types:check` antes de los tests, por lo que el paso falla si los tipos no están al día con los esquemas.
+
 ## Diferencias con el prototipo
 
 | Concepto | Prototipo (`model.ts`) | Contrato (esquemas) |

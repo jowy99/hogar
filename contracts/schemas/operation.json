@@ -18,16 +18,33 @@
     },
     "entityType": {
       "type": "string",
-      "enum": ["task", "calendarEvent", "recipe", "meal", "shoppingItem", "attachment"]
+      "enum": [
+        "task",
+        "calendarEvent",
+        "recipe",
+        "meal",
+        "shoppingItem",
+        "attachment"
+      ]
     },
     "action": {
       "type": "string",
-      "enum": ["create", "update", "delete", "markPurchased"]
+      "enum": [
+        "create",
+        "update",
+        "delete",
+        "markPurchased"
+      ]
     },
     "baseVersion": {
       "oneOf": [
-        { "type": "integer", "minimum": 1 },
-        { "type": "null" }
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "dependsOn": {
@@ -47,19 +64,40 @@
     }
   },
   "if": {
-    "properties": { "action": { "const": "create" } },
-    "required": ["action"]
+    "properties": {
+      "action": {
+        "const": "create"
+      }
+    },
+    "required": [
+      "action"
+    ]
   },
   "then": {
     "properties": {
-      "baseVersion": { "type": "null" }
+      "baseVersion": {
+        "type": "null"
+      }
     }
   },
   "else": {
     "properties": {
-      "baseVersion": { "type": "integer", "minimum": 1 }
+      "baseVersion": {
+        "type": "integer",
+        "minimum": 1
+      }
     }
   },
-  "required": ["operationId", "scopeId", "entityId", "entityType", "action", "payload", "createdAt"],
+  "required": [
+    "operationId",
+    "scopeId",
+    "entityId",
+    "entityType",
+    "action",
+    "payload",
+    "createdAt",
+    "baseVersion",
+    "dependsOn"
+  ],
   "additionalProperties": false
 }

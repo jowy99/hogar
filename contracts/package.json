@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "types": "node scripts/generate-types.mjs",
+    "types:check": "node scripts/generate-types.mjs --check",
+    "test": "node scripts/generate-types.mjs --check && node --test"
   },
   "devDependencies": {
     "ajv": "^8",
-    "ajv-formats": "^3"
+    "ajv-formats": "^3",
+    "json-schema-to-typescript": "^16.0.0"
   }
 }

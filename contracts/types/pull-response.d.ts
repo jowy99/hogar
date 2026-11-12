@@ -1,0 +1,17 @@
+// Generado desde contracts/schemas. No editar a mano.
+
+export interface PullResponse {
+  changes: {
+    entityType: "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment";
+    entityId: string;
+    version: number;
+    data: {};
+  }[];
+  removed: {
+    entityType: "task" | "calendarEvent" | "recipe" | "meal" | "shoppingItem" | "attachment";
+    entityId: string;
+    reason: "revoked" | "deleted";
+  }[];
+  cursor: string;
+  cursorExpired: boolean;
+}
