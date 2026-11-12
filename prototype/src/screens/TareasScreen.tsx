@@ -3,8 +3,9 @@ import type { Task } from '../core/model'
 import { EmptyState, GroupedSection, LargeTitleHeader, SegmentedControl } from '../ui'
 import { useStore } from '../state/store'
 import { TaskRow } from './HoyScreen'
+import { RutinasView } from './RutinasView'
 
-type View = 'pendientes' | 'hechas'
+type View = 'pendientes' | 'hechas' | 'rutinas'
 
 export function TareasScreen() {
   const s = useStore()
@@ -26,7 +27,10 @@ export function TareasScreen() {
 
   return (
     <>
-      <LargeTitleHeader title="Tareas" subtitle={`${count} pendientes`} />
+      <LargeTitleHeader
+        title="Tareas"
+        subtitle={view === 'rutinas' ? 'Turnos de esta semana' : `${count} pendientes`}
+      />
       <SegmentedControl
         label="Vista"
         value={view}
@@ -34,9 +38,12 @@ export function TareasScreen() {
         options={[
           { value: 'pendientes', label: 'Pendientes' },
           { value: 'hechas', label: 'Hechas' },
+          { value: 'rutinas', label: 'Rutinas' },
         ]}
       />
-      {filtered.length === 0 ? (
+      {view === 'rutinas' ? (
+        <RutinasView />
+      ) : filtered.length === 0 ? (
         <EmptyState text={view === 'pendientes' ? 'No hay tareas pendientes.' : 'No hay tareas hechas.'} />
       ) : (
         <>

@@ -6,3 +6,4 @@
 @media (prefers-reduced-motion:no-preference){.segctl .lens{transition:transform .3s cubic-bezier(.32,.72,0,1)}}
 @media (prefers-color-scheme:dark){.segctl .lens{background:#3A322B}}
 @media (min-width:900px){.segctl{max-width:360px}}
+.segctl + .group,.segctl + fieldset{margin-top:16px}
