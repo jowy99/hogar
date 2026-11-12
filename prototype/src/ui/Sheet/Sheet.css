@@ -23,3 +23,4 @@
   .grab{display:none}
   .sheet-h{padding-top:10px}
 }
+.frow input[type="checkbox"]{flex:none;width:22px;height:22px;margin:0}

@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import type { Task } from '../core/model'
-import { EmptyState, EventRow, GroupedSection, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar, HeaderButton } from '../ui'
+import type { CalendarEvent, Task } from '../core/model'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar, HeaderButton } from '../ui'
 import { addDays, dayLabel, longDate, TODAY, WEEK } from '../state/dates'
-import { audienceMembers, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
+import { audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
 import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
+import { EventSheet } from './EventSheet'
 import { Icon } from '../ui'
 import './HoyScreen.css'
 
@@ -78,6 +79,7 @@ function Today({ s }: { s: AppState }) {
   const tasks = s.tasks.filter((t) => t.date === TODAY).sort(byTime)
 
   const toBuy = s.shopping.filter((i) => !i.purchased)
+  const [eventSheet, setEventSheet] = useState<{ event?: CalendarEvent } | null>(null)
 
   return (
     <div className="today-grid">
@@ -106,16 +108,32 @@ function Today({ s }: { s: AppState }) {
       </section>
 
       <section className="today-main" aria-label="El día">
-        {events.length > 0 && (
-          <GroupedSection header="Agenda">
-            {events.map((e) => <EventRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} />)}
-          </GroupedSection>
-        )}
+        <GroupedSection header="Agenda">
+          {events.map((e) => {
+            const canEdit = e.ownerId === ME
+            return (
+              <ListRow
+                key={e.id}
+                title={e.title}
+                subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`}
+                leading={<span className="evbar" aria-hidden="true" />}
+                onClick={canEdit ? () => setEventSheet({ event: e }) : undefined}
+                menuItems={canEdit ? [
+                  { label: 'Editar evento', icon: 'pencil', onSelect: () => setEventSheet({ event: e }) },
+                  { label: 'Borrar evento', icon: 'trash', danger: true, onSelect: () => void deleteEvent(e) },
+                ] : undefined}
+              />
+            )
+          })}
+          <ListRow title={<span className="accent-text">Añadir evento</span>} onClick={() => setEventSheet({})} />
+        </GroupedSection>
 
         {tasks.length > 0 ? (
           <GroupedSection header="Tareas">{tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}</GroupedSection>
         ) : <EmptyState text="Nada pendiente para hoy." />}
       </section>
+
+      <EventSheet open={!!eventSheet} event={eventSheet?.event} defaultDate={TODAY} onClose={() => setEventSheet(null)} />
     </div>
   )
 }
