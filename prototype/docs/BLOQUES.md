@@ -29,7 +29,7 @@ Haz solo el bloque indicado. Cada bloque termina con `npm run check` en verde y 
 - Comprobar: `npm run build` genera `sw.js` y `manifest.webmanifest`.
 
 ## B5 · Tokens y componentes iOS (`src/styles/`, `src/ui/`)
-Referencia visual obligatoria: `../reviews/direcciones/direcciones-visuales.html`, dirección **d4** (clases `.d4`, `.ios-top`, `.segctl`, `.group`, `.row`, `.circle`, `.tab4`, `.sheet`, `.ctx`, `.mac`). Copia sus valores, no inventes otros.
+Referencia visual obligatoria: `docs/PATRONES-UI.md` y los tokens de `src/styles/tokens.css` («Mesa de casa»). Copia sus valores, no inventes otros.
 - `tokens.css`: tokens de `.d4` y `.d4.dark` como `:root` + `@media (prefers-color-scheme: dark)`. Fuente del sistema. Fondo `--bg`.
 - Componentes: `LargeTitleHeader` (título grande que se encoge en barra de vidrio al desplazar, subtítulo, eyebrow, acciones), `SegmentedControl`, `GroupedSection` (cabecera + grupo), `ListRow` (con `swipeActions`, pulsación larga → `ContextMenu`), `CheckCircle` (animación pop), `TabBar` (flotante de vidrio, 5 pestañas), `Sheet` (sube desde abajo, foco atrapado, Escape y ✕ cierran, ✓ confirma), `ContextMenu` (fondo atenuado, flechas y Escape), `Avatar`.
 - Ancho ≥ 900 px: layout tipo macOS (barra lateral flotante en vez de TabBar).
