@@ -1,4 +1,4 @@
-.tbtn{appearance:none;border:0;background:none;margin:0;padding:10px 8px;min-height:44px;border-radius:10px;font-size:17px;font-weight:400;color:var(--accent);-webkit-tap-highlight-color:transparent}
+.tbtn{appearance:none;border:0;background:none;margin:0;padding:10px var(--sp-2);min-height:44px;border-radius:10px;font-size:17px;font-weight:400;color:var(--accent);-webkit-tap-highlight-color:transparent}
 .tbtn:hover{background:var(--press)}
 .tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tbtn:active{opacity:.55}

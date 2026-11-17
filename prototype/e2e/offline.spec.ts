@@ -33,7 +33,7 @@ test.describe('offline', () => {
     await expect(page.locator('.large h2')).toBeVisible()
 
     // 3. Abrir la primera receta
-    const firstRecipe = page.locator('.row.link .front').first()
+    const firstRecipe = page.locator('.rcard-main').first()
     await firstRecipe.click()
     await expect(page.locator('.large h2')).toBeVisible()
 

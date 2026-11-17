@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Banner, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
+import { Banner, GroupedSection, LargeTitleHeader, ListRow, SegmentedControl, Sheet, TextButton, areaStyle } from '../ui'
+import './columns.css'
 import { useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
@@ -18,6 +19,15 @@ export function AjustesScreen() {
   const [showReset, setShowReset] = useState(false)
   const [conflictMsg, setConflictMsg] = useState('')
   const [profileId, setProfileId] = useState(profileFromHash)
+  const [theme, setTheme] = useState<'system' | 'light' | 'dark'>(() => {
+    try { const t = localStorage.getItem('tema'); return t === 'light' || t === 'dark' ? t : 'system' } catch { return 'system' }
+  })
+
+  const applyTheme = (v: 'system' | 'light' | 'dark') => {
+    setTheme(v)
+    if (v === 'system') { delete document.documentElement.dataset.theme; localStorage.removeItem('tema') }
+    else { document.documentElement.dataset.theme = v; try { localStorage.setItem('tema', v) } catch { /* bloqueado */ } }
+  }
 
   useEffect(() => {
     const on = () => setProfileId(profileFromHash())
@@ -70,41 +80,48 @@ export function AjustesScreen() {
         </Banner>
       ))}
 
-      <GroupedSection header="Comensales">
-        {s.members.map((m) => (
-          <ListRow
-            key={m.id}
-            leading={<span className="av" aria-hidden="true">{m.initial}</span>}
-            title={m.name}
-            subtitle={profileSummary(m.id)}
-            link
-            onClick={() => { location.hash = `ajustes/perfil/${encodeURIComponent(m.id)}` }}
-          />
-        ))}
-      </GroupedSection>
+      <section className="gsec" style={areaStyle('ajustes')}>
+        <h3 className="ghead">Apariencia</h3>
+        <SegmentedControl label="Tema" value={theme} onChange={applyTheme} options={[{ value: 'system', label: 'Sistema' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Oscuro' }]} />
+      </section>
 
-      <GroupedSection header="App">
-        <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
-        {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
-      </GroupedSection>
+      <div className="cols-2">
+        <GroupedSection header="Comensales" area="menu">
+          {s.members.map((m) => (
+            <ListRow
+              key={m.id}
+              leading={<span className="av" aria-hidden="true">{m.initial}</span>}
+              title={m.name}
+              subtitle={profileSummary(m.id)}
+              link
+              onClick={() => { location.hash = `ajustes/perfil/${encodeURIComponent(m.id)}` }}
+            />
+          ))}
+        </GroupedSection>
 
-      <GroupedSection header="Almacenamiento">
-        <ListRow title={storageRow} />
-      </GroupedSection>
+        <GroupedSection header="App" area="ajustes">
+          <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
+          {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
+        </GroupedSection>
 
-      <GroupedSection header="Sincronización">
-        <ListRow title="Conexión" trailing={<span className="sub">{s.sync.online ? 'En línea' : 'Sin conexión'}</span>} />
-        <ListRow title="Cambios sin enviar" trailing={<span className="sub">{s.sync.pending || 'Ninguno'}</span>} />
-        <ListRow title="Conflictos" trailing={<span className="sub">{s.sync.conflicts.length || 'Ninguno'}</span>} />
-        <ListRow title="Última sincronización" trailing={<span className="sub">{s.sync.lastSyncAt ? new Date(s.sync.lastSyncAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : 'Nunca'}</span>} />
-        <ListRow title={<span className="accent-text">Sincronizar ahora</span>} onClick={handleSyncNow} />
-        <ListRow title={<span className="accent-text">Simular conflicto en la próxima sincronización</span>} onClick={handleSimulateConflict} />
-      </GroupedSection>
-      {conflictMsg && <p className="hint" role="status">{conflictMsg}</p>}
+        <GroupedSection header="Almacenamiento" area="ajustes">
+          <ListRow title={storageRow} />
+        </GroupedSection>
 
-      <GroupedSection header="Datos">
-        <ListRow title={<span className="danger-text">Borrar datos locales</span>} onClick={() => setShowReset(true)} />
-      </GroupedSection>
+        <GroupedSection header="Sincronización" area="ajustes">
+          <ListRow title="Conexión" trailing={<span className="sub">{s.sync.online ? 'En línea' : 'Sin conexión'}</span>} />
+          <ListRow title="Cambios sin enviar" trailing={<span className="sub">{s.sync.pending || 'Ninguno'}</span>} />
+          <ListRow title="Conflictos" trailing={<span className="sub">{s.sync.conflicts.length || 'Ninguno'}</span>} />
+          <ListRow title="Última sincronización" trailing={<span className="sub">{s.sync.lastSyncAt ? new Date(s.sync.lastSyncAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : 'Nunca'}</span>} />
+          <ListRow title={<span className="accent-text">Sincronizar ahora</span>} onClick={handleSyncNow} />
+          <ListRow title={<span className="accent-text">Simular conflicto en la próxima sincronización</span>} onClick={handleSimulateConflict} />
+        </GroupedSection>
+        {conflictMsg && <p className="hint" role="status">{conflictMsg}</p>}
+
+        <GroupedSection header="Datos" area="ajustes">
+          <ListRow title={<span className="danger-text">Borrar datos locales</span>} onClick={() => setShowReset(true)} />
+        </GroupedSection>
+      </div>
 
       <Sheet
         open={showReset}

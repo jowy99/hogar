@@ -1,7 +1,7 @@
 .content{flex:1;min-width:0;padding-bottom:24px}
 .shell{display:block}
 .shell > .side{display:none}
-.content > .tbtn,.content > section + .tbtn{margin:var(--sp-2) var(--gutter) 0}
+.content > .tbtn,.content > section + .tbtn{margin:var(--sp-2) 0 0 calc(var(--gutter) - var(--sp-2))}
 @media (max-width:899px){
   .shell{display:flex;flex-direction:column;min-height:100dvh}
   .content{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}

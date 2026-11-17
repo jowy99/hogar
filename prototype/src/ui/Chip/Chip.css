@@ -34,7 +34,8 @@
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 4px 16px;
+  padding: var(--sp-1) var(--gutter);
+  margin-top: var(--sp-3);
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }

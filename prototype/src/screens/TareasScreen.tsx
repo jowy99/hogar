@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
 import { EmptyState, GroupedSection, LargeTitleHeader, SegmentedControl } from '../ui'
+import './columns.css'
 import { useStore } from '../state/store'
 import { TaskRow } from './HoyScreen'
 import { RutinasView } from './RutinasView'
@@ -60,17 +61,19 @@ export function TareasScreen() {
       ) : (
         <>
           {view === 'pendientes' ? (
-            s.members.map((member) => {
-              const tasks = byAssignee(filtered).get(member.id) ?? []
-              if (tasks.length === 0) return null
-              return (
-                <GroupedSection key={member.id} header={member.name}>
-                  {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}
-                </GroupedSection>
-              )
-            })
+            <div className="cols">
+              {s.members.map((member) => {
+                const tasks = byAssignee(filtered).get(member.id) ?? []
+                if (tasks.length === 0) return null
+                return (
+                  <GroupedSection key={member.id} header={member.name} area="tareas">
+                    {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}
+                  </GroupedSection>
+                )
+              })}
+            </div>
           ) : (
-            <GroupedSection header="Hechas">
+            <GroupedSection header="Hechas" area="tareas">
               {[...filtered].sort((a, b) => b.date.localeCompare(a.date)).map((t) => <TaskRow key={t.id} task={t} s={s} />)}
             </GroupedSection>
           )}

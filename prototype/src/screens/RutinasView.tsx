@@ -3,6 +3,7 @@ import './RutinasView.css'
 import { ME, acceptSwap, cancelSwap, rejectSwap, routineTurns, useStore } from '../state/store'
 import { dayLabel, WEEK } from '../state/dates'
 import { GroupedSection, ListRow, TextButton } from '../ui'
+import './columns.css'
 import { PlannerSheet } from './PlannerSheet'
 import { SwapSheet } from './SwapSheet'
 import type { Routine, Swap } from '../core/model'
@@ -56,7 +57,7 @@ export function RutinasView() {
       <PlannerSheet open={planOpen} onClose={() => setPlanOpen(false)} />
       {error && <p className="hint form-error" role="alert">{error}</p>}
       {requests.length > 0 && (
-        <GroupedSection header="Te piden un relevo">
+        <GroupedSection header="Te piden un relevo" area="tareas">
           {requests.map((w) => {
             const turn = turns.find((t) => t.routine.id === w.occurrence.routineId && t.occurrence.date === w.occurrence.date)
             if (!turn) return null
@@ -85,7 +86,7 @@ export function RutinasView() {
       )}
 
       {proposals.length > 0 && (
-        <GroupedSection header="Tus propuestas">
+        <GroupedSection header="Tus propuestas" area="tareas">
           {proposals.map((w) => {
             const turn = turns.find((t) => t.routine.id === w.occurrence.routineId && t.occurrence.date === w.occurrence.date)
             if (!turn) return null
@@ -109,27 +110,29 @@ export function RutinasView() {
         </GroupedSection>
       )}
 
-      {WEEK.map((d) => {
-        const dayTurns = byDate.get(d)
-        if (!dayTurns || dayTurns.length === 0) return null
-        return (
-          <GroupedSection key={d} header={dayLabel(d)}>
-            {dayTurns.map((t) => (
-              <ListRow
-                key={t.occurrence.occurrenceId}
-                title={t.routine.title}
-                subtitle={[
-                  t.occurrence.assignee === null ? 'Voluntaria, quien pueda' : name(t.occurrence.assignee),
-                  t.occurrence.swappedBy ? `cubre a ${name(t.occurrence.swappedBy)}` : null,
-                  t.routine.window ? `${t.routine.window.from}–${t.routine.window.to}` : null,
-                ].filter(Boolean).join(' · ')}
-                swipeActions={t.occurrence.assignee === ME ? [{ label: 'Ceder', tone: 'ok', onSelect: () => handleCeder(t.routine, t.occurrence.date) }] : []}
-                menuItems={t.occurrence.assignee === ME ? [{ label: 'Ceder turno', icon: 'arrow', onSelect: () => handleCeder(t.routine, t.occurrence.date) }] : []}
-              />
-            ))}
-          </GroupedSection>
-        )
-      })}
+      <div className="cols">
+        {WEEK.map((d) => {
+          const dayTurns = byDate.get(d)
+          if (!dayTurns || dayTurns.length === 0) return null
+          return (
+            <GroupedSection key={d} header={dayLabel(d)} area="tareas">
+              {dayTurns.map((t) => (
+                <ListRow
+                  key={t.occurrence.occurrenceId}
+                  title={t.routine.title}
+                  subtitle={[
+                    t.occurrence.assignee === null ? 'Voluntaria, quien pueda' : name(t.occurrence.assignee),
+                    t.occurrence.swappedBy ? `cubre a ${name(t.occurrence.swappedBy)}` : null,
+                    t.routine.window ? `${t.routine.window.from}–${t.routine.window.to}` : null,
+                  ].filter(Boolean).join(' · ')}
+                  swipeActions={t.occurrence.assignee === ME ? [{ label: 'Ceder', tone: 'ok', onSelect: () => handleCeder(t.routine, t.occurrence.date) }] : []}
+                  menuItems={t.occurrence.assignee === ME ? [{ label: 'Ceder turno', icon: 'arrow', onSelect: () => handleCeder(t.routine, t.occurrence.date) }] : []}
+                />
+              ))}
+            </GroupedSection>
+          )
+        })}
+      </div>
 
       <p className="hint">Ceder un turno no deja deuda. Un intercambio cambia dos turnos concretos y necesita que la otra persona acepte.</p>
 

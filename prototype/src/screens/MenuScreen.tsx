@@ -11,6 +11,7 @@ import { MealSheet, type MealTarget } from './MealSheet'
 import { SuggestionSheet } from './SuggestionSheet'
 import { AutoMenuSheet } from './AutoMenuSheet'
 import { TemplateSheet } from './TemplateSheet'
+import { WeekGrid } from './WeekGrid'
 import './MenuScreen.css'
 
 const SLOTS: { slot: Meal['slot']; label: string }[] = [{ slot: 'comida', label: 'Comida' }, { slot: 'cena', label: 'Cena' }]
@@ -83,6 +84,25 @@ function groupIssues(list: MenuIssue[], members: { id: string; name: string }[])
   return result
 }
 
+function summaryOf(meal: Meal, s: ReturnType<typeof useStore>): string {
+  const kind = mealKind(meal)
+  const attendees = mealAttendees(meal, s.members.map((m) => m.id))
+  const totalMembers = s.members.length
+  const hasAttendees = attendees.length < totalMembers
+  const sugCount = pendingFor(meal.id, s.suggestions).length
+  const parts: string[] = []
+  if (kind !== 'cocinar') {
+    parts.push(KIND_LABEL[kind])
+  } else {
+    parts.push(`${meal.servings} ${meal.servings === 1 ? 'ración' : 'raciones'}`)
+  }
+  if (kind === 'cocinar' && !meal.recipeId) parts.push('Sin receta')
+  if (meal.dessertRecipeId) parts.push('con postre')
+  if (hasAttendees) parts.push(`${attendees.length} de ${totalMembers} comen`)
+  if (sugCount > 0) parts.push(`${sugCount} ${sugCount === 1 ? 'sugerencia' : 'sugerencias'}`)
+  return parts.join(' · ')
+}
+
 export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const s = useStore()
   const issues = checkWeek({ meals: s.meals.filter((m) => mealKind(m) === 'cocinar'), recipes: s.recipes, profiles: s.profiles, diners: (meal) => mealAttendees(meal, s.members.map((m) => m.id)) })
@@ -119,11 +139,12 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
           {`${totalGroups} ${totalGroups === 1 ? 'aviso' : 'avisos'} en el menú de esta semana: revisa las comidas marcadas.`}
         </Banner>
       )}
-      {WEEK.map((d) => {
-        const isToday = d === TODAY
-        const memberIds = s.members.map((m) => m.id)
-        return (
-          <GroupedSection key={d} header={`${isToday ? 'Hoy, ' : ''}${dayLabel(d)}`} today={isToday}>
+      <div className="menu-list">
+        {WEEK.map((d) => {
+          const isToday = d === TODAY
+          const memberIds = s.members.map((m) => m.id)
+          return (
+            <GroupedSection key={d} header={`${isToday ? 'Hoy, ' : ''}${dayLabel(d)}`} today={isToday} area="menu">
             {SLOTS.map(({ slot, label }) => {
               const meal = s.meals.find((m) => m.date === d && m.slot === slot)
               if (!meal) {
@@ -188,7 +209,15 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
           </GroupedSection>
         )
       })}
-      <p className="hint">Mantén pulsada una comida, o usa Mayús+F10, para cambiarla o moverla de día.</p>
+        <p className="hint">Mantén pulsada una comida, o usa Mayús+F10, para cambiarla o moverla de día.</p>
+      </div>
+      <WeekGrid
+        meals={s.meals}
+        summary={(meal) => summaryOf(meal, s)}
+        issuesFor={(meal) => groupIssues(byMeal.get(meal.id) ?? [], s.members)}
+        onOpen={(meal) => { const r = meal.recipeId ? s.recipes.find((x) => x.id === meal.recipeId) : undefined; if (r) onOpenRecipe(r.id); else setSheet({ meal }) }}
+        onAdd={(date, slot) => setSheet({ target: { date, slot } })}
+      />
       <MealSheet open={!!sheet} meal={sheet?.meal} target={sheet?.target} onClose={() => setSheet(null)} />
       <SuggestionSheet open={!!suggesting} meal={suggesting ?? undefined} onClose={() => setSuggesting(null)} />
       <AutoMenuSheet open={proposing} onClose={() => setProposing(false)} />

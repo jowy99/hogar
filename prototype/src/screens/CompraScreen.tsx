@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Banner, Chip, ChipBar, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton, HeaderButton } from '../ui'
+import './columns.css'
 import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased } from '../state/store'
 import { groupByAisle } from '../core/aisles'
 import type { ShoppingItem } from '../core/model'
@@ -106,15 +107,15 @@ export function CompraScreen() {
             <p className="hint">La pantalla se mantiene encendida mientras compras.</p>
           )}
           {byAisle
-            ? groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label}>{g.items.map(itemRow)}</GroupedSection>)
-            : <GroupedSection header="Por comprar">{porComprar.map(itemRow)}</GroupedSection>}
+            ? <div className="cols">{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra">{g.items.map(itemRow)}</GroupedSection>)}</div>
+            : <GroupedSection header="Por comprar" area="compra">{porComprar.map(itemRow)}</GroupedSection>}
         </>
       )}
       {porComprar.length === 0 && (
         <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />
       )}
 
-      {showPurchased && comprado.length > 0 && <GroupedSection header="Comprado">{comprado.map(itemRow)}</GroupedSection>}
+      {showPurchased && comprado.length > 0 && <GroupedSection header="Comprado" area="compra">{comprado.map(itemRow)}</GroupedSection>}
 
       {comprado.length > 0 && (
         <TextButton onClick={() => setShowPurchased((v) => !v)}>

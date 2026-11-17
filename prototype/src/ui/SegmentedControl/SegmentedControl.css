@@ -5,5 +5,5 @@
 .segctl button[aria-pressed="true"]{font-weight:600;color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.segctl .lens{transition:transform .3s cubic-bezier(.32,.72,0,1)}}
 
-@media (min-width:900px){.segctl{max-width:360px}}
+@media (min-width:900px){.segctl{max-width:calc(var(--n) * 130px)}}
 .segctl + .group,.segctl + fieldset{margin-top:var(--sp-4)}
