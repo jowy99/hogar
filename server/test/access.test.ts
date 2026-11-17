@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
 import type { Entity } from '../src/access.ts';
-import { canSee, canWrite } from '../src/access.ts';
+import { canSee, canWrite, isValidAudience } from '../src/access.ts';
 
 const anaId = 'a1a1a1a1-0000-0000-0000-000000000001';
 const leoId = 'e1e1e1e1-0000-0000-0000-000000000003';
@@ -228,4 +228,40 @@ test('canWrite — memberProfile minor other account → no', () => {
   });
   assert.equal(canWrite({ accountId: noraId, role: 'minor' }, entity, 'create'), false);
   assert.equal(canWrite({ accountId: noraId, role: 'minor' }, entity, 'update'), false);
+});
+
+test('isValidAudience — acepta audiencia completa válida', () => {
+  assert.equal(isValidAudience({ household: false, onlyMe: true, roles: [], accounts: [], excluded: [] }), true);
+  assert.equal(isValidAudience({ household: true, onlyMe: false, roles: ['admin', 'adult', 'minor'], accounts: ['a1'], excluded: ['a2'] }), true);
+});
+
+test('isValidAudience — rechaza { household: true }', () => {
+  assert.equal(isValidAudience({ household: true }), false);
+});
+
+test('isValidAudience — rechaza null', () => {
+  assert.equal(isValidAudience(null), false);
+  assert.equal(isValidAudience(undefined), false);
+});
+
+test('isValidAudience — rechaza clave extra', () => {
+  assert.equal(isValidAudience({ household: false, onlyMe: false, roles: [], accounts: [], excluded: [], extra: 1 }), false);
+});
+
+test('isValidAudience — roles con valor inválido → no', () => {
+  assert.equal(isValidAudience({ household: false, onlyMe: false, roles: ['jefe'], accounts: [], excluded: [] }), false);
+});
+
+test('canSee — audiencia incompleta { household: true }: dueño ve, otro no, no lanza', () => {
+  const entity = makeEntity({
+    data: {
+      audience: { household: true } as unknown as NonNullable<Entity['data']['audience']>,
+      ownerId: anaId,
+    },
+  });
+  // Dueño siempre ve
+  assert.equal(canSee({ accountId: anaId, role: 'admin' }, entity), true);
+  // Otro miembro no ve y no se lanza TypeError
+  assert.equal(canSee({ accountId: leoId, role: 'adult' }, entity), false);
+  assert.equal(canSee({ accountId: noraId, role: 'minor' }, entity), false);
 });

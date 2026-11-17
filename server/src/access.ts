@@ -5,21 +5,39 @@ export interface Viewer {
   role: Role;
 }
 
+export interface Audience {
+  household: boolean;
+  onlyMe: boolean;
+  roles: ('admin' | 'adult' | 'minor')[];
+  accounts: string[];
+  excluded: string[];
+}
+
 export interface Entity {
   type: string;
   data: {
-    audience?: {
-      household: boolean;
-      roles: string[];
-      accounts: string[];
-      excluded: string[];
-      onlyMe: boolean;
-    };
+    audience?: Audience;
     ownerId?: string;
     assigneeId?: string;
     purchased?: boolean;
     [key: string]: unknown;
   };
+}
+
+export function isValidAudience(a: unknown): a is Audience {
+  if (a == null || typeof a !== 'object') return false;
+  const obj = a as Record<string, unknown>;
+  const keys = Object.keys(obj);
+  if (keys.length !== 5) return false;
+  if (typeof obj.household !== 'boolean') return false;
+  if (typeof obj.onlyMe !== 'boolean') return false;
+  if (!Array.isArray(obj.roles)) return false;
+  if (!obj.roles.every((r: unknown) => r === 'admin' || r === 'adult' || r === 'minor')) return false;
+  if (!Array.isArray(obj.accounts)) return false;
+  if (!obj.accounts.every((c: unknown) => typeof c === 'string')) return false;
+  if (!Array.isArray(obj.excluded)) return false;
+  if (!obj.excluded.every((e: unknown) => typeof e === 'string')) return false;
+  return true;
 }
 
 export function canSee(viewer: Viewer, entity: Entity): boolean {
@@ -28,6 +46,8 @@ export function canSee(viewer: Viewer, entity: Entity): boolean {
 
   // No audience data → visible to any member
   if (!entity.data.audience) return true;
+
+  if (!isValidAudience(entity.data.audience)) return false;
 
   const audience = entity.data.audience;
 

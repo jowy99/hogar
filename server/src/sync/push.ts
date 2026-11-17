@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { DB } from '../app.ts';
-import { canSee, canWrite } from '../access.ts';
+import { canSee, canWrite, isValidAudience } from '../access.ts';
 import { validator } from '../schemas.ts';
 import { occurrences, canConfirmSwap } from '../../../contracts/lib/routines.ts';
 
@@ -174,6 +174,12 @@ async function processOperation(
 
   switch (action) {
     case 'create': {
+      // Validate audience shape before creating
+      const plCreate = payload as Record<string, unknown>;
+      if ('audience' in plCreate && plCreate.audience !== undefined && !isValidAudience(plCreate.audience)) {
+        return { status: 'rejected', code: 'VALIDATION_FAILED' };
+      }
+
       // Check write permission before creating
       if (!canWrite(viewer, { type: entityType, data: payload as Record<string, unknown> }, 'create')) {
         return { status: 'rejected', code: 'FORBIDDEN' };
@@ -331,6 +337,12 @@ async function handleUpdate(
   const current = entities[0];
   const entity = { type: entityType, data: current.data as Record<string, unknown> };
   const viewer = { accountId, role: viewerRole };
+
+  // Validate audience shape on the new payload before access checks
+  const plUpdate = payload as Record<string, unknown>;
+  if ('audience' in plUpdate && plUpdate.audience !== undefined && !isValidAudience(plUpdate.audience)) {
+    return { status: 'rejected', code: 'VALIDATION_FAILED' };
+  }
 
   // Access checks BEFORE version check
   if (!canSee(viewer, entity)) {
