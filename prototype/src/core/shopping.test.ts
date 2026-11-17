@@ -301,3 +301,51 @@ describe('mergeShoppingList: cambio de unidad', () => {
     expect(update[0].patch).toMatchObject({ qty: 500, unit: 'g' });
   });
 });
+
+describe('planShopping: kind y postre', () => {
+  const recipePrincipal: Recipe = {
+    id: 'r1',
+    name: 'Arroz con pollo',
+    servings: 2,
+    minutes: 30,
+    ingredients: [{ name: 'Arroz', qty: 100, unit: 'g' }],
+    steps: [],
+    photoIds: [],
+    version: 1,
+  };
+  const recipePostre: Recipe = {
+    id: 'r2',
+    name: 'Flan',
+    servings: 4,
+    minutes: 45,
+    ingredients: [{ name: 'Leche', qty: 1, unit: 'l' }],
+    steps: [],
+    photoIds: [],
+    version: 1,
+  };
+
+  it('comida con kind "sobras" no aporta ingredientes', () => {
+    const meals: Meal[] = [{ id: 'm1', date: '2026-11-11', slot: 'comida', recipeId: 'r1', title: 'Sobras', servings: 2, kind: 'sobras', version: 1 }];
+    const recipes: Recipe[] = [recipePrincipal];
+    const result = planShopping(meals, recipes);
+    expect(result).toEqual([]);
+  });
+
+  it('comida con kind "fuera" no aporta ingredientes', () => {
+    const meals: Meal[] = [{ id: 'm1', date: '2026-11-11', slot: 'comida', recipeId: 'r1', title: 'Fuera', servings: 2, kind: 'fuera', version: 1 }];
+    const recipes: Recipe[] = [recipePrincipal];
+    const result = planShopping(meals, recipes);
+    expect(result).toEqual([]);
+  });
+
+  it('comida con principal y postre escala cada receta', () => {
+    const meals: Meal[] = [{ id: 'm1', date: '2026-11-11', slot: 'comida', recipeId: 'r1', dessertRecipeId: 'r2', title: 'Comida', servings: 4, version: 1 }];
+    const recipes: Recipe[] = [recipePrincipal, recipePostre];
+    const result = planShopping(meals, recipes);
+    expect(result).toHaveLength(2);
+    const arroz = result.find((n) => n.key === 'arroz|g');
+    const leche = result.find((n) => n.key === 'leche|ml');
+    expect(arroz?.qty).toBe(200);
+    expect(leche?.qty).toBe(1000);
+  });
+});

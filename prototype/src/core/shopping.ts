@@ -1,4 +1,5 @@
 import type { Meal, Recipe, ShoppingItem } from './model';
+import { cookedRecipeIds } from './mealParts';
 
 export interface PlannedNeed {
   key: string;
@@ -61,12 +62,7 @@ export function planShopping(meals: Meal[], recipes: Recipe[]): PlannedNeed[] {
 
   const map = new Map<string, Accum>();
 
-  for (const meal of meals) {
-    const recipe = meal.recipeId ? recipeMap.get(meal.recipeId) : undefined;
-    if (!recipe) continue;
-
-    const scale = meal.servings / recipe.servings;
-
+  function addRecipe(recipe: Recipe, scale: number): void {
     for (const ing of recipe.ingredients) {
       const norm = normalizeUnit(ing.unit);
       const baseUnit = norm ? norm.unit : ing.unit.trim().toLowerCase();
@@ -93,6 +89,16 @@ export function planShopping(meals: Meal[], recipes: Recipe[]): PlannedNeed[] {
           hasZeroQty: ing.qty <= 0,
         });
       }
+    }
+  }
+
+  for (const meal of meals) {
+    const recipeIds = cookedRecipeIds(meal);
+    for (const recipeId of recipeIds) {
+      const recipe = recipeMap.get(recipeId);
+      if (!recipe) continue;
+      const scale = meal.servings / recipe.servings;
+      addRecipe(recipe, scale);
     }
   }
 

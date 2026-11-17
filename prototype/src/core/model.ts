@@ -61,6 +61,12 @@ export interface Meal {
   title: string;
   servings: number;
   version: number;
+  /** Qué se hace: cocinar (por defecto), sobras o comer fuera. */
+  kind?: 'cocinar' | 'sobras' | 'fuera';
+  /** Receta de postre, con las mismas raciones que la comida. */
+  dessertRecipeId?: string;
+  /** Quién come (ids de miembro). Si falta, comen todos los miembros del hogar. */
+  attendees?: string[];
 }
 
 export interface ShoppingItem {
