@@ -280,4 +280,74 @@ describe('proposeWeek', () => {
     expect(result.gaps[0].reason).toBe('Ninguna receta del recetario evita las restricciones de los comensales');
   });
 
+  test('9. 3 recetas permitidas, 6 huecos, allowRepeat con todas → cada receta sale exactamente 2 veces', () => {
+    const sinRestricciones = {
+      id: 'p-test',
+      accountId: 'test',
+      restrictions: [],
+      tastes: [],
+      consentAt: '2026-01-01',
+      version: 1,
+    };
+
+    const result = proposeWeek({
+      weekDates: THREE_DAYS,
+      slots: SLOTS,
+      meals: [],
+      recipes: RECIPES,
+      profiles: [sinRestricciones],
+      diners: ['test'],
+      servings: 2,
+      allowRepeat: ['r1', 'r2', 'r3'],
+    });
+
+    expect(result.proposals.length).toBe(6);
+    expect(result.gaps.length).toBe(0);
+
+    const counts = new Map<string, number>();
+    for (const p of result.proposals) {
+      counts.set(p.recipeId, (counts.get(p.recipeId) ?? 0) + 1);
+    }
+    expect(counts.get('r1')).toBe(2);
+    expect(counts.get('r2')).toBe(2);
+    expect(counts.get('r3')).toBe(2);
+  });
+
+  test('10. allowRepeat: primera aparición sin motivo de repetición, segunda con él', () => {
+    const result = proposeWeek({
+      weekDates: THREE_DAYS,
+      slots: SLOTS,
+      meals: [],
+      recipes: RECIPES,
+      profiles: [NORA_PROFILE],
+      diners: ['nora'],
+      servings: 2,
+      allowRepeat: ['r1', 'r2', 'r3'],
+    });
+
+    expect(result.proposals.length).toBe(6);
+
+    // Contar apariciones para saber cuál es la primera y cuál la segunda
+    const appearanceCount = new Map<string, number>();
+    let tienePrimera = false;
+    let tieneSegunda = false;
+
+    for (const p of result.proposals) {
+      const n = appearanceCount.get(p.recipeId) ?? 0;
+      appearanceCount.set(p.recipeId, n + 1);
+      if (n === 0) {
+        // Primera aparición: motivo normal
+        expect(p.reason).not.toBe('Se repite: no hay más recetas disponibles');
+        tienePrimera = true;
+      } else {
+        // Segunda aparición: motivo de repetición
+        expect(p.reason).toBe('Se repite: no hay más recetas disponibles');
+        tieneSegunda = true;
+      }
+    }
+
+    expect(tienePrimera).toBe(true);
+    expect(tieneSegunda).toBe(true);
+  });
+
 });

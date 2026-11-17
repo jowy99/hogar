@@ -149,15 +149,17 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
   }
   const resultProposals: AutoMenuProposal[] = [];
   const resultGaps: AutoMenuGap[] = [];
-  const usedSet = new Set<string>();
+  const usedCount = new Map<string, number>();
   for (const m of meals) {
-    if (m.recipeId) usedSet.add(m.recipeId);
+    if (m.recipeId) {
+      usedCount.set(m.recipeId, (usedCount.get(m.recipeId) ?? 0) + 1);
+    }
   }
   const allowRepeatSet = new Set(allowRepeat);
 
   for (const gap of gaps) {
-    const available = allowedRecipes.filter(
-      (r) => !usedSet.has(r.id) || allowRepeatSet.has(r.id),
+    const available = allowedRecipes.filter((r) =>
+      allowRepeat.length > 0 ? allowRepeatSet.has(r.id) : (usedCount.get(r.id) ?? 0) === 0,
     );
 
     if (available.length === 0) {
@@ -169,6 +171,10 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
     }
 
     const sorted = available.slice().sort((a, b) => {
+      const countA = usedCount.get(a.id) ?? 0;
+      const countB = usedCount.get(b.id) ?? 0;
+      if (countA !== countB) return countA - countB;
+
       const scoreDiff = scores.get(b.id)! - scores.get(a.id)!;
       if (scoreDiff !== 0) return scoreDiff;
 
@@ -182,7 +188,7 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
     });
 
     const chosen = sorted[0];
-    usedSet.add(chosen.id);
+    usedCount.set(chosen.id, (usedCount.get(chosen.id) ?? 0) + 1);
 
     // 6. Motivo: cuenta personas distintas con al menos un gusto likes confirmado
     let likesCount = 0;
@@ -196,7 +202,10 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
     }
 
     let reason = 'Disponible en el recetario';
-    if (likesCount > 0) {
+    const wasAlreadyUsed = (usedCount.get(chosen.id) ?? 0) > 1;
+    if (wasAlreadyUsed) {
+      reason = 'Se repite: no hay más recetas disponibles';
+    } else if (likesCount > 0) {
       reason = likesCount === 1 ? 'Le gusta a 1 persona' : `Le gusta a ${likesCount} personas`;
     } else if (!history.includes(chosen.id)) {
       reason = 'No se ha usado recientemente';
