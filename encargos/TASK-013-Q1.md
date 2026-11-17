@@ -14,4 +14,4 @@ Para cada ancho y pantalla (un `test` por combinación, generado con dos bucles 
 
 Usa `test.describe.configure({ mode: 'parallel' })`. Pon los anchos y pantallas en constantes arriba. Nada de `any`.
 
-Ejecuta en `prototype/`: `npx tsc -b` y `npx playwright test e2e/responsive.spec.ts --project=chromium --reporter=line 2>&1 | tail -40`. **Es normal que fallen pruebas**: su función es encontrar fallos de la app. No cambies la app ni relajes las comprobaciones para que pasen. En tu respuesta final, copia el resumen de fallos (pantalla, ancho y culpables).
+Comprueba con estas órdenes desde la raíz (no uses `npx` ni `cd`, no están permitidos): tipos con `npm --prefix prototype run build 2>&1 | tail -20`; ejecuta la prueba con `npm --prefix prototype run e2e -- e2e/responsive.spec.ts --project=chromium --reporter=line 2>&1 | tail -40`. **Es normal que fallen pruebas**: sirven para encontrar fallos de la app. No cambies la app ni relajes las comprobaciones; en tu respuesta final copia el resumen de fallos.

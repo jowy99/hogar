@@ -30,4 +30,4 @@ Ojo: «Arroz con leche» es postre (va antes que arroz). «Crema de calabaza» e
 ## Pruebas
 «Gazpacho andaluz» → sopa; «Tortilla de patatas» → huevo; «Paella valenciana» → arroz; «Arroz con leche» → postre; «Ensalada templada de legumbres» → ensalada; «Lasaña» → pasta; «Cena rápida» con ingredientes [Pechuga de pollo, Ternera picada, Arroz] → carne (2 frente a 1); «Plato sorpresa» sin ingredientes que casen → otro; «PURÉ DE PATATA» → sopa; `DISH_LABEL.otro === 'Plato'`.
 
-Ejecuta en `prototype/`: `npx tsc -b` y `npx vitest run src/core/dishKind.test.ts`.
+Comprueba con estas órdenes desde la raíz (no uses `npx` ni `cd`, no están permitidos): tipos con `npm --prefix prototype run build 2>&1 | tail -20`; pruebas con `npm --prefix prototype test -- src/core/dishKind.test.ts 2>&1 | tail -30`. Repite hasta que pasen.

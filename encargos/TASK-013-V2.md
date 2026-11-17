@@ -35,4 +35,4 @@ export function AddTokenChip({ label = 'Añadir', onClick }: { label?: string; o
 - Foco: `:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }` en `.chip`, `.token button` y `.token-add`.
 - Con `prefers-reduced-motion: no-preference`: `transition: background-color .2s, color .2s` en `.chip`.
 
-Ejecuta en `prototype/`: `npx tsc -b` y `npx oxlint src/ui/Chip`. No hagas pruebas visuales.
+Comprueba con estas órdenes desde la raíz (no uses `npx` ni `cd`, no están permitidos): tipos con `npm --prefix prototype run build 2>&1 | tail -20`. Repite hasta que compile.

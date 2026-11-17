@@ -75,4 +75,4 @@ Nora `n` alérgica a «Frutos secos» (strict), Leo `l` intolerante a «Lactosa�
 - `isRecipeAllowed` falso con almendras y Nora; verdadero si solo hay `review`.
 - Ningún `message` contiene «seguro» ni «apto».
 
-Ejecuta en `prototype/`: `npx tsc -b` y `npx vitest run src/core/menuCheck.test.ts` hasta que pasen.
+Comprueba con estas órdenes desde la raíz (no uses `npx` ni `cd`, no están permitidos): tipos con `npm --prefix prototype run build 2>&1 | tail -20`; pruebas con `npm --prefix prototype test -- src/core/menuCheck.test.ts 2>&1 | tail -30`. Repite hasta que pasen.

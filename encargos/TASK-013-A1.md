@@ -54,4 +54,4 @@ Recetas: Lentejas (40 min), Ensalada de nueces (10 min, ingrediente «Nueces»),
 - Determinista: misma entrada con `recipes` en otro orden → mismo resultado.
 - Sin recetas permitidas → todo en `gaps` con el motivo indicado.
 
-Ejecuta en `prototype/`: `npx tsc -b` y `npx vitest run src/core/autoMenu.test.ts` hasta que pasen.
+Comprueba con estas órdenes desde la raíz (no uses `npx` ni `cd`, no están permitidos): tipos con `npm --prefix prototype run build 2>&1 | tail -20`; pruebas con `npm --prefix prototype test -- src/core/autoMenu.test.ts 2>&1 | tail -30`. Repite hasta que pasen.
