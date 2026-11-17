@@ -67,17 +67,29 @@ test.describe('responsive', () => {
             )
             const violations: string[] = []
             for (const el of candidates) {
+              if (!(el instanceof HTMLElement)) continue
               if (el.offsetParent === null) continue
+              if (el.closest('[inert], [aria-hidden="true"]')) continue
               const rect = el.getBoundingClientRect()
               if (rect.width <= 0 || rect.height <= 0) continue
               const w = Math.round(rect.width)
               const h = Math.round(rect.height)
               if (w >= 44 && h >= 44) continue
 
+              // Checkbox/radio dentro de label: la etiqueta entera es el objetivo
+              if ((el instanceof HTMLInputElement) &&
+                  (el.type === 'checkbox' || el.type === 'radio')) {
+                const label = el.closest('label')
+                if (label) {
+                  const labelRect = label.getBoundingClientRect()
+                  if (labelRect.height >= 44) continue
+                }
+              }
+
               // Permitir 36px si el padre tiene clase `token` o el elemento tiene `tiny`
               const hasTinyClass = el.classList.contains('tiny')
               const parentHasToken = el.parentElement?.classList.contains('token')
-              if (w >= 36 || h >= 36 && (hasTinyClass || parentHasToken)) continue
+              if (w >= 36 && h >= 36 && (hasTinyClass || parentHasToken)) continue
 
               const rawText = el.textContent?.trim() ?? ''
               const text = rawText.length > 20 ? rawText.slice(0, 20) + '…' : rawText
