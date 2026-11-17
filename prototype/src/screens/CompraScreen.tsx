@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Banner, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton, HeaderButton } from '../ui'
+import { useEffect, useState } from 'react'
+import { Banner, Chip, ChipBar, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton, HeaderButton } from '../ui'
 import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased } from '../state/store'
+import { groupByAisle } from '../core/aisles'
 import type { ShoppingItem } from '../core/model'
 import './CompraScreen.css'
 
@@ -23,9 +24,35 @@ export function CompraScreen() {
   const [sheet, setSheet] = useState(false)
   const [planOpen, setPlanOpen] = useState(false)
   const [showPurchased, setShowPurchased] = useState(false)
+  const [byAisle, setByAisle] = useState(() => { try { return localStorage.getItem('compra-pasillos') === '1' } catch { return false } })
 
   const porComprar = s.shopping.filter((i) => !i.purchased)
   const comprado = s.shopping.filter((i) => i.purchased)
+
+  useEffect(() => {
+    try { localStorage.setItem('compra-pasillos', byAisle ? '1' : '0') } catch { /* noop */ }
+  }, [byAisle])
+
+  const hasPending = porComprar.length > 0
+  useEffect(() => {
+    if (!byAisle || !hasPending) return
+    let cancelled = false
+    let lock: WakeLockSentinel | null = null
+    const acquire = () => {
+      if (cancelled || !('wakeLock' in navigator)) return
+      navigator.wakeLock.request('screen')
+        .then((l) => { if (cancelled) void l.release(); else lock = l })
+        .catch(() => { /* permiso denegado o sin soporte: la lista sigue funcionando */ })
+    }
+    acquire()
+    const onVisible = () => { if (!document.hidden) acquire() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', onVisible)
+      try { lock?.release() } catch { /* noop */ }
+    }
+  }, [byAisle, hasPending])
   const plan = shoppingPlanOf(s)
   const planChanges = plan.create.length + plan.update.length + plan.remove.length
 
@@ -70,9 +97,22 @@ export function CompraScreen() {
         </Banner>
       )}
 
-      {porComprar.length > 0
-        ? <GroupedSection header="Por comprar">{porComprar.map(itemRow)}</GroupedSection>
-        : <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />}
+      {porComprar.length > 0 && (
+        <>
+          <ChipBar label="Modo de lista">
+            <Chip label="Por pasillos" selected={byAisle} onToggle={() => setByAisle((v) => !v)} />
+          </ChipBar>
+          {byAisle && 'wakeLock' in navigator && (
+            <p className="hint">La pantalla se mantiene encendida mientras compras.</p>
+          )}
+          {byAisle
+            ? groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label}>{g.items.map(itemRow)}</GroupedSection>)
+            : <GroupedSection header="Por comprar">{porComprar.map(itemRow)}</GroupedSection>}
+        </>
+      )}
+      {porComprar.length === 0 && (
+        <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />
+      )}
 
       {showPurchased && comprado.length > 0 && <GroupedSection header="Comprado">{comprado.map(itemRow)}</GroupedSection>}
 
