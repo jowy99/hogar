@@ -15,6 +15,8 @@
 .frow input::placeholder{color:var(--muted)}
 .frow:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
 .frow .val{color:var(--muted)}
+.frow > span:first-child{flex:none}
+.frow select{min-width:0;max-width:65%;text-overflow:ellipsis}
 .frow select,.frow input[type="time"],.frow input[type="date"],.frow input[type="number"]{border:0;background:var(--fill);color:var(--fg);font:inherit;font-size:16px;border-radius:8px;padding:6px 10px;min-height:36px;flex:none;width:auto;text-align:right}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{transition:none!important;animation:none!important}}
 /* Escritorio: hoja centrada con altura máxima y desplazamiento interno. */
