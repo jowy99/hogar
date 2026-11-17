@@ -72,7 +72,7 @@ test.describe('responsive', () => {
               }
               if (!insideScroll) {
                 culprits.push(
-                  `${el.tagName}.${el.className.split(' ').join('.')}` +
+                  `${el.tagName}.${(el.getAttribute('class') ?? '').split(' ').join('.')}` +
                   ` (${Math.round(rect.right)}px)`
                 )
               }
@@ -120,7 +120,7 @@ test.describe('responsive', () => {
               const rawText = el.textContent?.trim() ?? ''
               const text = rawText.length > 20 ? rawText.slice(0, 20) + '…' : rawText
               const label = el.getAttribute('aria-label') ?? ''
-              violations.push(`${el.tagName}.${el.className.split(' ').join('.')}` +
+              violations.push(`${el.tagName}.${(el.getAttribute('class') ?? '').split(' ').join('.')}` +
                 ` text="${text}" aria-label="${label}" ${w}x${h}px`)
             }
             return violations.slice(0, 5)
@@ -142,7 +142,7 @@ test.describe('responsive', () => {
               if (cs.textOverflow !== 'ellipsis') {
                 const rawText = el.textContent ?? ''
                 const text = rawText.length > 40 ? rawText.slice(0, 40) + '…' : rawText
-                result.push(`${el.tagName}.${el.className.split(' ').join('.')}` +
+                result.push(`${el.tagName}.${(el.getAttribute('class') ?? '').split(' ').join('.')}` +
                   ` scroll=${el.scrollWidth} client=${el.clientWidth} text="${text}"`)
               }
             }
@@ -186,8 +186,8 @@ test.describe('responsive', () => {
                 if (!insideScroll) {
                   const overflowPx = sw > 1 ? Math.round(sw) : Math.round(nw)
                   culprits.push(
-                    `container: ${box.tagName}.${box.className.split(' ').join('.')}` +
-                    ` child: ${child.tagName}.${child.className.split(' ').join('.')}` +
+                    `container: ${box.tagName}.${(box.getAttribute('class') ?? '').split(' ').join('.')}` +
+                    ` child: ${child.tagName}.${(child.getAttribute('class') ?? '').split(' ').join('.')}` +
                     ` overflow: ${overflowPx}px`
                   )
                 }

@@ -30,3 +30,5 @@
 .av{background:var(--tint-bg);color:var(--accent)}
 .evbar{background:var(--c-agenda)}
 .row .front{min-height:52px}
+/* El título manda: un valor largo a la derecha pasa a dos líneas en vez de recortar el título. */
+.row .front > .sub:last-child{min-width:0;flex:0 1 auto;text-align:right;overflow-wrap:anywhere}
