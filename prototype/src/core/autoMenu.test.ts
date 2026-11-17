@@ -115,7 +115,7 @@ describe('proposeWeek', () => {
     expect(result.proposals.length).toBe(1);
     expect(result.proposals[0].recipeId).toBe('r4');
     expect(result.proposals[0].title).toBe('Crema de calabaza');
-    expect(result.proposals[0].reason).toBe('Le gusta a 1 persona(s)');
+    expect(result.proposals[0].reason).toBe('Le gusta a 1 persona');
   });
 
   test('4. 4 permitidas, 6 huecos → 4 propuestas, 2 gaps; con allowRepeat → 6', () => {
@@ -208,6 +208,55 @@ describe('proposeWeek', () => {
 
     expect(r1.proposals).toEqual(r2.proposals);
     expect(r1.gaps).toEqual(r2.gaps);
+  });
+
+  test('3b. Ana con dos gustos confirmados "calabaza" y "crema" → "Le gusta a 1 persona"', () => {
+    const anaDoble = {
+      ...ANA_PROFILE,
+      tastes: [
+        { label: 'calabaza', sentiment: 'likes' as const, confirmed: true },
+        { label: 'crema', sentiment: 'likes' as const, confirmed: true },
+      ],
+    };
+
+    const result = proposeWeek({
+      weekDates: ['2026-11-09'],
+      slots: ['comida'],
+      meals: [],
+      recipes: RECIPES,
+      profiles: [anaDoble, NORA_PROFILE],
+      diners: ['ana'],
+      servings: 2,
+    });
+
+    expect(result.proposals.length).toBe(1);
+    expect(result.proposals[0].recipeId).toBe('r4');
+    expect(result.proposals[0].reason).toBe('Le gusta a 1 persona');
+  });
+
+  test('3c. Ana y Leo con "calabaza" → "Le gusta a 2 personas"', () => {
+    const leoProfile = {
+      id: 'p-leo',
+      accountId: 'leo',
+      restrictions: [],
+      tastes: [{ label: 'calabaza', sentiment: 'likes' as const, confirmed: true }],
+      consentAt: '2026-01-01',
+      version: 1,
+    };
+
+    const result = proposeWeek({
+      weekDates: ['2026-11-09'],
+      slots: ['comida'],
+      meals: [],
+      recipes: RECIPES,
+      profiles: [ANA_PROFILE, leoProfile, NORA_PROFILE],
+      diners: ['ana', 'leo'],
+      servings: 2,
+    });
+
+    expect(result.proposals.length).toBe(1);
+    expect(result.proposals[0].recipeId).toBe('r4');
+    expect(result.proposals[0].reason).toBe('Le gusta a 2 personas');
   });
 
   test('8. Sin recetas permitidas → todo en gaps con motivo', () => {

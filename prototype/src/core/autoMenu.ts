@@ -114,8 +114,6 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
   // 3. Puntuación de cada receta permitida
   function score(recipe: Recipe): number {
     let total = 0;
-    const normName = normalize(recipe.name);
-    const normIngredients = recipe.ingredients.map((i) => normalize(i.name));
 
     for (const accountId of diners) {
       const profile = profileByAccount.get(accountId);
@@ -123,20 +121,7 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
 
       for (const taste of profile.tastes) {
         if (!taste.confirmed) continue;
-        const normLabel = normalize(taste.label);
-
-        let matched = false;
-        if (normName.includes(normLabel)) matched = true;
-        if (!matched) {
-          for (const ni of normIngredients) {
-            if (ni.includes(normLabel)) {
-              matched = true;
-              break;
-            }
-          }
-        }
-
-        if (matched) {
+        if (tasteMatches(recipe, taste.label)) {
           total += taste.sentiment === 'likes' ? 2 : -3;
         }
       }
@@ -155,6 +140,13 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
   }
 
   // 4. Asignar recetas a huecos
+  // 6. Motivo (helper compartido)
+  function tasteMatches(recipe: Recipe, label: string): boolean {
+    const normLabel = normalize(label);
+    const normName = normalize(recipe.name);
+    if (normName.includes(normLabel)) return true;
+    return recipe.ingredients.some((i) => normalize(i.name).includes(normLabel));
+  }
   const resultProposals: AutoMenuProposal[] = [];
   const resultGaps: AutoMenuGap[] = [];
   const usedSet = new Set<string>();
@@ -192,37 +184,20 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
     const chosen = sorted[0];
     usedSet.add(chosen.id);
 
-    // 6. Motivo
-    const normName = normalize(chosen.name);
-    const normIngredients = chosen.ingredients.map((i) => normalize(i.name));
+    // 6. Motivo: cuenta personas distintas con al menos un gusto likes confirmado
     let likesCount = 0;
-
     for (const accountId of diners) {
       const profile = profileByAccount.get(accountId);
       if (!profile) continue;
-
-      for (const taste of profile.tastes) {
-        if (!taste.confirmed || taste.sentiment !== 'likes') continue;
-        const normLabel = normalize(taste.label);
-
-        let matched = false;
-        if (normName.includes(normLabel)) matched = true;
-        if (!matched) {
-          for (const ni of normIngredients) {
-            if (ni.includes(normLabel)) {
-              matched = true;
-              break;
-            }
-          }
-        }
-
-        if (matched) likesCount++;
-      }
+      const hasMatch = profile.tastes.some(
+        (t) => t.confirmed && t.sentiment === 'likes' && tasteMatches(chosen, t.label),
+      );
+      if (hasMatch) likesCount++;
     }
 
     let reason = 'Disponible en el recetario';
     if (likesCount > 0) {
-      reason = `Le gusta a ${likesCount} persona(s)`;
+      reason = likesCount === 1 ? 'Le gusta a 1 persona' : `Le gusta a ${likesCount} personas`;
     } else if (!history.includes(chosen.id)) {
       reason = 'No se ha usado recientemente';
     }
