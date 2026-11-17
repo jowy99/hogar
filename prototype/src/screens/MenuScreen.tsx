@@ -13,6 +13,74 @@ import './MenuScreen.css'
 
 const SLOTS: { slot: Meal['slot']; label: string }[] = [{ slot: 'comida', label: 'Comida' }, { slot: 'cena', label: 'Cena' }]
 
+function joinPeople(names: string[]): string {
+  const sorted = [...names].sort()
+  if (sorted.length === 1) return sorted[0]
+  if (sorted.length === 2) return `${sorted[0]} y ${sorted[1]}`
+  return [...sorted.slice(0, -1).join(', '), ' y ', sorted[sorted.length - 1]].join('')
+}
+
+interface GroupedIssue {
+  kind: MenuIssue['kind']
+  text: string
+}
+
+function groupIssues(list: MenuIssue[], members: { id: string; name: string }[]): GroupedIssue[] {
+  const memberName = new Map<string, string>()
+  for (const m of members) memberName.set(m.id, m.name)
+
+  const groups = new Map<string, { people: Set<string>; restriction?: string }>()
+  const repeats: GroupedIssue[] = []
+
+  for (const i of list) {
+    if (i.kind === 'repeat') {
+      repeats.push({ kind: 'repeat', text: i.message ?? '' })
+      continue
+    }
+
+    let key: string
+    let restriction: string | undefined
+    if (i.kind === 'allergen' && i.finding) {
+      key = `allergen|${i.finding.ingredient.toLowerCase()}|${i.finding.restriction.toLowerCase()}`
+      restriction = i.finding.restriction.toLowerCase()
+    } else if (i.kind === 'review' && i.finding) {
+      key = `review|${i.finding.ingredient.toLowerCase()}`
+    } else {
+      continue
+    }
+
+    const entry = groups.get(key) ?? { people: new Set<string>(), restriction }
+    if (i.accountId) entry.people.add(i.accountId)
+    groups.set(key, entry)
+  }
+
+  if (groups.size === 0 && repeats.length === 0) return []
+
+  const result: GroupedIssue[] = []
+
+  for (const [, { people, restriction }] of groups) {
+    const personas = joinPeople([...people].map((id) => memberName.get(id) ?? id))
+    const sorted = [...people].sort()
+    const first = list.find((i) => i.accountId === sorted[0])
+    if (!first || !first.finding) continue
+
+    if (first.kind === 'allergen') {
+      result.push({
+        kind: 'allergen',
+        text: `Contiene ${first.finding.ingredient.toLowerCase()} · ${personas} (${restriction})`,
+      })
+    } else if (first.kind === 'review') {
+      result.push({
+        kind: 'review',
+        text: `Revisar ${first.finding.ingredient.toLowerCase()} · ${personas}`,
+      })
+    }
+  }
+
+  result.push(...repeats)
+  return result
+}
+
 export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const s = useStore()
   const issues = checkWeek({ meals: s.meals, recipes: s.recipes, profiles: s.profiles, diners: () => s.members.map((m) => m.id) })
@@ -22,12 +90,15 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
     byMeal.set(i.mealId, list)
     list.push(i)
   }
-  const nameOf = (id?: string) => s.members.find((m) => m.id === id)?.name ?? 'alguien'
-  const issueText = (i: MenuIssue): string => {
-    if (i.kind === 'allergen' && i.finding) return `Contiene ${i.finding.ingredient.toLowerCase()} · ${nameOf(i.accountId)} (${i.finding.restriction.toLowerCase()})`
-    if (i.kind === 'review' && i.finding) return `Revisar ${i.finding.ingredient.toLowerCase()} · ${nameOf(i.accountId)}`
-    return i.message ?? ''
-  }
+
+  const totalGroups = (() => {
+    let count = 0
+    for (const mealIssues of byMeal.values()) {
+      count += groupIssues(mealIssues, s.members).length
+    }
+    return count
+  })()
+
   const [sheet, setSheet] = useState<{ meal?: Meal; target?: MealTarget } | null>(null)
   const [suggesting, setSuggesting] = useState<Meal | null>(null)
   const [proposing, setProposing] = useState(false)
@@ -35,9 +106,9 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
   return (
     <>
       <LargeTitleHeader title="Menú" eyebrow="9 – 15 de noviembre" actions={<HeaderButton label="Proponer" hidden={{ after: 'semana' }} onClick={() => setProposing(true)} strong />} />
-      {issues.length > 0 && (
+      {totalGroups > 0 && (
         <Banner tone={issues.every((i) => i.kind === 'review') ? 'info' : 'warn'}>
-          {`${issues.length} ${issues.length === 1 ? 'aviso' : 'avisos'} en el menú de esta semana: revisa las comidas marcadas.`}
+          {`${totalGroups} ${totalGroups === 1 ? 'aviso' : 'avisos'} en el menú de esta semana: revisa las comidas marcadas.`}
         </Banner>
       )}
       {WEEK.map((d) => {
@@ -61,6 +132,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
               const edit = () => setSheet({ meal })
               const sugCount = pendingFor(meal.id, s.suggestions).length
               const mealIssues = byMeal.get(meal.id) ?? []
+              const grouped = groupIssues(mealIssues, s.members)
               const textoActual = `${meal.servings} ${meal.servings === 1 ? 'ración' : 'raciones'}${recipe ? '' : ' · Sin receta'}${sugCount > 0 ? ` · ${sugCount} ${sugCount === 1 ? 'sugerencia' : 'sugerencias'}` : ''}`
               return (
                 <ListRow
@@ -69,7 +141,9 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
                   subtitle={
                     <>
                       {textoActual}
-                      {mealIssues.map((i, k) => <span key={k} className={i.kind === 'allergen' ? 'issue issue-strong' : 'issue'}>{issueText(i)}</span>)}
+                      {grouped.map((g, k) => (
+                        <span key={k} className={g.kind === 'allergen' ? 'issue issue-strong' : 'issue'}>{g.text}</span>
+                      ))}
                     </>
                   }
                   link={!!recipe}

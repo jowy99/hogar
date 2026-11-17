@@ -2,12 +2,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { proposeWeek } from '../core/autoMenu'
 import { addMeal, useStore } from '../state/store'
 import { TODAY, WEEK, dayLabel } from '../state/dates'
-import { Sheet, GroupedSection, ListRow } from '../ui'
+import { Sheet, GroupedSection, ListRow, Chip, ChipBar } from '../ui'
 
 type Proposal = ReturnType<typeof proposeWeek>['proposals'][number]
 
 export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useStore()
+
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  const [allowRepeat, setAllowRepeat] = useState(false)
 
   const result = useMemo(() => {
     if (!open) return { proposals: [] as Proposal[], gaps: [] as { date: string; slot: 'comida' | 'cena'; reason: string }[] }
@@ -19,8 +24,9 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
       profiles: s.profiles,
       diners: s.members.map((m) => m.id),
       servings: s.members.length,
+      allowRepeat: allowRepeat ? s.recipes.map((r) => r.id) : undefined,
     })
-  }, [open, s])
+  }, [open, s, allowRepeat])
 
   const byDate = useMemo<Map<string, Proposal[]>>(() => {
     const map = new Map<string, Proposal[]>()
@@ -32,10 +38,6 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
     return new Map([...map.entries()].sort(([a], [b]) => a.localeCompare(b)))
   }, [result.proposals])
 
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(false)
-
   useEffect(() => {
     if (!open) return
     const keys = new Set<string>()
@@ -43,6 +45,8 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
     setSelected(keys)
     setError(false)
   }, [result, open])
+
+  useEffect(() => { if (open) setAllowRepeat(false) }, [open])
 
   const cancelar = () => {
     if (busy) return
@@ -82,6 +86,7 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <Sheet open={open} title="Proponer semana" onCancel={cancelar} onConfirm={aplicar} confirmLabel={busy ? 'Añadiendo…' : n > 0 ? `Añadir ${n}` : 'Cerrar'}>
       <p className="hint">Sale de tu recetario, en este dispositivo y sin gastar cupo: evita alérgenos de la casa y no repite platos. No cambia las comidas que ya tienes.</p>
+      <ChipBar label="Opciones"><Chip label="Permitir repetir platos" selected={allowRepeat} onToggle={() => setAllowRepeat((v) => !v)} /></ChipBar>
       {hasProposals && (
         <>
           {Array.from(byDate.entries()).map(([date, proposals]) => (
@@ -115,6 +120,9 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
             )
           })}
         </GroupedSection>
+      )}
+      {hasGaps && !allowRepeat && (
+        <p className="hint">Añade más recetas o permite repetir platos para completar la semana.</p>
       )}
       {!hasProposals && !hasGaps && (
         <p className="hint">La semana ya está completa.</p>
