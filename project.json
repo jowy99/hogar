@@ -898,6 +898,41 @@
       ],
       "status": "planned",
       "evidence": []
+    },
+    {
+      "id": "TASK-013",
+      "owner": "frontend",
+      "depends_on": [
+        "TASK-005",
+        "TASK-007"
+      ],
+      "requirements": [
+        "REQ-19",
+        "REQ-20",
+        "REQ-21",
+        "REQ-22",
+        "REQ-23"
+      ],
+      "acceptance": [
+        "AC-19",
+        "AC-20",
+        "AC-21",
+        "AC-22",
+        "AC-23"
+      ],
+      "contracts": [
+        "CON-02"
+      ],
+      "write_paths": [
+        "prototype/src/**",
+        "prototype/e2e/**",
+        "reviews/ampliaciones.md"
+      ],
+      "verification": [
+        "Probar en modo avión el menú automático con alérgenos, gustos, platos fijados y repetición; modo súper y cocina sin red; panel de reparto con audiencia; aplicar una plantilla sin pisar comidas."
+      ],
+      "status": "planned",
+      "evidence": []
     }
   ],
   "parallel_groups": [

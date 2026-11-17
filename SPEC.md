@@ -81,4 +81,14 @@ Los cambios quedan guardados al cerrar la app y se sincronizan al recuperar red 
 | `REQ-17` | Limitar el chat generativo por periodo. | `AC-17` Un hogar ve el cupo y su renovación. Dos peticiones concurrentes respetan el saldo. Un reintento no duplica consumo y un fallo no agota una plaza. Al agotarlo se conserva el plan manual y la limpieza local. |
 | `REQ-18` | Compartir la primera beta sin cuota de Apple. | `AC-18` Un invitado abre el enlace HTTPS, instala en iPhone y repite en los demás destinos disponibles. En iPhone real, cerrar y reabrir instalada en modo avión conserva cambios y una foto local. Una actualización no descarta la cola. |
 
+### Ampliaciones aprobadas por el usuario (17-11-2026)
+
+| Requisito | Resultado | Aceptación propuesta |
+| --- | --- | --- |
+| `REQ-19` | Proponer un menú semanal sin IA, en el dispositivo. | `AC-19` En modo avión, a partir del recetario, rellena los huecos de comida y cena sin alérgenos de los comensales, prefiere gustos confirmados, conserva platos fijados y no repite receta en la semana salvo excepción. Lo que no cabe queda como hueco con motivo. Se revisa antes de aplicar y no consume cupo de chat. |
+| `REQ-20` | Modo supermercado. | `AC-20` La compra se agrupa por pasillo (frutas y verduras, frescos, despensa, limpieza, otros), deja lo comprado al final, mantiene la pantalla encendida cuando el navegador lo permite y funciona sin red. |
+| `REQ-21` | Modo cocina. | `AC-21` Una receta se abre a pantalla completa, paso a paso, con letra grande, raciones escaladas y temporizadores detectados en el texto («20 min»). Funciona sin red. |
+| `REQ-22` | Reparto justo de tareas. | `AC-22` Un panel muestra los minutos asignados y completados por persona en la semana, con texto además del color, y respeta la audiencia de cada tarea. |
+| `REQ-23` | Plantillas de semana. | `AC-23` Guardar el menú de una semana como plantilla y aplicarla a otra crea comidas nuevas sin tocar las existentes salvo confirmación. |
+
 España está confirmado como mercado inicial. El alta y el tratamiento de datos reales siguen pendientes. Ver preguntas en [ARCHITECTURE.md](ARCHITECTURE.md). Los casos de menores se ensayan con perfiles ficticios hasta resolver el flujo.
