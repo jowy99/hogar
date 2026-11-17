@@ -1,0 +1,141 @@
+.cook {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  padding-top: env(safe-area-inset-top);
+}
+
+.cook-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+#cook-t {
+  font: 600 22px/1.2 var(--display);
+  margin: 0;
+}
+
+.cook-paso {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.cook-timers {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 16px 8px;
+}
+
+.cook-timer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--tint-bg);
+  font-size: 14px;
+  color: var(--fg);
+}
+
+.cook-timer .timer-clock {
+  font-variant-numeric: tabular-nums;
+  min-width: 2.5em;
+  text-align: center;
+}
+
+.cook-timer.done {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.cook-timer button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cook-card {
+  flex: 1;
+  overflow-y: auto;
+  margin: 8px 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.cook-step {
+  font: 500 clamp(22px, 5.5vw, 30px) / 1.4 var(--text);
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+.cook-timer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-right: 8px;
+  margin-bottom: 8px;
+}
+
+.cook-ingredients {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.cook-ingredients h4 {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cook-ingredient {
+  font-size: 14px;
+  color: var(--fg);
+  margin: 0 0 4px;
+}
+
+/* Focus visible */
+.cook-timer button:focus-visible,
+.cook-timer-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .cook {
+    transition: none;
+  }
+}

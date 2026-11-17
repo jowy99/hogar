@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, StatRow, StatTile, Stepper, SegmentedControl } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, StatRow, StatTile, Stepper, SegmentedControl, BottomActions } from '../ui'
+import { CookMode } from './CookMode'
 import { dishKind, DISH_LABEL } from '../core/dishKind'
 import { RecipeEditorSheet } from './RecipeEditorSheet'
 import './RecetasScreen.css'
@@ -76,6 +77,7 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
   const [editing, setEditing] = useState(false)
   const [tab, setTab] = useState<'ing' | 'pasos'>('ing')
   const [checked, setChecked] = useState<Set<number>>(new Set())
+  const [cooking, setCooking] = useState(false)
   useEffect(() => { setServings(recipe.servings) }, [recipe.servings])
   const photos = photosOf(s, recipe.id)
 
@@ -171,6 +173,9 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
         </div>
         {photos.some((a) => a.status === 'local') && <p className="hint">Las fotos con la nube tachada están guardadas en este dispositivo y se enviarán al conectar.</p>}
       </section>
+
+      <BottomActions primary={{ label: 'Cocinar', onClick: () => setCooking(true) }} />
+      {cooking && <CookMode recipe={recipe} servings={servings} onClose={() => setCooking(false)} />}
     </>
   )
 }
