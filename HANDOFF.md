@@ -35,6 +35,25 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Bloqueado:** Propuestas de IA ( REQ-09 parcial) por Q-15: falta elegir la máquina para la IA local. Chat con cupo (REQ-17) bloqueado por Q-17: pendiente fijar precio y cupo.
 - **Acción del usuario:** probar en iPhone con `npm run paquete` y seguir `DESPLIEGUE.md`; elegir la máquina para IA local (Q-15); fijar precio y cupo del chat (Q-17).
 
+## Estado · 17 nov 2026
+- **Método:** claude-local (modelo local) implementa por encargos pequeños en `encargos/`, con un motor continuo (`scripts/motor.sh`, cola en `encargos/cola.txt`, parar con `touch encargos/PARAR`). Cada bloque se revisa (lógica, pruebas y captura a 390 px) antes de su commit.
+- **Hecho:**
+  - TASK-007 REQ-14: planificador de limpieza en el dispositivo, huecos libres sin copiar títulos y hoja «Plan de limpieza» en Rutinas (desde hoy, explica rotación y relevos).
+  - REQ-12: revisión del menú (alérgenos, ingredientes a revisar, repeticiones) con avisos agrupados en Menú.
+  - REQ-19: menú automático sin IA con hoja «Proponer semana» y «Permitir repetir platos».
+  - REQ-21: modo cocina (paso a paso, temporizadores desde el texto, pantalla encendida).
+  - REQ-20: modo súper (compra por pasillos, pantalla encendida).
+  - REQ-22: panel «Reparto» en Tareas.
+  - REQ-23: plantillas de semana (provisional en el dispositivo).
+  - Comidas completas: cocinar, sobras o fuera, postre y comensales; la compra suma solo lo cocinado.
+  - Rediseño de Recetas con los patrones de `prototype/docs/PATRONES-UI.md`: catálogo con búsqueda y filtros, tarjetas con ilustración por tipo y detalle con teselas y pestañas.
+  - `e2e/responsive.spec.ts`: 48 casos, 8 vistas × 6 anchos, en verde.
+- **Pruebas:** más de 330 unitarias en el cliente (`src/core`); 124 en el servidor.
+- **Pendiente de decisión:**
+  - Versiones de receta para que las comidas pasadas conserven la suya (AC-07): hoy no se guardan revisiones antiguas.
+  - Sincronizar plantillas: hace falta un tipo nuevo en `operation.json`.
+  - El contrato `meal.json` no coincide con el modelo del cliente (franja y comensales); se resuelve en TASK-010.
+
 ## Seguridad · 17 nov 2026
 - Auditoría PRE-DEPLOY (agente web-security-auditor, solo lectura): 1 crítica, 1 alta, 3 medias, 5 bajas. El informe completo no se guardó en `reviews/` porque la protección del auditor bloqueó la escritura; está pendiente de que el usuario decida dónde guardarlo.
 - Corregidos: S-01 (identidad de prueba solo con `ALLOW_TEST_IDENTITY=1`, servidor en 127.0.0.1; commit dc7d618) y S-02 (audiencia validada al crear y actualizar; `canSee` falla cerrado; 118 pruebas en servidor). S-06 (errores 500 sin detalle; id reutilizado devuelve VALIDATION_FAILED) y S-09 (nosniff y CSP en fotos; cabeceras de seguridad en .htaccess de la PWA); 120 pruebas.
