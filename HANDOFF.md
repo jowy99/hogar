@@ -48,7 +48,7 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
   - Comidas completas: cocinar, sobras o fuera, postre y comensales; la compra suma solo lo cocinado.
   - Rediseño de Recetas con los patrones de `prototype/docs/PATRONES-UI.md`: catálogo con búsqueda y filtros, tarjetas con ilustración por tipo y detalle con teselas y pestañas.
   - `e2e/responsive.spec.ts`: 48 casos, 8 vistas × 6 anchos, en verde.
-- **Pruebas:** más de 330 unitarias en el cliente (`src/core`); 124 en el servidor.
+- **Pruebas:** 400 unitarias en el cliente (`src/core`, 26 archivos); 124 en el servidor.
 - **Pendiente de decisión:**
   - Versiones de receta para que las comidas pasadas conserven la suya (AC-07): hoy no se guardan revisiones antiguas.
   - Sincronizar plantillas: hace falta un tipo nuevo en `operation.json`.
