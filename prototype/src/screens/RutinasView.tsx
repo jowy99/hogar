@@ -1,12 +1,15 @@
 import { useState } from 'react'
+import './RutinasView.css'
 import { ME, acceptSwap, cancelSwap, rejectSwap, routineTurns, useStore } from '../state/store'
 import { dayLabel, WEEK } from '../state/dates'
 import { GroupedSection, ListRow, TextButton } from '../ui'
+import { PlannerSheet } from './PlannerSheet'
 import { SwapSheet } from './SwapSheet'
 import type { Routine, Swap } from '../core/model'
 
 export function RutinasView() {
   const s = useStore()
+  const [planOpen, setPlanOpen] = useState(false)
   const [sel, setSel] = useState<{ routine: Routine; date: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [swapId, setSwapId] = useState<string | null>(null)
@@ -49,6 +52,8 @@ export function RutinasView() {
 
   return (
     <>
+      <div className="toolbar-actions"><TextButton onClick={() => setPlanOpen(true)}>Proponer horarios</TextButton></div>
+      <PlannerSheet open={planOpen} onClose={() => setPlanOpen(false)} />
       {error && <p className="hint form-error" role="alert">{error}</p>}
       {requests.length > 0 && (
         <GroupedSection header="Te piden un relevo">
