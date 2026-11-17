@@ -4,11 +4,13 @@ import { addMeal, useStore } from '../state/store'
 import { TODAY, WEEK, dayLabel } from '../state/dates'
 import { Sheet, GroupedSection, ListRow } from '../ui'
 
+type Proposal = ReturnType<typeof proposeWeek>['proposals'][number]
+
 export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useStore()
 
   const result = useMemo(() => {
-    if (!open) return { proposals: [] as { date: string; slot: 'comida' | 'cena'; recipeId: string; title: string; servings: number; reason: string }[], gaps: [] as { date: string; slot: 'comida' | 'cena'; reason: string }[] }
+    if (!open) return { proposals: [] as Proposal[], gaps: [] as { date: string; slot: 'comida' | 'cena'; reason: string }[] }
     return proposeWeek({
       weekDates: WEEK.filter((d) => d >= TODAY),
       slots: ['comida', 'cena'],
@@ -20,6 +22,16 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
     })
   }, [open, s])
 
+  const byDate = useMemo<Map<string, Proposal[]>>(() => {
+    const map = new Map<string, Proposal[]>()
+    for (const p of result.proposals) {
+      const list = map.get(p.date) ?? []
+      list.push(p)
+      map.set(p.date, list)
+    }
+    return new Map([...map.entries()].sort(([a], [b]) => a.localeCompare(b)))
+  }, [result.proposals])
+
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
@@ -28,7 +40,6 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
     if (!open) return
     const keys = new Set<string>()
     for (const p of result.proposals) keys.add(`${p.date}|${p.slot}`)
-    for (const g of result.gaps) keys.add(`${g.date}|${g.slot}`)
     setSelected(keys)
     setError(false)
   }, [result, open])
@@ -47,15 +58,14 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
   }
 
   const aplicar = async () => {
-    const n = selected.size
+    if (busy) return
+    const toAdd = result.proposals.filter((p) => selected.has(`${p.date}|${p.slot}`))
+    const n = toAdd.length
     if (n === 0) { onClose(); return }
     setBusy(true)
     try {
-      for (const p of result.proposals) {
-        const key = `${p.date}|${p.slot}`
-        if (selected.has(key)) {
-          await addMeal({ date: p.date, slot: p.slot, recipeId: p.recipeId, title: p.title, servings: p.servings })
-        }
+      for (const p of toAdd) {
+        await addMeal({ date: p.date, slot: p.slot, recipeId: p.recipeId, title: p.title, servings: p.servings })
       }
       onClose()
     } catch {
@@ -65,7 +75,7 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
     }
   }
 
-  const n = selected.size
+  const n = result.proposals.filter((p) => selected.has(`${p.date}|${p.slot}`)).length
   const hasProposals = result.proposals.length > 0
   const hasGaps = result.gaps.length > 0
 
@@ -74,30 +84,22 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
       <p className="hint">Sale de tu recetario, en este dispositivo y sin gastar cupo: evita alérgenos de la casa y no repite platos. No cambia las comidas que ya tienes.</p>
       {hasProposals && (
         <>
-          {(() => {
-            const byDate = new Map<string, typeof result.proposals>()
-            for (const p of result.proposals) {
-              const list = byDate.get(p.date) ?? []
-              byDate.set(p.date, list)
-              list.push(p)
-            }
-            return Array.from(byDate.entries()).sort(([a], [b]) => a.localeCompare(b)).map(([date, proposals]) => (
-              <GroupedSection key={date} header={dayLabel(date)}>
-                {proposals.map((p) => {
-                  const key = `${p.date}|${p.slot}`
-                  return (
-                    <ListRow
-                      key={key}
-                      title={`${p.slot === 'comida' ? 'Comida' : 'Cena'} · ${p.title}`}
-                      subtitle={p.reason}
-                      checked={selected.has(key)}
-                      onCheck={() => toggle(key)}
-                    />
-                  )
-                })}
-              </GroupedSection>
-            ))
-          })()}
+          {Array.from(byDate.entries()).map(([date, proposals]) => (
+            <GroupedSection key={date} header={dayLabel(date)}>
+              {proposals.map((p) => {
+                const key = `${p.date}|${p.slot}`
+                return (
+                  <ListRow
+                    key={key}
+                    title={`${p.slot === 'comida' ? 'Comida' : 'Cena'} · ${p.title}`}
+                    subtitle={p.reason}
+                    checked={selected.has(key)}
+                    onCheck={() => toggle(key)}
+                  />
+                )
+              })}
+            </GroupedSection>
+          ))}
         </>
       )}
       {hasGaps && (
@@ -109,8 +111,6 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
                 key={key}
                 title={`${dayLabel(g.date)} · ${g.slot === 'comida' ? 'Comida' : 'Cena'}`}
                 subtitle={g.reason}
-                checked={selected.has(key)}
-                onCheck={() => toggle(key)}
               />
             )
           })}
