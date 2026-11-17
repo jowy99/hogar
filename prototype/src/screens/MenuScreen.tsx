@@ -10,6 +10,7 @@ import { KIND_LABEL, mealAttendees, mealKind } from '../core/mealParts'
 import { MealSheet, type MealTarget } from './MealSheet'
 import { SuggestionSheet } from './SuggestionSheet'
 import { AutoMenuSheet } from './AutoMenuSheet'
+import { TemplateSheet } from './TemplateSheet'
 import './MenuScreen.css'
 
 const SLOTS: { slot: Meal['slot']; label: string }[] = [{ slot: 'comida', label: 'Comida' }, { slot: 'cena', label: 'Cena' }]
@@ -103,10 +104,16 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
   const [sheet, setSheet] = useState<{ meal?: Meal; target?: MealTarget } | null>(null)
   const [suggesting, setSuggesting] = useState<Meal | null>(null)
   const [proposing, setProposing] = useState(false)
+  const [templatesOpen, setTemplatesOpen] = useState(false)
 
   return (
     <>
-      <LargeTitleHeader title="Menú" eyebrow="9 – 15 de noviembre" actions={<HeaderButton label="Proponer" hidden={{ after: 'semana' }} onClick={() => setProposing(true)} strong />} />
+      <LargeTitleHeader title="Menú" eyebrow="9 – 15 de noviembre" actions={
+        <>
+          <HeaderButton label="Plantillas" onClick={() => setTemplatesOpen(true)} />
+          <HeaderButton label="Proponer" hidden={{ after: 'semana' }} onClick={() => setProposing(true)} strong />
+        </>
+      } />
       {totalGroups > 0 && (
         <Banner tone={issues.every((i) => i.kind === 'review') ? 'info' : 'warn'}>
           {`${totalGroups} ${totalGroups === 1 ? 'aviso' : 'avisos'} en el menú de esta semana: revisa las comidas marcadas.`}
@@ -185,6 +192,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
       <MealSheet open={!!sheet} meal={sheet?.meal} target={sheet?.target} onClose={() => setSheet(null)} />
       <SuggestionSheet open={!!suggesting} meal={suggesting ?? undefined} onClose={() => setSuggesting(null)} />
       <AutoMenuSheet open={proposing} onClose={() => setProposing(false)} />
+      <TemplateSheet open={templatesOpen} onClose={() => setTemplatesOpen(false)} />
     </>
   )
 }
