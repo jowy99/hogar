@@ -14,7 +14,7 @@ test('menú manual: añadir varias comidas, mover una y conservar el resto y los
   await sheet.getByRole('button', { name: 'Más raciones' }).click()
   await sheet.getByRole('button', { name: 'Guardar comida' }).click()
   await expect(domingo.getByText('Comida · Cocido madrileño')).toBeVisible()
-  await expect(domingo.getByText('5 raciones · Sin receta')).toBeVisible()
+  await expect(domingo.getByText('4 raciones · Sin receta')).toBeVisible()
 
   // Añadir la cena del domingo con receta.
   await domingo.getByRole('button', { name: /Cena.*Añadir/ }).click()

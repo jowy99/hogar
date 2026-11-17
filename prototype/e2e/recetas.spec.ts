@@ -30,7 +30,13 @@ test('crear y editar una receta con todos sus campos (AC-07)', async ({ page }) 
 
   await expect(page.getByRole('heading', { name: 'Crema de calabaza' })).toBeVisible()
   await expect(page.locator('main').getByText('0,5 kg')).toBeVisible()
+
+  // Cambiar a pestaña Pasos para verificar los pasos
+  await page.getByRole('button', { name: 'Pasos' }).click()
   await expect(page.locator('main').getByText('Añadir la calabaza y triturar.')).toBeVisible()
+
+  // Volver a pestaña Ingredientes
+  await page.getByRole('button', { name: 'Ingredientes' }).click()
 
   // Editar: más raciones y un ingrediente menos.
   await page.getByRole('button', { name: 'Editar receta' }).click()
