@@ -1,0 +1,3 @@
+.issue { display: block; margin-top: 2px; font-size: 14px; color: var(--warn); }
+.issue::before { content: "⚠ "; speak: never; }
+.issue-strong { font-weight: 600; }
