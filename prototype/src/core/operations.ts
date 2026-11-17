@@ -148,13 +148,25 @@ export function hasPendingDependencies(
   return operation.dependsOn.some((dep) => !appliedIds.has(dep));
 }
 
+/** Serializa un valor en una cadena estable (claves ordenadas, arrays intactos). */
+function stableStringify(v: unknown): string {
+  if (v == null) return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(stableStringify).join(',')}]`;
+  if (typeof v === 'object') {
+    const keys = Object.keys(v).sort();
+    const pairs = keys.map((k) => `${k}:${stableStringify((v as Record<string, unknown>)[k])}`);
+    return `{${pairs.join(',')}}`;
+  }
+  return JSON.stringify(v);
+}
+
 /** Verifica si una operación es una reutilización inválida. */
 export function checkReuse(
   knownOps: Map<string, unknown>,
   operation: Operation,
 ): OpRejected | null {
   const existing = knownOps.get(operation.operationId);
-  if (existing !== undefined && existing !== operation.payload) {
+  if (existing !== undefined && stableStringify(existing) !== stableStringify(operation.payload)) {
     return { status: 'rejected', code: 'INVALID_OPERATION_REUSE' };
   }
   return null;

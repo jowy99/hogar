@@ -1,6 +1,18 @@
-# Patrones de interfaz · v2 (17-11-2026)
+# Patrones de interfaz · v3 (17-11-2026)
 
-Referencias del usuario (Pinterest, 17-11-2026) adaptadas a «Mesa de casa». **Paleta, tipografía y tokens no cambian** (`src/styles/tokens.css`): solo estructura y componentes. Usa siempre variables (`var(--accent)`, `var(--surface)`…), nunca colores sueltos.
+**Dirección aprobada: «Mezcla»** (bocetos comparados con el usuario el 17-11-2026). Personalidad y paleta de «Despensa», tipografía de «Cuaderno» y marcas de color por área de «Imanes de nevera». Tokens en `src/styles/tokens.css`: no uses colores sueltos.
+
+## Sistema
+- **Paleta:** fondo crema `--bg`, tarjetas blancas `--surface` con borde `--line`, texto `--fg`/`--muted`. Verde botella `--accent` solo para acciones, selección y «hoy». Estados: `--warn`/`--warn-bg`, `--danger`, `--ok`.
+- **Áreas:** `--c-hoy`, `--c-tareas` (pizarra), `--c-menu` (terracota), `--c-compra` (mostaza), `--c-agenda` (ciruela), `--c-recetas` (madera), `--c-ajustes`. Se usan como marca (cuadrado en la cabecera de sección, barra en la navegación, franja en las comidas), siempre junto a texto. `GroupedSection area="…"` o `style={areaStyle('…')}`.
+- **Tipografía:** solo la del sistema. Títulos grandes en peso 750 con tracking −0,03 em; cabeceras de sección en versalitas de 13 px con tracking 0,07 em.
+- **Espaciado:** escala de 4 px (`--sp-1`…`--sp-12`). `--gutter` es el margen lateral (16 px en móvil, 0 en escritorio porque lo da el contenedor). Entre secciones `--section-gap` (32 px); entre cabecera y tarjeta `--sp-2`; relleno de tarjeta 16 px. Las cabeceras se alinean con el borde de su tarjeta.
+- **Navegación:** «Ajustes» no es una pestaña: es el botón del hogar (avatar en la cabecera móvil, tarjeta al pie de la barra lateral) con el estado de sincronización.
+- **Escritorio (≥ 900 px):** acciones de cabecera en píldora (principal rellena). Hoy en 2-3 columnas; Menú en rejilla semanal (≥ 1100); listas largas en columnas (`.cols`, `.cols-2` de `screens/columns.css`).
+- **Tema:** sigue al sistema; Ajustes › Apariencia fuerza claro u oscuro (`data-theme`, aplicado por `public/theme.js` antes de pintar).
+- **CSS global:** antes de crear una clase, búscala (`grep`) en `src/**/*.css`; usa un prefijo del componente.
+
+---
 
 ## Reglas comunes
 - **Jerarquía, no formulario.** Prohibido «Etiqueta: valor» en tarjetas y filas. Orden: nombre (mayor peso) → dato decisivo (hora, tiempo, responsable) → metadatos con icono en una línea (`⏱ 20 min · 4 raciones`) → descripción atenuada en 2 líneas como máximo → miniatura a un lado → acción pegada al objeto. Cada icono que sustituye a una etiqueta lleva su nombre accesible (`aria-label` o `.sr-only`).

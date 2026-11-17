@@ -320,6 +320,29 @@ export const recipes: Recipe[] = [
     photoIds: [],
     version: 1,
   },
+  {
+    id: legacyToUuid('recipe-ensalada'),
+    name: 'Ensalada templada de legumbres',
+    servings: 3,
+    minutes: 35,
+    ingredients: [
+      { name: 'garbanzos cocidos', qty: 400, unit: 'g' },
+      { name: 'lentejas cocidas', qty: 250, unit: 'g' },
+      { name: 'pimiento rojo', qty: 1, unit: 'unidad' },
+      { name: 'cebolla morada', qty: 1, unit: 'unidad' },
+      { name: 'caldo de pollo', qty: 100, unit: 'ml' },
+      { name: 'aceite de oliva', qty: 3, unit: 'cucharadas' },
+      { name: 'comino', qty: 1, unit: 'pizca' },
+    ],
+    steps: [
+      'Escurrir y enjuagar las legumbres.',
+      'Pochar la cebolla y el pimiento en una sartén con el aceite durante 10 minutos.',
+      'Añadir las legumbres, el comino y el caldo; calentar 5 minutos.',
+      'Servir templada.',
+    ],
+    photoIds: [],
+    version: 1,
+  },
 ];
 
 /** Artículos de la lista de compra. */

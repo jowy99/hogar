@@ -217,6 +217,24 @@ describe('operations.ts — detección de reutilización', () => {
     const result = checkReuse(map, op);
     expect(result).toEqual({ status: 'rejected', code: 'INVALID_OPERATION_REUSE' });
   });
+
+  it('checkReuse devuelve null si el payload es igual en contenido pero distinto objeto y orden de claves', () => {
+    const map = new Map<string, unknown>();
+    const op: Operation = {
+      operationId: 'op-1',
+      scopeId: 'scope-1',
+      entityId: 'entity-1',
+      entityType: 'task',
+      action: 'create',
+      baseVersion: null,
+      dependsOn: [],
+      payload: { b: 2, a: 1 },
+      createdAt: '2026-11-11T10:00:00.000Z',
+    };
+    // Objeto diferente con mismo contenido y claves en orden distinto
+    map.set('op-1', { a: 1, b: 2 });
+    expect(checkReuse(map, op)).toBeNull();
+  });
 });
 
 describe('operations.ts — resolveOp', () => {

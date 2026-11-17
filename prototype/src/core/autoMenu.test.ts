@@ -398,6 +398,42 @@ describe('proposeWeek', () => {
     }
   });
 
+  test('13. comida de semana anterior con receta A no impide proponer A esta semana', () => {
+    const sinRestricciones = {
+      id: 'p-test',
+      accountId: 'test',
+      restrictions: [],
+      tastes: [],
+      consentAt: '2026-01-01',
+      version: 1,
+    };
+
+    // Comida de la semana anterior (6 de noviembre) con r1
+    const anterior: Meal = {
+      id: 'm-prev',
+      date: '2026-11-06',
+      slot: 'comida',
+      recipeId: 'r1',
+      title: 'Lentejas',
+      servings: 2,
+      version: 1,
+    };
+
+    const result = proposeWeek({
+      weekDates: THREE_DAYS,
+      slots: SLOTS,
+      meals: [anterior],
+      recipes: RECIPES,
+      profiles: [sinRestricciones],
+      diners: ['test'],
+      servings: 2,
+    });
+
+    // r1 no debería estar contada como usada esta semana → debe aparecer entre las propuestas
+    const lentejas = result.proposals.find((p) => p.recipeId === 'r1');
+    expect(lentejas).toBeDefined();
+  });
+
   test('12. allowRepeat vacío o ausente → ninguna receta se repite', () => {
     const sinRestricciones = {
       id: 'p-test',

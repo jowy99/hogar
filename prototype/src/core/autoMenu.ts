@@ -149,9 +149,10 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
   }
   const resultProposals: AutoMenuProposal[] = [];
   const resultGaps: AutoMenuGap[] = [];
+  const weekSet = new Set(weekDates);
   const usedCount = new Map<string, number>();
   for (const m of meals) {
-    if (m.recipeId) {
+    if (m.recipeId && weekSet.has(m.date)) {
       usedCount.set(m.recipeId, (usedCount.get(m.recipeId) ?? 0) + 1);
     }
   }
