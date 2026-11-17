@@ -90,6 +90,7 @@ function Today({ s }: { s: AppState }) {
             title={dinner.title}
             meta={[`${dinner.servings} raciones`, recipe && `${recipe.minutes} min`].filter(Boolean).join(' · ')}
             photoUrl={photo && s.photoUrls[photo.id]}
+            art={recipe}
             pending={photo?.status === 'local'}
             onClick={() => { if (recipe) location.hash = `recetas/${recipe.id}` }}
           />
