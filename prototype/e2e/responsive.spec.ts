@@ -1,0 +1,119 @@
+import { test, expect, Page } from '@playwright/test'
+
+test.describe.configure({ mode: 'parallel' })
+
+const VIEWPORT_WIDTHS = [320, 375, 390, 768, 1024, 1440] as const
+const SCREENS = ['#hoy', '#tareas', '#menu', '#compra', '#recetas', '#ajustes'] as const
+const HEIGHT = 800
+
+async function waitForHeading(page: Page) {
+  await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 15_000 })
+}
+
+interface OverflowReport {
+  sw: number
+  iw: number
+  culprits: string[]
+}
+
+test.describe('responsive', () => {
+  for (const width of VIEWPORT_WIDTHS) {
+    for (const hash of SCREENS) {
+      test(`${hash} @ ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: HEIGHT })
+        await page.goto('/' + hash)
+        await waitForHeading(page)
+
+        // 1. Sin desbordamiento horizontal
+        const overflow: OverflowReport = await page.evaluate(() => {
+          const root = document.documentElement
+          const sw = root.scrollWidth
+          const iw = window.innerWidth
+          const culprits: string[] = []
+          const all = Array.from(document.querySelectorAll('*'))
+          for (const el of all) {
+            const rect = el.getBoundingClientRect()
+            if (rect.right > iw + 1) {
+              let insideScroll = false
+              let p: Element | null = el.parentElement
+              while (p) {
+                const cs = window.getComputedStyle(p)
+                if (cs.overflowX === 'auto' || cs.overflowX === 'scroll' || cs.overflowX === 'hidden') {
+                  insideScroll = true
+                  break
+                }
+                p = p.parentElement
+              }
+              if (!insideScroll) {
+                culprits.push(
+                  `${el.tagName}.${el.className.split(' ').join('.')}` +
+                  ` (${Math.round(rect.right)}px)`
+                )
+              }
+            }
+          }
+          return { sw, iw, culprits: culprits.slice(0, 5) }
+        })
+        expect(overflow.sw).toBeLessThanOrEqual(overflow.iw + 1)
+        if (overflow.culprits.length > 0) {
+          expect(overflow.culprits).toEqual([])
+        }
+
+        // 2. Objetivos táctiles (solo anchos <= 768)
+        if (width <= 768) {
+          const tinyViolations: string[] = await page.evaluate(() => {
+            const candidates = Array.from(
+              document.querySelectorAll('button, a[href], [role="button"], input[type="checkbox"], select')
+            )
+            const violations: string[] = []
+            for (const el of candidates) {
+              if (el.offsetParent === null) continue
+              const rect = el.getBoundingClientRect()
+              if (rect.width <= 0 || rect.height <= 0) continue
+              const w = Math.round(rect.width)
+              const h = Math.round(rect.height)
+              if (w >= 44 && h >= 44) continue
+
+              // Permitir 36px si el padre tiene clase `token` o el elemento tiene `tiny`
+              const hasTinyClass = el.classList.contains('tiny')
+              const parentHasToken = el.parentElement?.classList.contains('token')
+              if (w >= 36 || h >= 36 && (hasTinyClass || parentHasToken)) continue
+
+              const rawText = el.textContent?.trim() ?? ''
+              const text = rawText.length > 20 ? rawText.slice(0, 20) + '…' : rawText
+              const label = el.getAttribute('aria-label') ?? ''
+              violations.push(`${el.tagName}.${el.className.split(' ').join('.')}` +
+                ` text="${text}" aria-label="${label}" ${w}x${h}px`)
+            }
+            return violations.slice(0, 5)
+          })
+          expect(tinyViolations,
+            `Objetivos táctiles pequeños (${tinyViolations.length} encontrados): ${tinyViolations.join('; ')}`
+          ).toEqual([])
+        }
+
+        // 3. Texto cortado
+        const cutText: string[] = await page.evaluate(() => {
+          const elements = Array.from(
+            document.querySelectorAll('h1, h2, h3, .mt, .t')
+          )
+          const result: string[] = []
+          for (const el of elements) {
+            if (el.scrollWidth > el.clientWidth + 1) {
+              const cs = window.getComputedStyle(el)
+              if (cs.textOverflow !== 'ellipsis') {
+                const rawText = el.textContent ?? ''
+                const text = rawText.length > 40 ? rawText.slice(0, 40) + '…' : rawText
+                result.push(`${el.tagName}.${el.className.split(' ').join('.')}` +
+                  ` scroll=${el.scrollWidth} client=${el.clientWidth} text="${text}"`)
+              }
+            }
+          }
+          return result.slice(0, 5)
+        })
+        expect(cutText, `Texto cortado sin ellipsis (${cutText.length} encontrados): ${cutText.join('; ')}`)
+          .toEqual([])
+      })
+    }
+  }
+})
