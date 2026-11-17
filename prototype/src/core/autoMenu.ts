@@ -159,7 +159,7 @@ export function proposeWeek(input: AutoMenuInput): AutoMenuResult {
 
   for (const gap of gaps) {
     const available = allowedRecipes.filter((r) =>
-      allowRepeat.length > 0 ? allowRepeatSet.has(r.id) : (usedCount.get(r.id) ?? 0) === 0,
+      (usedCount.get(r.id) ?? 0) === 0 || allowRepeatSet.has(r.id),
     );
 
     if (available.length === 0) {

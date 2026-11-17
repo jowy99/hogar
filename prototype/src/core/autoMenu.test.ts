@@ -280,7 +280,7 @@ describe('proposeWeek', () => {
     expect(result.gaps[0].reason).toBe('Ninguna receta del recetario evita las restricciones de los comensales');
   });
 
-  test('9. 3 recetas permitidas, 6 huecos, allowRepeat con todas → cada receta sale exactamente 2 veces', () => {
+  test('9. 5 recetas permitidas, 6 huecos, allowRepeat parcial → todas aparecen, una se repite', () => {
     const sinRestricciones = {
       id: 'p-test',
       accountId: 'test',
@@ -308,9 +308,12 @@ describe('proposeWeek', () => {
     for (const p of result.proposals) {
       counts.set(p.recipeId, (counts.get(p.recipeId) ?? 0) + 1);
     }
-    expect(counts.get('r1')).toBe(2);
+    // Con la corrección, las 5 recetas son candidatas; r2 (Ensalada, 10 min) se repite
     expect(counts.get('r2')).toBe(2);
-    expect(counts.get('r3')).toBe(2);
+    expect(counts.get('r1')).toBe(1);
+    expect(counts.get('r3')).toBe(1);
+    expect(counts.get('r4')).toBe(1);
+    expect(counts.get('r5')).toBe(1);
   });
 
   test('10. allowRepeat: primera aparición sin motivo de repetición, segunda con él', () => {
@@ -348,6 +351,107 @@ describe('proposeWeek', () => {
 
     expect(tienePrimera).toBe(true);
     expect(tieneSegunda).toBe(true);
+  });
+
+  test('11. allowRepeat con una excepción: las demás recetas siguen siendo candidatas', () => {
+    const sinRestricciones = {
+      id: 'p-test',
+      accountId: 'test',
+      restrictions: [],
+      tastes: [],
+      consentAt: '2026-01-01',
+      version: 1,
+    };
+
+    // 4 recetas permitidas (r1-r4, r5 tiene nueces y Nora las filtra), 6 huecos, allowRepeat: [r3]
+    const result = proposeWeek({
+      weekDates: THREE_DAYS,
+      slots: SLOTS,
+      meals: [],
+      recipes: RECIPES,
+      profiles: [ANA_PROFILE, NORA_PROFILE, sinRestricciones],
+      diners: ['ana', 'nora', 'test'],
+      servings: 2,
+      allowRepeat: ['r3'],
+    });
+
+    // Las 4 permitidas + r3 repetida 3 veces = 6 propuestas
+    expect(result.proposals.length).toBe(6);
+    expect(result.gaps.length).toBe(0);
+
+    const counts = new Map<string, number>();
+    for (const p of result.proposals) {
+      counts.set(p.recipeId, (counts.get(p.recipeId) ?? 0) + 1);
+    }
+    // r3 (tortilla) se repite 3 veces; r1, r2, r4 una vez cada una
+    expect(counts.get('r3')).toBe(3);
+    expect(counts.get('r1')).toBe(1);
+    expect(counts.get('r4')).toBe(1);
+    // r5 (Pasta al pesto) no tiene restricción de Nora pero sí r2 (Ensalada de nueces) → 4 permitidas: r1, r3, r4, r5
+    // Pero espera: NORA es alérgica a frutos secos → r2 queda fuera. sinRestricciones no añade restricciones.
+    // Permitidas: r1 (Lentejas), r3 (Tortilla), r4 (Crema), r5 (Pasta) → 4 recetas
+    // allowRepeat: [r3] → r3 se puede repetir, las otras una vez → 4 + 2 = 6
+    // Contemos realmente:
+    const allowedIds = ['r1', 'r3', 'r4', 'r5'];
+    for (const id of allowedIds) {
+      expect(counts.has(id)).toBe(true);
+    }
+  });
+
+  test('12. allowRepeat vacío o ausente → ninguna receta se repite', () => {
+    const sinRestricciones = {
+      id: 'p-test',
+      accountId: 'test',
+      restrictions: [],
+      tastes: [],
+      consentAt: '2026-01-01',
+      version: 1,
+    };
+
+    // allowRepeat ausente
+    const result1 = proposeWeek({
+      weekDates: THREE_DAYS,
+      slots: SLOTS,
+      meals: [],
+      recipes: RECIPES,
+      profiles: [sinRestricciones],
+      diners: ['test'],
+      servings: 2,
+    });
+
+    expect(result1.proposals.length).toBe(5); // 5 recetas permitidas, 6 huecos → 5 únicas + 1 gap
+    expect(result1.gaps.length).toBe(1);
+
+    const counts1 = new Map<string, number>();
+    for (const p of result1.proposals) {
+      counts1.set(p.recipeId, (counts1.get(p.recipeId) ?? 0) + 1);
+    }
+    for (const c of counts1.values()) {
+      expect(c).toBe(1);
+    }
+
+    // allowRepeat explícitamente vacío
+    const result2 = proposeWeek({
+      weekDates: THREE_DAYS,
+      slots: SLOTS,
+      meals: [],
+      recipes: RECIPES,
+      profiles: [sinRestricciones],
+      diners: ['test'],
+      servings: 2,
+      allowRepeat: [],
+    });
+
+    expect(result2.proposals.length).toBe(5);
+    expect(result2.gaps.length).toBe(1);
+
+    const counts2 = new Map<string, number>();
+    for (const p of result2.proposals) {
+      counts2.set(p.recipeId, (counts2.get(p.recipeId) ?? 0) + 1);
+    }
+    for (const c of counts2.values()) {
+      expect(c).toBe(1);
+    }
   });
 
 });
