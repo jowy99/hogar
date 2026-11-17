@@ -1,0 +1,11 @@
+/* Ilustración por tipo de plato: trazo del acento sobre el relleno suave, sin colores sueltos. */
+.rart{display:grid;place-items:center;flex:none;background:var(--fill);color:var(--accent);overflow:hidden}
+.rart svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rart .soft{opacity:.45}
+.rart .fill{fill:currentColor;stroke:none}
+.rart .dots{stroke-width:2.6}
+.rart-sm{width:72px;height:72px;border-radius:14px}
+.rart-lg{width:100%;aspect-ratio:16/10;border-radius:0}
+.rart-lg svg{width:30%;height:auto;max-height:60%;stroke-width:1.6}
+/* Tono terracota para platos «de horno y sartén»; ciruela para el resto. */
+.rart-carne,.rart-huevo,.rart-postre,.rart-arroz{color:var(--terra)}

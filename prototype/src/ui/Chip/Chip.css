@@ -1,0 +1,99 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  font: 500 15px var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip {
+    transition: background-color .2s, color .2s;
+  }
+}
+
+.chipbar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 16px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.chipbar::-webkit-scrollbar {
+  display: none;
+}
+
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--fg);
+  padding: 0 4px 0 14px;
+  min-height: 36px;
+  font-size: 15px;
+}
+
+.token button {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.token button::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.token button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.token-add {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 0;
+  font-weight: 600;
+  color: var(--accent);
+  gap: 6px;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  min-height: 36px;
+  font-size: 15px;
+}
+
+.token-add:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
