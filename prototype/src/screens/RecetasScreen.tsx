@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
-import { EmptyState, GroupedSection, IconButton, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, StatRow, StatTile, Stepper, SegmentedControl } from '../ui'
+import { dishKind, DISH_LABEL } from '../core/dishKind'
 import { RecipeEditorSheet } from './RecipeEditorSheet'
 import './RecetasScreen.css'
 import { addRecipePhoto, photosOf, useStore } from '../state/store'
@@ -73,10 +74,20 @@ export function RecetasScreen() {
 function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useStore> }) {
   const [servings, setServings] = useState(recipe.servings)
   const [editing, setEditing] = useState(false)
+  const [tab, setTab] = useState<'ing' | 'pasos'>('ing')
+  const [checked, setChecked] = useState<Set<number>>(new Set())
   useEffect(() => { setServings(recipe.servings) }, [recipe.servings])
   const photos = photosOf(s, recipe.id)
 
   const scaleQty = (qty: number) => Math.round((qty * servings) / recipe.servings * 10) / 10
+
+  const toggleCheck = (i: number) => {
+    setChecked((prev) => {
+      const next = new Set(prev)
+      next.has(i) ? next.delete(i) : next.add(i)
+      return next
+    })
+  }
 
   const handlePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -86,15 +97,59 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
 
   const handleBack = () => { location.hash = 'recetas' }
 
+  const lastPhoto = photos[photos.length - 1]
+  const lastPhotoUrl = lastPhoto ? s.photoUrls[lastPhoto.id] : undefined
+  const nChecked = checked.size
+  const totalIngs = recipe.ingredients.length
+
   return (
     <>
       <LargeTitleHeader
         title={recipe.name}
-        subtitle={`${recipe.servings} raciones · ${recipe.minutes} min`}
         leading={<HeaderButton label="Recetas" hidden={{ before: 'Volver a' }} onClick={handleBack} back />}
         actions={<HeaderButton label="Editar" hidden={{ after: 'receta' }} onClick={() => setEditing(true)} strong />}
       />
       <RecipeEditorSheet open={editing} recipe={recipe} onClose={() => setEditing(false)} />
+
+      <div className="rhero">
+        {lastPhotoUrl
+          ? <img src={lastPhotoUrl} alt={`Foto de ${recipe.name}`} />
+          : <RecipeArt recipe={recipe} size="lg" />
+        }
+      </div>
+
+      <StatRow>
+        <StatTile icon="cal" label="Tiempo">{recipe.minutes} min</StatTile>
+        <StatTile icon="person" label="Raciones"><Stepper value={servings} min={1} max={20} onChange={setServings} label="Raciones" /></StatTile>
+        <StatTile icon="fork" label="Tipo">{DISH_LABEL[dishKind(recipe)]}</StatTile>
+      </StatRow>
+
+      <SegmentedControl label="Contenido de la receta" value={tab} onChange={setTab} options={[{ value: 'ing', label: 'Ingredientes' }, { value: 'pasos', label: 'Pasos' }]} />
+
+      {tab === 'ing' && (
+        <GroupedSection header={`${recipe.ingredients.length} ingredientes`}>
+          {recipe.ingredients.map((ing, i) => (
+            <ListRow
+              key={i}
+              title={ing.name}
+              trailing={<span className="sub">{`${scaleQty(ing.qty).toLocaleString('es-ES')} ${ing.unit}`}</span>}
+              checked={checked.has(i)}
+              onCheck={() => toggleCheck(i)}
+            />
+          ))}
+          {nChecked > 0 && <p className="hint">{nChecked} de {totalIngs} preparados.</p>}
+        </GroupedSection>
+      )}
+
+      {tab === 'pasos' && (
+        <GroupedSection header="Pasos">
+          <ol className="steps">
+            {recipe.steps.map((step, i) => (
+              <li key={i}><span className="step-n" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
+            ))}
+          </ol>
+        </GroupedSection>
+      )}
 
       <section>
         <h3 className="ghead">Fotos</h3>
@@ -116,33 +171,6 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
         </div>
         {photos.some((a) => a.status === 'local') && <p className="hint">Las fotos con la nube tachada están guardadas en este dispositivo y se enviarán al conectar.</p>}
       </section>
-
-      <div className="group servings">
-        <div className="frow">
-          <span>Raciones</span>
-          <span className="stepper">
-            <IconButton icon="minus" label="Menos raciones" onClick={() => setServings((v) => Math.max(1, v - 1))} />
-            <span aria-live="polite">{servings}</span>
-            <IconButton icon="plus" label="Más raciones" onClick={() => setServings((v) => v + 1)} />
-          </span>
-        </div>
-      </div>
-
-      <GroupedSection header="Ingredientes">
-        {recipe.ingredients.map((ing, i) => (
-          <ListRow
-            key={i}
-            title={ing.name}
-            trailing={<span className="sub">{`${scaleQty(ing.qty).toLocaleString('es-ES')} ${ing.unit}`}</span>}
-          />
-        ))}
-      </GroupedSection>
-
-      <GroupedSection header="Pasos">
-        <ol className="steps">
-          {recipe.steps.map((step, i) => <li key={i}>{step}</li>)}
-        </ol>
-      </GroupedSection>
     </>
   )
 }
