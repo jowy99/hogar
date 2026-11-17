@@ -13,8 +13,9 @@ async function main() {
   const app = buildApp({ db });
 
   const port = parseInt(process.env.PORT ?? '8787', 10);
-  await app.listen({ port, host: '0.0.0.0' });
-  console.log(`Servidor escuchando en http://localhost:${port}`);
+  const host = process.env.HOST ?? '127.0.0.1';
+  await app.listen({ port, host });
+  console.log(`Servidor de pruebas en http://${host}:${port} (identidad ficticia; no publicar)`);
 }
 
 main().catch(err => {

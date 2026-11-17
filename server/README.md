@@ -15,3 +15,13 @@
 | --- | --- | --- |
 | `CORS_ORIGINS` | Orígenes de la PWA admitidos, separados por comas. | `http://localhost:5173,http://localhost:4173` |
 | `LOG` | `1` activa el registro de peticiones. | desactivado |
+
+## Arranque local
+
+```bash
+ALLOW_TEST_IDENTITY=1 npm start
+```
+
+El servidor escucha solo en `127.0.0.1`. Usa `HOST=0.0.0.0` si necesitas acceder desde otro dispositivo en una red de confianza (por ejemplo, probar desde el móvil).
+
+**No se debe publicar** este servidor hasta tener un proveedor de identidad real (DEC-06).

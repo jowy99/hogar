@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "start": "node --experimental-strip-types src/server.ts",
-    "dev": "node --watch --experimental-strip-types src/server.ts",
-    "test": "node --test --experimental-strip-types",
+    "start": "ALLOW_TEST_IDENTITY=1 node --experimental-strip-types src/server.ts",
+    "dev": "ALLOW_TEST_IDENTITY=1 node --watch --experimental-strip-types src/server.ts",
+    "test": "ALLOW_TEST_IDENTITY=1 node --test --experimental-strip-types",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

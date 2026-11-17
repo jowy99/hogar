@@ -42,13 +42,12 @@ async function memberRole(db: DB, accountId: string, householdId: string): Promi
 /** Orígenes de la PWA admitidos por CORS: CORS_ORIGINS separados por comas o los de desarrollo. */
 const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'];
 
-export function buildApp({ db, minRetainedSeq = 0, corsOrigins }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[] }): FastifyInstance {
+export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentity = process.env.ALLOW_TEST_IDENTITY === '1' }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[]; allowTestIdentity?: boolean }): FastifyInstance {
   const allowedOrigins = new Set(
     corsOrigins ?? (process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()) : DEFAULT_ORIGINS),
   );
-  // La cabecera x-test-account es una identidad ficticia: nunca en producción (DEC-06 pendiente).
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('Identidad de prueba desactivada en producción: falta proveedor de identidad (DEC-06).');
+  if (!allowTestIdentity || process.env.NODE_ENV === 'production') {
+    throw new Error('Identidad de prueba desactivada: arranca con ALLOW_TEST_IDENTITY=1 solo en local (proveedor de identidad pendiente, DEC-06).');
   }
   const app = Fastify({ logger: process.env.LOG === '1', bodyLimit: MAX_SIZE });
 
