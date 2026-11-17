@@ -1,0 +1,39 @@
+.stp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stp button {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--fill);
+  color: var(--fg);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stp button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.stp button:disabled {
+  opacity: 0.4;
+}
+
+.stp-v {
+  min-width: 3ch;
+  text-align: center;
+  font: 600 17px var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stp :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

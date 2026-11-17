@@ -1,0 +1,41 @@
+.statrow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 12px 16px 0;
+}
+
+.stat {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.stat-ic {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.stat-l {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stat-v {
+  font: 600 17px var(--text);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.stat :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
