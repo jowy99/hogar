@@ -1,8 +1,10 @@
 import { useEffect, useId, useState } from 'react'
-import { FormRow, IconButton, SegmentedControl, Sheet } from '../ui'
+import { FormRow, SegmentedControl, Sheet, Stepper } from '../ui'
+import { Chip, ChipBar } from '../ui/Chip/Chip'
 import type { Meal } from '../core/model'
 import { addMeal, updateMeal, useStore } from '../state/store'
 import { dayLabel, WEEK } from '../state/dates'
+import { KIND_LABEL, mealAttendees, mealKind } from '../core/mealParts'
 
 const SLOTS: { value: Meal['slot']; label: string }[] = [{ value: 'comida', label: 'Comida' }, { value: 'cena', label: 'Cena' }]
 const NO_RECIPE = ''
@@ -18,7 +20,11 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
   const [recipeId, setRecipeId] = useState(NO_RECIPE)
   const [note, setNote] = useState('')
   const [servings, setServings] = useState(4)
+  const [servingsTouched, setServingsTouched] = useState(false)
   const [error, setError] = useState('')
+  const [kind, setKind] = useState<'cocinar' | 'sobras' | 'fuera'>('cocinar')
+  const [dessertId, setDessertId] = useState('')
+  const [attendees, setAttendees] = useState<string[]>([])
 
   useEffect(() => {
     if (!open) return
@@ -27,16 +33,36 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
     setRecipeId(meal?.recipeId ?? NO_RECIPE)
     setNote(meal && !meal.recipeId ? meal.title : '')
     setServings(meal?.servings ?? 4)
+    setServingsTouched(false)
     setError('')
-  }, [open, meal, target])
+    setKind(meal ? mealKind(meal) : 'cocinar')
+    setDessertId(meal?.dessertRecipeId ?? '')
+    setAttendees(meal ? mealAttendees(meal, s.members.map((m) => m.id)) : s.members.map((m) => m.id))
+  }, [open, meal, target, s.members])
+
+  useEffect(() => {
+    if (!servingsTouched && attendees.length > 0) {
+      setServings(attendees.length)
+    }
+  }, [attendees, servingsTouched])
 
   const save = () => {
-    const recipe = s.recipes.find((r) => r.id === recipeId)
-    const title = recipe ? recipe.name : note.trim()
-    if (!title) { setError('Elige una receta o escribe qué se come.'); document.getElementById(`${uid}-note`)?.focus(); return }
+    if (attendees.length === 0) { setError('Elige al menos una persona.'); return }
+    const recipe = recipeId ? s.recipes.find((r) => r.id === recipeId) : undefined
+    if (kind === 'cocinar' && !recipeId) { setError('Elige una receta o escribe qué se come.'); document.getElementById(`${uid}-note`)?.focus(); return }
+    const title = kind === 'cocinar'
+      ? (recipe ? recipe.name : note.trim())
+      : (note.trim() || KIND_LABEL[kind])
     const taken = s.meals.find((m) => m.date === date && m.slot === slot && m.id !== meal?.id)
     if (taken) { setError(`Ese hueco ya tiene «${taken.title}». Quítala o elige otro día.`); document.getElementById(`${uid}-date`)?.focus(); return }
-    const data = { date, slot, title, servings, recipeId: recipe?.id }
+    const allMemberIds = s.members.map((m) => m.id)
+    const data: { date: string; slot: Meal['slot']; title: string; servings: number; recipeId?: string; kind: 'cocinar' | 'sobras' | 'fuera'; dessertRecipeId?: string; attendees?: string[] } = {
+      date, slot, title, servings,
+      kind,
+      recipeId: kind === 'cocinar' && recipe ? recipe.id : undefined,
+      dessertRecipeId: kind === 'cocinar' && dessertId ? dessertId : undefined,
+      attendees: attendees.length < allMemberIds.length ? attendees : undefined,
+    }
     void (meal ? updateMeal(meal, data) : addMeal(data))
     onClose()
   }
@@ -44,32 +70,50 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
   return (
     <Sheet open={open} title={meal ? 'Cambiar comida' : 'Añadir comida'} onCancel={onClose} onConfirm={save} confirmLabel="Guardar comida">
       {error && <p id={`${uid}-err`} className="hint form-error" role="alert">{error}</p>}
+      <SegmentedControl label="Qué se hace" value={kind} onChange={setKind} options={[{ value: 'cocinar', label: 'Cocinar' }, { value: 'sobras', label: 'Sobras' }, { value: 'fuera', label: 'Comer fuera' }]} />
       <div className="group">
         <FormRow label="Día">
           <select id={`${uid}-date`} value={date} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setDate(e.target.value); setError('') }}>
             {WEEK.map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
           </select>
         </FormRow>
-        <FormRow label="Receta">
-          <select id={`${uid}-recipe`} value={recipeId} onChange={(e) => { setRecipeId(e.target.value); setError('') }}>
-            <option value={NO_RECIPE}>Sin receta</option>
-            {s.recipes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select>
-        </FormRow>
-        {recipeId === NO_RECIPE && (
-          <FormRow label="Qué se come">
-            <input id={`${uid}-note`} value={note} autoComplete="off" aria-invalid={!!error && !note.trim()} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setNote(e.target.value); setError('') }} />
+        {kind === 'cocinar' && (
+          <>
+            <FormRow label="Receta">
+              <select id={`${uid}-recipe`} value={recipeId} onChange={(e) => { setRecipeId(e.target.value); setError('') }}>
+                <option value={NO_RECIPE}>Sin receta</option>
+                {s.recipes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </FormRow>
+            <FormRow label="Postre">
+              <select value={dessertId} onChange={(e) => setDessertId(e.target.value)}>
+                <option value="">Sin postre</option>
+                {s.recipes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </FormRow>
+            {recipeId === NO_RECIPE && (
+              <FormRow label="Qué se come">
+                <input id={`${uid}-note`} value={note} autoComplete="off" aria-invalid={!!error && !note.trim()} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setNote(e.target.value); setError('') }} />
+              </FormRow>
+            )}
+          </>
+        )}
+        {kind !== 'cocinar' && (
+          <FormRow label="Nota">
+            <input id={`${uid}-note`} value={note} autoComplete="off" onChange={(e) => setNote(e.target.value)} />
           </FormRow>
         )}
         <div className="frow">
           <span id={`${uid}-serv`}>Raciones</span>
-          <span className="stepper" role="group" aria-labelledby={`${uid}-serv`}>
-            <IconButton icon="minus" label="Menos raciones" onClick={() => setServings((v) => Math.max(1, v - 1))} />
-            <span aria-live="polite">{servings}</span>
-            <IconButton icon="plus" label="Más raciones" onClick={() => setServings((v) => Math.min(20, v + 1))} />
-          </span>
+          <Stepper value={servings} min={1} max={20} onChange={(v) => { setServings(v); setServingsTouched(true); }} label="Raciones" />
         </div>
       </div>
+      <h4 className="ghead">Quién come</h4>
+      <ChipBar label="Quién come">
+        {s.members.map((m) => (
+          <Chip key={m.id} label={m.name} selected={attendees.includes(m.id)} onToggle={() => setAttendees((prev) => prev.includes(m.id) ? prev.filter((id) => id !== m.id) : [...prev, m.id])} />
+        ))}
+      </ChipBar>
       <h4 className="ghead">Momento</h4>
       <SegmentedControl label="Momento" value={slot} onChange={(v) => { setSlot(v); setError('') }} options={SLOTS} />
     </Sheet>

@@ -6,6 +6,7 @@ import { checkWeek } from '../core/menuCheck'
 import { dayLabel, TODAY, WEEK } from '../state/dates'
 import type { Meal } from '../core/model'
 import type { MenuIssue } from '../core/menuCheck'
+import { KIND_LABEL, mealAttendees, mealKind } from '../core/mealParts'
 import { MealSheet, type MealTarget } from './MealSheet'
 import { SuggestionSheet } from './SuggestionSheet'
 import { AutoMenuSheet } from './AutoMenuSheet'
@@ -83,7 +84,7 @@ function groupIssues(list: MenuIssue[], members: { id: string; name: string }[])
 
 export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const s = useStore()
-  const issues = checkWeek({ meals: s.meals, recipes: s.recipes, profiles: s.profiles, diners: () => s.members.map((m) => m.id) })
+  const issues = checkWeek({ meals: s.meals.filter((m) => mealKind(m) === 'cocinar'), recipes: s.recipes, profiles: s.profiles, diners: (meal) => mealAttendees(meal, s.members.map((m) => m.id)) })
   const byMeal = new Map<string, MenuIssue[]>()
   for (const i of issues) {
     const list = byMeal.get(i.mealId) ?? []
@@ -130,10 +131,23 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
               }
               const recipe = meal.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
               const edit = () => setSheet({ meal })
+              const kind = mealKind(meal)
+              const memberIds = s.members.map((m) => m.id)
+              const attendees = meal.attendees && meal.attendees.length > 0 ? meal.attendees.filter((id) => memberIds.includes(id)) : memberIds
+              const totalMembers = memberIds.length
+              const hasAttendees = meal.attendees && attendees.length < totalMembers
               const sugCount = pendingFor(meal.id, s.suggestions).length
               const mealIssues = byMeal.get(meal.id) ?? []
               const grouped = groupIssues(mealIssues, s.members)
-              const textoActual = `${meal.servings} ${meal.servings === 1 ? 'ración' : 'raciones'}${recipe ? '' : ' · Sin receta'}${sugCount > 0 ? ` · ${sugCount} ${sugCount === 1 ? 'sugerencia' : 'sugerencias'}` : ''}`
+              let textoActual: string
+              if (kind !== 'cocinar') {
+                const parts: string[] = [KIND_LABEL[kind]]
+                if (meal.dessertRecipeId) parts.push('con postre')
+                if (hasAttendees) parts.push(`${attendees.length} de ${totalMembers} comen`)
+                textoActual = parts.join(' · ')
+              } else {
+                textoActual = `${meal.servings} ${meal.servings === 1 ? 'ración' : 'raciones'}${meal.recipeId ? '' : ' · Sin receta'}${sugCount > 0 ? ` · ${sugCount} ${sugCount === 1 ? 'sugerencia' : 'sugerencias'}` : ''}`
+              }
               return (
                 <ListRow
                   key={meal.id}
