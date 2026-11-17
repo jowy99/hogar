@@ -1,7 +1,7 @@
 import type { AppState } from './store'
 import type { Task } from '../core/model'
 import { routineTurns, addTask, updateTask } from './store'
-import { WEEK } from './dates'
+import { WEEK, TODAY } from './dates'
 import { plan } from '../core/planner'
 import { buildPlannerRequest, toIso, fromIso } from '../core/plannerInput'
 
@@ -35,7 +35,7 @@ function previousTaskFor(
 }
 
 export function cleaningPlan(s: AppState): { items: PlanItem[]; gaps: PlanGap[] } {
-  const turns = routineTurns(s, WEEK[0], WEEK[6])
+  const turns = routineTurns(s, TODAY, WEEK[6])
 
   // Mapa simplificado: occurrenceId → Task
   const previousTask = new Map<string, Task>()
@@ -84,6 +84,15 @@ export function cleaningPlan(s: AppState): { items: PlanItem[]; gaps: PlanGap[] 
     if (!turn) continue
     const { date, time } = fromIso(p.start)
     const kept = p.reason === 'Se mantiene el plan anterior'
+    const name = names[p.accountId] ?? p.accountId
+    let reason = p.reason
+    if (turn.routine.assignment.mode === 'rotating') {
+      if (turn.occurrence.swappedBy != null) {
+        reason = `Cubre ${name} por un relevo`
+      } else if (reason.startsWith('Turno fijo de ')) {
+        reason = `Le toca a ${name} por rotación`
+      }
+    }
     items.push({
       occurrenceId: p.occurrenceId,
       title: turn.routine.title,
@@ -91,8 +100,8 @@ export function cleaningPlan(s: AppState): { items: PlanItem[]; gaps: PlanGap[] 
       time,
       durationMin: turn.routine.durationMin,
       accountId: p.accountId,
-      name: names[p.accountId] ?? p.accountId,
-      reason: p.reason,
+      name,
+      reason,
       kept,
     })
   }
@@ -113,7 +122,7 @@ export function cleaningPlan(s: AppState): { items: PlanItem[]; gaps: PlanGap[] 
 }
 
 export async function applyCleaningPlan(s: AppState, items: PlanItem[]): Promise<void> {
-  const turns = routineTurns(s, WEEK[0], WEEK[6])
+  const turns = routineTurns(s, TODAY, WEEK[6])
 
   for (const item of items) {
     if (item.kept) continue
