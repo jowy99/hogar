@@ -52,7 +52,6 @@
   position: relative;
   display: grid;
   justify-items: center;
-  padding-bottom: 14px;
 }
 
 .rcard-img {
@@ -98,4 +97,8 @@
   .rcard:hover {
     border-color: color-mix(in srgb, var(--line), var(--accent) 30%);
   }
+}
+
+.rcard-media:has(.rcard-add) {
+  padding-bottom: 14px;
 }
