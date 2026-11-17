@@ -1,0 +1,14 @@
+/* Botón del hogar: avatar en la cabecera móvil; tarjeta al pie de la barra lateral en escritorio. */
+.home-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--accent);color:var(--accent-fg);font-weight:700;font-size:15px}
+.home-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;flex:none}
+.home-dot.off{background:var(--warn)}
+.homebtn{position:relative;border:0;background:none;padding:0;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:50%}
+.homebtn .home-dot{position:absolute;right:2px;bottom:6px;margin:0;box-shadow:0 0 0 2px var(--bg)}
+.homebtn[aria-current="page"] .home-av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+@media (min-width:900px){.homebtn{display:none}}
+.homecard{display:flex;align-items:center;gap:var(--sp-3);width:100%;padding:var(--sp-3);border-radius:14px;border:1px solid var(--line);background:var(--surface);text-align:left;color:var(--fg);min-height:56px}
+.homecard:hover{border-color:color-mix(in srgb,var(--line),var(--accent) 35%)}
+.homecard.current{box-shadow:inset 3px 0 0 var(--accent)}
+.home-txt{display:grid;min-width:0}
+.home-txt b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-txt small{display:flex;align-items:center;color:var(--muted);font-size:13px}

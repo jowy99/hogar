@@ -1,9 +1,9 @@
 /* Control segmentado sólido: pista de relleno y selección en tarjeta. */
-.segctl{position:relative;margin:10px 16px 0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:12px;padding:3px;background:var(--fill);--n:2;--i:0}
-.segctl .lens{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:9px;background:var(--surface);box-shadow:0 1px 3px rgb(40 25 10 / .14);transform:translateX(calc(var(--i) * 100%));z-index:0}
+.segctl{position:relative;margin:var(--sp-4) var(--gutter) 0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-radius:12px;padding:3px;background:var(--fill);--n:2;--i:0}
+.segctl .lens{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:9px;background:var(--seg-lens);box-shadow:0 1px 3px rgb(0 0 0 / .14);transform:translateX(calc(var(--i) * 100%));z-index:0}
 .segctl button{position:relative;z-index:1;border:0;background:none;padding:6px;font-size:15px;font-weight:500;border-radius:9px;min-height:44px;color:var(--fg)}
 .segctl button[aria-pressed="true"]{font-weight:600;color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.segctl .lens{transition:transform .3s cubic-bezier(.32,.72,0,1)}}
-@media (prefers-color-scheme:dark){.segctl .lens{background:#3A322B}}
+
 @media (min-width:900px){.segctl{max-width:360px}}
-.segctl + .group,.segctl + fieldset{margin-top:16px}
+.segctl + .group,.segctl + fieldset{margin-top:var(--sp-4)}

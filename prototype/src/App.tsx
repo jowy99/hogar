@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Sidebar, TabBar, UpdatePill, type NavItem } from './ui'
+import { HomeButton, HomeContext, Sidebar, TabBar, UpdatePill, type NavItem } from './ui'
 import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
-import { Icon } from './ui'
 import './App.css'
 import { syncNow, useStore } from './state/store'
 import { LockedScreen } from './screens/LockedScreen'
@@ -48,31 +47,28 @@ export default function App() {
   if (!s.ready) return <div className="app" aria-busy="true" />
 
   const syncText = !s.sync.online ? 'Sin conexión' : s.sync.pending ? `${s.sync.pending} sin enviar` : 'Al día'
+  const home = { household: 'Hogar Ana', initial: 'A', status: syncText, offline: !s.sync.online, current: tab === 'ajustes', onOpen: () => go('ajustes') }
 
   return (
+    <HomeContext.Provider value={home}>
     <div className="app shell">
-      <Sidebar
-        title="Hogar Ana"
-        items={[...NAV, { id: 'ajustes', label: 'Ajustes', icon: 'gear' }]}
-        value={tab}
-        onChange={go}
-        footer={<>{!s.sync.online && <Icon name="cloud" />}{syncText}</>}
-      />
+      <Sidebar title="Hogar Ana" items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
       <main className="content">
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
         {s.accessRevoked || s.copyExpired ? (
           <LockedScreen reason={s.accessRevoked ? 'revoked' : 'expired'} online={s.sync.online} onRetry={() => void syncNow()} />
         ) : <>
-        {tab === 'hoy' && <HoyScreen onOpenSettings={() => go('ajustes')} />}
+        {tab === 'hoy' && <HoyScreen />}
         {tab === 'tareas' && <TareasScreen />}
         {tab === 'menu' && <MenuScreen onOpenRecipe={(id) => { location.hash = `recetas/${id}` }} />}
         {tab === 'compra' && <CompraScreen />}
         {tab === 'recetas' && <RecetasScreen />}
-        {tab === 'ajustes' && <AjustesScreen onBack={() => go('hoy')} />}
+        {tab === 'ajustes' && <AjustesScreen />}
         </>}
       </main>
       <UpdatePill visible={update} pending={s.sync.pending} onUpdate={() => void updateNow()} />
-      <TabBar items={NAV} value={tab === 'ajustes' ? 'hoy' : tab} onChange={go} />
+      <TabBar items={NAV} value={tab} onChange={go} />
     </div>
+    </HomeContext.Provider>
   )
 }

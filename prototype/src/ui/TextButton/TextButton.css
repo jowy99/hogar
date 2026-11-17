@@ -3,5 +3,5 @@
 .tbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tbtn:active{opacity:.55}
 .tbtn.danger{color:var(--sw-del)}
-@media (prefers-color-scheme:dark){.tbtn.danger{color:#FF6961}}
+
 @media (prefers-reduced-motion:no-preference){.tbtn{transition:opacity .15s,background-color .15s}}

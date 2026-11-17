@@ -1,10 +1,16 @@
-import { type ReactNode } from 'react'
+import { type CSSProperties, type ReactNode } from 'react'
 import { cx } from '../cx'
 import './GroupedSection.css'
 
-export function GroupedSection({ header, today, children }: { header?: string; today?: boolean; children: ReactNode }) {
+/** Áreas con marca de color propia (tokens --c-*). */
+export type Area = 'hoy' | 'tareas' | 'menu' | 'compra' | 'agenda' | 'recetas' | 'ajustes'
+
+export const areaStyle = (area?: Area): CSSProperties | undefined =>
+  area ? ({ '--c': `var(--c-${area})` } as CSSProperties) : undefined
+
+export function GroupedSection({ header, today, area, children }: { header?: string; today?: boolean; area?: Area; children: ReactNode }) {
   return (
-    <section>
+    <section className="gsec" style={areaStyle(area)}>
       {header && <h3 className={cx('ghead', today && 'today')}>{header}</h3>}
       <div className="group">{children}</div>
     </section>

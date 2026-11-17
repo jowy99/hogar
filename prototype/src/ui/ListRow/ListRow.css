@@ -28,5 +28,5 @@
 .row .back{visibility:hidden}
 .row.sw .back{visibility:visible}
 .av{background:var(--tint-bg);color:var(--accent)}
-.evbar{background:var(--terra)}
+.evbar{background:var(--c-agenda)}
 .row .front{min-height:52px}

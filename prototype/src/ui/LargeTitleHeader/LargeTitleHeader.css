@@ -1,13 +1,13 @@
 /* Cabecera «Mesa de casa»: barra opaca al desplazar, acciones de texto y título grande en serif. */
 .ios-top{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s}
 .ios-top.scrolled{border-bottom-color:var(--line)}
-.ios-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:2px 12px 2px 16px;min-height:48px}
+.ios-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:var(--sp-1) var(--sp-3) var(--sp-1) var(--gutter);min-height:52px}
 .ios-nav .lead{justify-self:start;display:flex}
 .ios-nav .ctitle{font-family:var(--display);font-weight:600;font-size:17px;opacity:0;transition:opacity .2s;max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ios-top.scrolled .ctitle{opacity:1}
 .ios-nav .acts{justify-self:end;display:flex;gap:4px;align-items:center}
-.large{padding:0 16px 6px}
-.eyebrow{font-size:13px;font-weight:600;color:var(--terra);text-transform:uppercase;letter-spacing:.04em}
-.large h2{margin:2px 0 0;font-family:var(--display);font-size:clamp(2rem,1.6rem + 1.2vw,2.5rem);font-weight:700;letter-spacing:-.01em;line-height:1.1;text-wrap:balance}
+.large{padding:0 var(--gutter) var(--sp-2)}
+.eyebrow{font-size:12px;font-weight:650;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.large h2{margin:2px 0 0;font-family:var(--display);font-size:clamp(2rem,1.6rem + 1.2vw,2.5rem);font-weight:750;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
 .large .sub{margin-top:2px}
 @media (min-width:900px){.ios-top .ctitle{visibility:hidden}.ios-top{padding-top:8px}}

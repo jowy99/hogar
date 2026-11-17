@@ -1,10 +1,9 @@
-/* Barra lateral de escritorio: papel cálido y título del hogar en serif. */
-.side{background:var(--side);border-right:1px solid var(--line);padding:22px 12px 12px;display:flex;flex-direction:column;gap:2px}
-.side .sh{font-family:var(--display);font-size:20px;font-weight:700;color:var(--fg);margin:0 10px 14px}
-.sitem{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px 10px;border-radius:10px;font-size:15px;min-height:40px;text-align:left;color:var(--fg)}
-.sitem svg{width:19px;height:19px;color:var(--muted)}
+/* Barra lateral de escritorio: nombre del hogar, secciones con su marca de color y el botón del hogar al pie. */
+.side{background:var(--side);border-right:1px solid var(--line);padding:var(--sp-6) var(--sp-3) var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-1)}
+.side .sh{font:750 20px/1.2 var(--display);letter-spacing:-.02em;color:var(--fg);margin:0 var(--sp-3) var(--sp-5)}
+.side nav{display:grid;gap:var(--sp-1)}
+.sitem{--c:var(--muted);display:flex;gap:var(--sp-3);align-items:center;width:100%;border:0;background:none;padding:var(--sp-2) var(--sp-3);border-radius:var(--radius-sm);font-size:15px;min-height:44px;text-align:left;color:var(--fg)}
+.sitem svg{width:20px;height:20px;color:var(--c)}
 .sitem:hover{background:var(--press)}
-.sitem[aria-current="page"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:0 1px 0 var(--line)}
-.sitem[aria-current="page"] svg{color:var(--accent)}
-.side-sync{margin-top:auto;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);padding:8px 10px}
-.side-sync svg{width:15px;height:15px}
+.sitem[aria-current="page"]{background:var(--surface);font-weight:650;box-shadow:inset 3px 0 0 var(--c),0 0 0 1px var(--line)}
+.side-foot{margin-top:auto;padding-top:var(--sp-4)}

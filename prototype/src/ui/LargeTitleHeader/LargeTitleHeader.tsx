@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { cx } from '../cx'
+import { HomeButton } from '../HomeButton/HomeButton'
 import './LargeTitleHeader.css'
 
 export function LargeTitleHeader({ eyebrow, title, subtitle, actions, leading }: { eyebrow?: string; title: string; subtitle?: ReactNode; actions?: ReactNode; leading?: ReactNode }) {
@@ -13,7 +14,7 @@ export function LargeTitleHeader({ eyebrow, title, subtitle, actions, leading }:
   return (
     <>
       <div className={cx('ios-top', scrolled && 'scrolled')}>
-        <div className="ios-nav"><span className="lead">{leading}</span><span className="ctitle" aria-hidden="true">{title}</span><span className="acts">{actions}</span></div>
+        <div className="ios-nav"><span className="lead">{leading}</span><span className="ctitle" aria-hidden="true">{title}</span><span className="acts">{actions}<HomeButton /></span></div>
       </div>
       <header className="large">
         {eyebrow && <div className="eyebrow">{eyebrow}</div>}

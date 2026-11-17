@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar, HeaderButton } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar, HeaderButton, areaStyle } from '../ui'
 import { addDays, dayLabel, longDate, TODAY, WEEK } from '../state/dates'
 import { audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
 import { describeAudience } from '../core/audience'
@@ -12,25 +12,18 @@ import './HoyScreen.css'
 type View = 'hoy' | 'semana'
 
 /** Pantalla de referencia: el resto de pantallas siguen este mismo patrón. */
-export function HoyScreen({ onOpenSettings }: { onOpenSettings: () => void }) {
+export function HoyScreen() {
   const s = useStore()
   const [view, setView] = useState<View>('hoy')
   const [sheet, setSheet] = useState(false)
 
-  const subtitle = [
-    'Hogar Ana',
-    !s.sync.online && 'Sin conexión',
-    s.sync.pending > 0 && `${s.sync.pending} sin enviar`,
-  ].filter(Boolean).join(' · ')
 
   return (
     <>
       <LargeTitleHeader
         eyebrow={view === 'hoy' ? longDate(TODAY) : '9 – 15 de noviembre'}
         title={view === 'hoy' ? 'Hoy' : 'Semana'}
-        subtitle={subtitle}
         actions={<>
-          <HeaderButton label="Ajustes" onClick={onOpenSettings} />
           <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />
         </>}
       />
@@ -83,7 +76,7 @@ function Today({ s }: { s: AppState }) {
 
   return (
     <div className="today-grid">
-      <section className="today-side" aria-labelledby="h-cena">
+      <section className="gsec t-cena" style={areaStyle('menu')} aria-labelledby="h-cena">
         <h3 className="ghead" id="h-cena">Cena</h3>
         {dinner ? (
           <MealCard
@@ -95,21 +88,27 @@ function Today({ s }: { s: AppState }) {
             onClick={() => { if (recipe) location.hash = `recetas/${recipe.id}` }}
           />
         ) : <EmptyState text="No hay cena planificada para hoy." />}
+      </section>
 
+      <section className="gsec t-compra" style={areaStyle('compra')} aria-labelledby="h-compra">
         <h3 className="ghead" id="h-compra">Falta comprar</h3>
         <div className="group">
-          <ListRow
-            title={toBuy.length ? toBuy.slice(0, 4).map((i) => i.name).join(' · ') : 'Nada pendiente'}
-            subtitle={toBuy.length > 4 ? `y ${toBuy.length - 4} más` : undefined}
-            leading={<span className="kic"><Icon name="cart" /></span>}
-            link
-            onClick={() => { location.hash = 'compra' }}
-          />
+          {toBuy.length > 0 ? (
+            <ul className="t-pills" aria-label={`${toBuy.length} artículos por comprar`}>
+              {toBuy.slice(0, 8).map((i) => <li key={i.id}>{i.name}</li>)}
+              {toBuy.length > 8 && <li className="more">y {toBuy.length - 8} más</li>}
+            </ul>
+          ) : <p className="t-none">Nada pendiente.</p>}
+          <ListRow title={<span className="accent-text">Ver la lista de la compra</span>} link onClick={() => { location.hash = 'compra' }} />
         </div>
       </section>
 
-      <section className="today-main" aria-label="El día">
-        <GroupedSection header="Agenda">
+      <div className="t-main">
+        {tasks.length > 0 ? (
+          <GroupedSection header="Tareas de hoy" area="tareas">{tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}</GroupedSection>
+        ) : <section className="gsec" style={areaStyle('tareas')}><h3 className="ghead">Tareas de hoy</h3><EmptyState text="Nada pendiente para hoy." /></section>}
+
+        <GroupedSection header="Agenda" area="agenda">
           {events.map((e) => {
             const canEdit = e.ownerId === ME
             return (
@@ -128,11 +127,7 @@ function Today({ s }: { s: AppState }) {
           })}
           <ListRow title={<span className="accent-text">Añadir evento</span>} onClick={() => setEventSheet({})} />
         </GroupedSection>
-
-        {tasks.length > 0 ? (
-          <GroupedSection header="Tareas">{tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}</GroupedSection>
-        ) : <EmptyState text="Nada pendiente para hoy." />}
-      </section>
+      </div>
 
       <EventSheet open={!!eventSheet} event={eventSheet?.event} defaultDate={TODAY} onClose={() => setEventSheet(null)} />
     </div>

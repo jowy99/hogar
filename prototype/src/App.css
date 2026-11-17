@@ -1,7 +1,7 @@
 .content{flex:1;min-width:0;padding-bottom:24px}
 .shell{display:block}
 .shell > .side{display:none}
-.content > .tbtn,.content > section + .tbtn{margin:8px 32px 0}
+.content > .tbtn,.content > section + .tbtn{margin:var(--sp-2) var(--gutter) 0}
 @media (max-width:899px){
   .shell{display:flex;flex-direction:column;min-height:100dvh}
   .content{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -9,6 +9,6 @@
 @media (min-width:900px){
   .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh}
   .shell > .side{display:flex;position:sticky;top:0;height:100dvh}
-  .content{width:100%;max-width:760px;margin:0 auto;padding:8px 8px 40px}
+  .content{width:100%;max-width:1160px;margin:0 auto;padding:var(--sp-2) var(--sp-10) var(--sp-12)}
 }
-@media (min-width:1100px){.content{max-width:1080px;padding-inline:24px}}
+

@@ -12,9 +12,9 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .accent-text{color:var(--accent)}
-.danger-text{color:var(--sw-del)}
-@media (prefers-color-scheme:dark){.danger-text{color:#FF6961}}
-.hint{margin:8px 32px 0;font-size:14px;color:var(--muted);line-height:1.45;max-width:60ch}
+.danger-text{color:var(--danger)}
+
+.hint{margin:var(--sp-2) var(--gutter) 0;font-size:14px;color:var(--muted);line-height:1.45;max-width:60ch}
 .form-error{color:var(--warn);font-weight:500}
 ::selection{background:var(--tint-bg)}
 html{accent-color:var(--accent)}

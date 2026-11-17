@@ -1,5 +1,10 @@
-.ghead{margin:28px 32px 8px;font-family:var(--display);font-size:19px;font-weight:600;color:var(--fg);letter-spacing:0;text-wrap:balance}
+/* Sección: cabecera en versalitas con la marca de color de su área, alineada con el borde de la tarjeta.
+   Separaciones fijas: --section-gap entre secciones, --sp-2 entre cabecera y tarjeta. */
+.gsec{--c:var(--muted);margin-top:var(--section-gap);display:grid;gap:var(--sp-2);min-width:0}
+.ghead{margin:var(--sp-6) var(--gutter) var(--sp-2);display:flex;align-items:center;gap:var(--sp-2);font:650 13px/1.3 var(--text);letter-spacing:.07em;text-transform:uppercase;color:var(--fg);text-wrap:balance}
+.ghead::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}
+.gsec > .ghead{margin:0 var(--gutter)}
 .ghead.today{color:var(--accent)}
-.group{margin:0 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.empty{margin:0 16px;padding:28px 16px;text-align:center;color:var(--muted);display:grid;gap:12px;justify-items:center;border:1px dashed var(--line);border-radius:16px}
+.group{margin:0 var(--gutter);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.empty{margin:var(--sp-2) var(--gutter) 0;padding:var(--sp-8) var(--sp-4);text-align:center;color:var(--muted);display:grid;gap:var(--sp-3);justify-items:center;border:1.5px dashed var(--line);border-radius:var(--radius)}
 .empty p{margin:0;max-width:34ch}

@@ -9,13 +9,13 @@
 .ctx-menu button.sep{border-top:8px solid color-mix(in srgb,var(--fg),transparent 92%)}
 .ctx-menu button:hover,.ctx-menu button:focus-visible{background:var(--press)}
 .ctx-menu button.danger{color:var(--sw-del)}
-@media (prefers-color-scheme:dark){.ctx-menu button.danger{color:#FF6961}}
+
 .ctx-menu svg{width:19px;height:19px}
 @keyframes fadein{from{opacity:0}}
 @keyframes lift{from{transform:scale(1)}50%{transform:scale(1.04)}to{transform:scale(1.02)}}
 @keyframes menuin{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ctx *{transition:none!important;animation:none!important}}
-.ctx-menu{background:var(--lg-tint-strong);border-radius:22px;border:0}
+.ctx-menu{background:var(--surface);border-radius:var(--radius);border:1px solid var(--line)}
 .ctx-menu button + button{border-top:.5px solid var(--sep)}
 .ctx-card{border-radius:18px}
 /* Mesa de casa: menú sólido sobre la tarjeta. */

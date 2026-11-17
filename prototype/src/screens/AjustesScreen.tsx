@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Banner, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton, HeaderButton } from '../ui'
+import { Banner, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
 import { useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
@@ -11,7 +11,7 @@ const profileFromHash = () => {
   return m ? decodeURIComponent(m[1]) : null
 }
 
-export function AjustesScreen({ onBack }: { onBack: () => void }) {
+export function AjustesScreen() {
   const s = useStore()
   const update = useUpdateAvailable()
   const [storage, setStorage] = useState<{ persistent: boolean; usage: number; quota: number } | null>(null)
@@ -59,7 +59,7 @@ export function AjustesScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <>
-      <LargeTitleHeader title="Ajustes" leading={<HeaderButton label="Hoy" hidden={{ before: 'Volver a' }} onClick={onBack} back />} />
+      <LargeTitleHeader eyebrow="Hogar Ana" title="Ajustes" />
 
       {s.sync.conflicts.map((c) => (
         <Banner key={c.operation.operationId} tone="warn" actions={<>
