@@ -4,8 +4,9 @@ import { EmptyState, GroupedSection, LargeTitleHeader, SegmentedControl } from '
 import { useStore } from '../state/store'
 import { TaskRow } from './HoyScreen'
 import { RutinasView } from './RutinasView'
+import { FairSharePanel } from './FairSharePanel'
 
-type View = 'pendientes' | 'hechas' | 'rutinas'
+type View = 'pendientes' | 'hechas' | 'rutinas' | 'reparto'
 
 export function TareasScreen() {
   const s = useStore()
@@ -29,7 +30,15 @@ export function TareasScreen() {
     <>
       <LargeTitleHeader
         title="Tareas"
-        subtitle={view === 'rutinas' ? 'Turnos de esta semana' : `${count} pendientes`}
+        subtitle={
+          view === 'rutinas'
+            ? 'Turnos de esta semana'
+            : view === 'reparto'
+              ? 'Minutos por persona'
+              : view === 'hechas'
+                ? `${count} hechas`
+                : `${count} pendientes`
+        }
       />
       <SegmentedControl
         label="Vista"
@@ -39,10 +48,13 @@ export function TareasScreen() {
           { value: 'pendientes', label: 'Pendientes' },
           { value: 'hechas', label: 'Hechas' },
           { value: 'rutinas', label: 'Rutinas' },
+          { value: 'reparto', label: 'Reparto' },
         ]}
       />
       {view === 'rutinas' ? (
         <RutinasView />
+      ) : view === 'reparto' ? (
+        <FairSharePanel />
       ) : filtered.length === 0 ? (
         <EmptyState text={view === 'pendientes' ? 'No hay tareas pendientes.' : 'No hay tareas hechas.'} />
       ) : (
@@ -59,7 +71,7 @@ export function TareasScreen() {
             })
           ) : (
             <GroupedSection header="Hechas">
-              {filtered.sort((a, b) => b.date.localeCompare(a.date)).map((t) => <TaskRow key={t.id} task={t} s={s} />)}
+              {[...filtered].sort((a, b) => b.date.localeCompare(a.date)).map((t) => <TaskRow key={t.id} task={t} s={s} />)}
             </GroupedSection>
           )}
         </>
