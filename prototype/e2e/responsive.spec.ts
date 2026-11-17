@@ -3,7 +3,6 @@ import { test, expect, Page } from '@playwright/test'
 test.describe.configure({ mode: 'parallel' })
 
 const VIEWPORT_WIDTHS = [320, 375, 390, 768, 1024, 1440] as const
-const SCREENS = ['#hoy', '#tareas', '#menu', '#compra', '#recetas', '#ajustes'] as const
 const HEIGHT = 800
 
 async function waitForHeading(page: Page) {
@@ -16,12 +15,39 @@ interface OverflowReport {
   culprits: string[]
 }
 
+interface View {
+  name: string
+  open: (page: Page) => Promise<void>
+}
+
+const VIEWS: View[] = [
+  ...['#hoy', '#tareas', '#menu', '#compra', '#recetas', '#ajustes'].map(
+    (hash) => ({ name: hash, open: async (page: Page) => { await page.goto('/' + hash) } })
+  ),
+  {
+    name: 'detalle-receta',
+    open: async (page: Page) => {
+      await page.goto('/#recetas')
+      await waitForHeading(page)
+      await page.locator('.rcard-main').first().click()
+    },
+  },
+  {
+    name: 'rutinas',
+    open: async (page: Page) => {
+      await page.goto('/#tareas')
+      await waitForHeading(page)
+      await page.getByRole('button', { name: 'Rutinas' }).click()
+    },
+  },
+]
+
 test.describe('responsive', () => {
   for (const width of VIEWPORT_WIDTHS) {
-    for (const hash of SCREENS) {
-      test(`${hash} @ ${width}px`, async ({ page }) => {
+    for (const view of VIEWS) {
+      test(`${view.name} @ ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: HEIGHT })
-        await page.goto('/' + hash)
+        await view.open(page)
         await waitForHeading(page)
 
         // 1. Sin desbordamiento horizontal
@@ -125,6 +151,56 @@ test.describe('responsive', () => {
         })
         expect(cutText, `Texto cortado sin ellipsis (${cutText.length} encontrados): ${cutText.join('; ')}`)
           .toEqual([])
+
+        // 4. Desborde dentro de contenedores
+        const containerOverflow: OverflowReport = await page.evaluate(() => {
+          const containers = Array.from(document.querySelectorAll('.stat, .rcard, .group, .meal4, .banner, .bactions'))
+          const culprits: string[] = []
+          for (const box of containers) {
+            const boxRect = box.getBoundingClientRect()
+            const boxStyle = window.getComputedStyle(box)
+            // Ignorar contenedores con scroll
+            if (boxStyle.overflowX === 'auto' || boxStyle.overflowX === 'scroll') continue
+
+            const allDescendants = Array.from(box.querySelectorAll('*'))
+            for (const child of allDescendants) {
+              const childRect = child.getBoundingClientRect()
+              // Solo hijos visibles
+              if (childRect.width <= 0 || childRect.height <= 0) continue
+              if (childRect.right <= 0 && childRect.left <= 0) continue
+
+              const sw = childRect.right - boxRect.right
+              const nw = boxRect.left - childRect.left
+              if (sw > 1 || nw > 1) {
+                // Verificar que no hay un ancestro con overflow auto/scroll dentro del contenedor
+                let insideScroll = false
+                let p: Element | null = child.parentElement
+                while (p && p !== box) {
+                  const cs = window.getComputedStyle(p)
+                  if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') {
+                    insideScroll = true
+                    break
+                  }
+                  p = p.parentElement
+                }
+                if (!insideScroll) {
+                  const overflowPx = sw > 1 ? Math.round(sw) : Math.round(nw)
+                  culprits.push(
+                    `container: ${box.tagName}.${box.className.split(' ').join('.')}` +
+                    ` child: ${child.tagName}.${child.className.split(' ').join('.')}` +
+                    ` overflow: ${overflowPx}px`
+                  )
+                }
+              }
+            }
+          }
+          return { sw: 0, iw: 0, culprits: culprits.slice(0, 5) }
+        })
+        if (containerOverflow.culprits.length > 0) {
+          expect(containerOverflow.culprits,
+            `Desborde dentro de contenedores (${containerOverflow.culprits.length} encontrados): ${containerOverflow.culprits.join('; ')}`
+          ).toEqual([])
+        }
       })
     }
   }
