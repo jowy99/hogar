@@ -20,7 +20,13 @@
 .rhero{margin:4px 16px 0;border-radius:18px;overflow:hidden;aspect-ratio:16/10;background:var(--fill)}
 .rhero img{width:100%;height:100%;object-fit:cover;display:block}
 .rhero .rart-lg{height:100%}
-.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;line-height:1.45}
 .steps{list-style:none;padding-left:16px}
-.step-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint-bg);color:var(--accent);font-weight:700;font-size:14px}
+.rstep-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint-bg);color:var(--accent);font-weight:700;font-size:14px;line-height:1;margin-top:2px}
 @media (min-width:900px){.rhero{max-width:720px}}
+.statrow .stat:has(.stp){grid-column:1/-1;order:1;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic l v";align-items:center;column-gap:10px}
+.statrow .stat:has(.stp) .stat-ic{grid-area:ic}
+.statrow .stat:has(.stp) .stat-l{grid-area:l;font-size:15px;color:var(--fg)}
+.statrow .stat:has(.stp) .stat-v{grid-area:v}
+.rhero:has(.rart){aspect-ratio:5/2}
+.statrow:has(.stp){grid-template-columns:repeat(2,minmax(0,1fr))}

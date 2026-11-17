@@ -145,7 +145,7 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
         <GroupedSection header="Pasos">
           <ol className="steps">
             {recipe.steps.map((step, i) => (
-              <li key={i}><span className="step-n" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
+              <li key={i}><span className="rstep-n" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
             ))}
           </ol>
         </GroupedSection>
