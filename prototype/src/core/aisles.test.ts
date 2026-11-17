@@ -157,4 +157,55 @@ describe('groupByAisle', () => {
   it('entrada vacía → resultado vacío', () => {
     expect(groupByAisle([])).toEqual([])
   })
+
+  it('«Guisantes congelados» → congelados', () => {
+    expect(aisleOf('Guisantes congelados')).toBe('congelados')
+  })
+
+  it('«Pizza congelada» → congelados (prefijo congelad-)', () => {
+    expect(aisleOf('Pizza congelada')).toBe('congelados')
+  })
+
+  it('«Limones» → fruta (plurales en -es)', () => {
+    expect(aisleOf('Limones')).toBe('fruta')
+  })
+
+  it('«Melocotones» → fruta (melocoton +es)', () => {
+    expect(aisleOf('Melocotones')).toBe('fruta')
+  })
+
+  it('«Pasta de dientes» → limpieza (frase larga antes que despensa)', () => {
+    expect(aisleOf('Pasta de dientes')).toBe('limpieza')
+  })
+
+  it('«Pasta» → despensa', () => {
+    expect(aisleOf('Pasta')).toBe('despensa')
+  })
+
+  it('«Champu» → limpieza', () => {
+    expect(aisleOf('Champu')).toBe('limpieza')
+  })
+
+  it('«Desodorante» → limpieza', () => {
+    expect(aisleOf('Desodorante')).toBe('limpieza')
+  })
+
+  it('«Kiwi» → fruta', () => {
+    expect(aisleOf('Kiwi')).toBe('fruta')
+  })
+})
+
+describe('groupByAisle', () => {
+  it('devuelve los mismos objetos de entrada (identity)', () => {
+    const item1 = { name: 'Manzana', purchased: false }
+    const item2 = { name: 'Leche', purchased: true }
+    const items = [item1, item2]
+
+    const result = groupByAisle(items)
+
+    // El primer grupo es fruta, el primer item es item1
+    expect(result[0].aisle).toBe('fruta')
+    expect(result[0].items[0]).toBe(item1)
+    expect(result[0].items[0]).toBe(item1)
+  })
 })

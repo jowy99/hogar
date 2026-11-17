@@ -56,13 +56,18 @@ const rules: CategoryRule[] = [
       'bayeta',
       'servilleta',
       'jabon',
+      'pasta de dientes',
+      'champu',
+      'gel de ducha',
+      'desodorante',
+      'cepillo de dientes',
     ],
   },
   {
     aisle: 'congelados',
     keywords: [
       'guisantes congelados',
-      'congelad',
+      'congelad-',
       'helado',
     ],
   },
@@ -104,6 +109,8 @@ const rules: CategoryRule[] = [
       'brocoli',
       'puerro',
       'perejil',
+      'melocoton',
+      'kiwi',
     ],
   },
   {
@@ -195,19 +202,31 @@ function escapeRegex(str: string): string {
 /**
  * Comprueba si `keyword` aparece como palabra completa dentro de `text`.
  *
- * Prueba una coincidencia exacta con límites de palabra y, como fallback,
- * el mismo keyword con una 's' final para cubrir plurales en español
- * (ej. «tomate» → «Tomates»). «Panceta» no casa con «pan» porque
- * «panceta» ≠ «pan» + «s».
+ * Si `keyword` termina en `-`, actúa como prefijo: busca `\b` + raíz
+ * sin límite final (ej. «congelad-» casa con «congelados»).
+ *
+ En caso contrario, prueba una coincidencia exacta con límites de palabra
+ * y, como fallback, el mismo keyword con una 's' o 'es' final para cubrir
+ * plurales en español (ej. «tomate» → «Tomates», «limon» → «Limones»).
+ * «Panceta» no casa con «pan» porque «panceta» ≠ «pan» + «s».
  */
 function wordBoundaryMatch(text: string, keyword: string): boolean {
   const escaped = escapeRegex(keyword)
+
+  // Modo prefijo: keyword termina en '-'
+  if (keyword.endsWith('-')) {
+    const root = escaped.slice(0, -1)
+    return new RegExp(`\\b${root}`).test(text)
+  }
 
   // Coincidencia exacta con límites de palabra
   if (new RegExp(`\\b${escaped}\\b`).test(text)) return true
 
   // Fallback plural español: keyword + 's'
   if (new RegExp(`\\b${escaped}s\\b`).test(text)) return true
+
+  // Fallback plural español: keyword + 'es'
+  if (new RegExp(`\\b${escaped}es\\b`).test(text)) return true
 
   return false
 }
@@ -222,13 +241,10 @@ function wordBoundaryMatch(text: string, keyword: string): boolean {
 export function groupByAisle<
   T extends { name: string; purchased: boolean },
 >(items: T[]): { aisle: Aisle; label: string; items: T[] }[] {
-  // Copia para no mutar entrada
-  const copies = items.map(item => ({ ...item }))
-
   const result: { aisle: Aisle; label: string; items: T[] }[] = []
 
   for (const aisle of AISLE_ORDER) {
-    const aisleItems = copies.filter(
+    const aisleItems = items.filter(
       item => aisleOf(item.name) === aisle,
     )
 
