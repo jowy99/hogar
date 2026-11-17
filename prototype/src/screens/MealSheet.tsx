@@ -1,6 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { FormRow, SegmentedControl, Sheet, Stepper } from '../ui'
-import { Chip, ChipBar } from '../ui/Chip/Chip'
+import { FormRow, SegmentedControl, Sheet, Stepper, Chip, ChipBar } from '../ui'
 import type { Meal } from '../core/model'
 import { addMeal, updateMeal, useStore } from '../state/store'
 import { dayLabel, WEEK } from '../state/dates'
@@ -33,7 +32,7 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
     setRecipeId(meal?.recipeId ?? NO_RECIPE)
     setNote(meal && !meal.recipeId ? meal.title : '')
     setServings(meal?.servings ?? 4)
-    setServingsTouched(false)
+    setServingsTouched(!!meal)
     setError('')
     setKind(meal ? mealKind(meal) : 'cocinar')
     setDessertId(meal?.dessertRecipeId ?? '')
@@ -49,7 +48,7 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
   const save = () => {
     if (attendees.length === 0) { setError('Elige al menos una persona.'); return }
     const recipe = recipeId ? s.recipes.find((r) => r.id === recipeId) : undefined
-    if (kind === 'cocinar' && !recipeId) { setError('Elige una receta o escribe qué se come.'); document.getElementById(`${uid}-note`)?.focus(); return }
+    if (kind === 'cocinar' && !recipe && !note.trim()) { setError('Elige una receta o escribe qué se come.'); document.getElementById(`${uid}-note`)?.focus(); return }
     const title = kind === 'cocinar'
       ? (recipe ? recipe.name : note.trim())
       : (note.trim() || KIND_LABEL[kind])

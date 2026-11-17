@@ -114,6 +114,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
       )}
       {WEEK.map((d) => {
         const isToday = d === TODAY
+        const memberIds = s.members.map((m) => m.id)
         return (
           <GroupedSection key={d} header={`${isToday ? 'Hoy, ' : ''}${dayLabel(d)}`} today={isToday}>
             {SLOTS.map(({ slot, label }) => {
@@ -132,22 +133,23 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
               const recipe = meal.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
               const edit = () => setSheet({ meal })
               const kind = mealKind(meal)
-              const memberIds = s.members.map((m) => m.id)
-              const attendees = meal.attendees && meal.attendees.length > 0 ? meal.attendees.filter((id) => memberIds.includes(id)) : memberIds
+              const attendees = mealAttendees(meal, memberIds)
               const totalMembers = memberIds.length
-              const hasAttendees = meal.attendees && attendees.length < totalMembers
+              const hasAttendees = attendees.length < totalMembers
               const sugCount = pendingFor(meal.id, s.suggestions).length
               const mealIssues = byMeal.get(meal.id) ?? []
               const grouped = groupIssues(mealIssues, s.members)
-              let textoActual: string
+              const parts: string[] = []
               if (kind !== 'cocinar') {
-                const parts: string[] = [KIND_LABEL[kind]]
-                if (meal.dessertRecipeId) parts.push('con postre')
-                if (hasAttendees) parts.push(`${attendees.length} de ${totalMembers} comen`)
-                textoActual = parts.join(' · ')
+                parts.push(KIND_LABEL[kind])
               } else {
-                textoActual = `${meal.servings} ${meal.servings === 1 ? 'ración' : 'raciones'}${meal.recipeId ? '' : ' · Sin receta'}${sugCount > 0 ? ` · ${sugCount} ${sugCount === 1 ? 'sugerencia' : 'sugerencias'}` : ''}`
+                parts.push(`${meal.servings} ${meal.servings === 1 ? 'ración' : 'raciones'}`)
               }
+              if (kind === 'cocinar' && !meal.recipeId) parts.push('Sin receta')
+              if (meal.dessertRecipeId) parts.push('con postre')
+              if (hasAttendees) parts.push(`${attendees.length} de ${totalMembers} comen`)
+              if (sugCount > 0) parts.push(`${sugCount} ${sugCount === 1 ? 'sugerencia' : 'sugerencias'}`)
+              const textoActual = parts.join(' · ')
               return (
                 <ListRow
                   key={meal.id}
