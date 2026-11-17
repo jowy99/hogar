@@ -34,3 +34,10 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Hecho:** 224 unitarias, 18 E2E simuladas, 8 E2E contra servidor real; 84 en servidor; 38 en contratos.
 - **Bloqueado:** Propuestas de IA ( REQ-09 parcial) por Q-15: falta elegir la máquina para la IA local. Chat con cupo (REQ-17) bloqueado por Q-17: pendiente fijar precio y cupo.
 - **Acción del usuario:** probar en iPhone con `npm run paquete` y seguir `DESPLIEGUE.md`; elegir la máquina para IA local (Q-15); fijar precio y cupo del chat (Q-17).
+
+## Seguridad · 17 nov 2026
+- Auditoría PRE-DEPLOY (agente web-security-auditor, solo lectura): 1 crítica, 1 alta, 3 medias, 5 bajas. El informe completo no se guardó en `reviews/` porque la protección del auditor bloqueó la escritura; está pendiente de que el usuario decida dónde guardarlo.
+- En curso: S-01 (identidad de prueba solo con `ALLOW_TEST_IDENTITY=1`, servidor en 127.0.0.1) y S-02 (audiencia validada; `canSee` falla cerrado) como encargos `TASK-011-SEC1` y `SEC2`.
+- Pendientes para `TASK-011`: S-03 (esquema por tipo y campos inmutables para menores en `update`), S-04 (fotos PNG/HEIC con metadatos; recodificar o rechazar), S-05 (retiradas al cambiar rol o audiencia por rol), S-06 (errores 500 sin detalle de PostgreSQL), S-08 (límites de tasa y cuota), S-09 (cabeceras CSP, nosniff, HSTS), S-10 (caducidad de la copia local con datos sin cifrar, depende de Q-16).
+- Decisión de producto abierta: los perfiles con alergias (datos de salud) son visibles para todos los miembros, menores incluidos.
+- Si solo se publica la PWA en modo demo (sin `VITE_SYNC_URL`), S-01 a S-08 no aplican.
