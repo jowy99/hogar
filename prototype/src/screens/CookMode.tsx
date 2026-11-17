@@ -7,18 +7,14 @@ import './CookMode.css'
 export function CookMode({ recipe, servings, onClose }: { recipe: Recipe; servings: number; onClose: () => void }) {
   const [i, setI] = useState(0)
   const [timers, setTimers] = useState<{ id: string; label: string; endsAt: number }[]>([])
-  const prevI = useRef(i)
+  const [, setTick] = useState(0)
   const lastFocused = useRef<HTMLElement | null>(null)
 
-  // Mover foco al h2 al montar
+  // Foco al h2 al montar, liberar al desmontar
   useEffect(() => {
     lastFocused.current = document.activeElement as HTMLElement
     const h2 = document.getElementById('cook-t')
     if (h2) h2.focus()
-  }, [])
-
-  // Liberar foco al desmontar
-  useEffect(() => {
     return () => {
       if (lastFocused.current) lastFocused.current.focus()
     }
@@ -27,18 +23,30 @@ export function CookMode({ recipe, servings, onClose }: { recipe: Recipe; servin
   // Wake Lock
   useEffect(() => {
     if ('wakeLock' in navigator) {
+      let cancelled = false
       let lock: WakeLockSentinel | null = null
       const request = async () => {
-        try { lock = await navigator.wakeLock.request('screen') } catch {}
+        if (cancelled) return
+        try { lock = await navigator.wakeLock.request('screen'); if (cancelled) void lock.release() } catch {}
       }
+      const onVisibility = () => {
+        if (document.visibilityState === 'visible') request()
+      }
+      document.addEventListener('visibilitychange', onVisibility)
       request()
-      return () => { lock?.release() }
+      return () => {
+        cancelled = true
+        document.removeEventListener('visibilitychange', onVisibility)
+        lock?.release()
+      }
     }
   }, [])
 
-  // Interval para temporizadores
+  // Interval para temporizadores: solo cuando hay timers activos
   useEffect(() => {
+    if (timers.length === 0) return
     const id = setInterval(() => {
+      setTick((n) => n + 1)
       setTimers((prev) => {
         const now = Date.now()
         let changed = false
@@ -54,27 +62,12 @@ export function CookMode({ recipe, servings, onClose }: { recipe: Recipe; servin
       })
     }, 1000)
     return () => clearInterval(id)
-  }, [])
-
-  // Al cambiar de paso, añadir temporizadores del paso
-  useEffect(() => {
-    if (prevI.current !== i) {
-      prevI.current = i
-      const step = recipe.steps[i]
-      const timersForStep = stepTimers(step)
-      const newTimers = timersForStep.map((st) => ({
-        id: crypto.randomUUID(),
-        label: st.label,
-        endsAt: Date.now() + st.minutes * 60000,
-      }))
-      setTimers((prev) => [...prev, ...newTimers])
-    }
-  }, [i, recipe.steps])
+  }, [timers.length])
 
   const removeTimer = (id: string) => setTimers((prev) => prev.filter((t) => t.id !== id))
 
   const currentStep = recipe.steps[i]
-  const stepIngredients = recipe.ingredients.filter((ing: { name: string; qty: number; unit: string }) =>
+  const stepIngredients = recipe.ingredients.filter((ing) =>
     currentStep.toLowerCase().includes(ing.name.toLowerCase())
   )
 
@@ -102,7 +95,7 @@ export function CookMode({ recipe, servings, onClose }: { recipe: Recipe; servin
       <div className="cook-header">
         <IconButton icon="close" label="Salir del modo cocina" onClick={onClose} />
         <div>
-          <h2 id="cook-t">{recipe.name}</h2>
+          <h2 id="cook-t" tabIndex={-1}>{recipe.name}</h2>
           <p className="cook-paso">Paso {i + 1} de {recipe.steps.length}</p>
         </div>
       </div>
@@ -112,7 +105,7 @@ export function CookMode({ recipe, servings, onClose }: { recipe: Recipe; servin
         <div className="cook-timers">
           {timers.map((t) => (
             <div key={t.id} className={`cook-timer ${t.endsAt === 0 ? 'done' : ''}`}>
-              <span className="timer-clock">{t.endsAt === 0 ? '¡Listo!' : formatClock((t.endsAt - Date.now()) / 1000)}</span>
+              <span className="timer-label">{t.label}</span><span className="timer-clock">{t.endsAt === 0 ? '¡Listo!' : formatClock((t.endsAt - Date.now()) / 1000)}</span>
               <button type="button" aria-label={`Quitar temporizador ${t.label}`} onClick={() => removeTimer(t.id)}>Quitar</button>
             </div>
           ))}
@@ -124,8 +117,8 @@ export function CookMode({ recipe, servings, onClose }: { recipe: Recipe; servin
         <p className="cook-step" aria-live="polite">{currentStep}</p>
 
         {/* Botones de temporizador del paso */}
-        {stepTimers(currentStep).map((st) => (
-          <button key={st.label} className="cook-timer-btn" type="button" onClick={() => {
+        {stepTimers(currentStep).map((st, idx) => (
+          <button key={`${i}-${idx}`} className="cook-timer-btn" type="button" onClick={() => {
             setTimers((prev) => [...prev, { id: crypto.randomUUID(), label: st.label, endsAt: Date.now() + st.minutes * 60000 }])
           }}>
             Iniciar temporizador ({st.label})
