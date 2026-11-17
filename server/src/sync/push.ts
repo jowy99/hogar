@@ -270,7 +270,7 @@ async function processOperation(
       }
 
       const existing = await tx.query(
-        `SELECT id FROM entities WHERE id = $1 AND deleted = FALSE`,
+        `SELECT id FROM entities WHERE id = $1`,
         [entityId]
       );
       if ((existing as unknown[]).length > 0) {

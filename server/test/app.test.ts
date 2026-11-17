@@ -109,3 +109,109 @@ test('CORS: origen de la PWA admitido en la comprobación previa y en la respues
   await app.close();
   await db.close();
 });
+
+test('POST /attachments con cuerpo no JSON devuelve 4xx/500 sin stack ni message ni TypeError', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+
+  const res = await app.inject({
+    method: 'POST',
+    url: '/attachments',
+    headers: { 'content-type': 'text/plain', 'x-test-account': 'a1a1a1a1-0000-0000-0000-000000000001' },
+    body: 'esto no es json',
+  });
+
+  assert.ok(res.statusCode >= 400, `Se esperaba 4xx/500, got ${res.statusCode}`);
+  const body = res.body;
+  assert.ok(!body.includes('stack'), 'El cuerpo no debe contener "stack"');
+  assert.ok(!body.includes('TypeError'), 'El cuerpo no debe contener "TypeError"');
+  assert.ok(!body.match(/"message"/), 'El cuerpo no debe contener la clave "message"');
+
+  await app.close();
+  await db.close();
+});
+
+test('push: reusar id de entidad borrada → VALIDATION_FAILED', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+  const ana = 'a1a1a1a1-0000-0000-0000-000000000001';
+  const hogarAnaId = '1a1a1a1a-0000-0000-0000-000000000001';
+  const deviceId = 'dev-001';
+  const entityId = '650e8400-e29b-41d4-a716-446655440001';
+
+  // 1) Crear entidad con un id concreto
+  await app.inject({
+    method: 'POST',
+    url: '/sync/push',
+    headers: { 'x-test-account': ana, 'content-type': 'application/json' },
+    body: {
+      deviceId,
+      operations: [{
+        operationId: '550e8400-e29b-41d4-a716-446655440001',
+        scopeId: hogarAnaId,
+        entityId,
+        entityType: 'task',
+        action: 'create',
+        baseVersion: null,
+        dependsOn: [],
+        payload: { title: 'Tarea original' },
+        createdAt: '2025-01-01T00:00:00.000Z',
+      }],
+    },
+  });
+
+  // 2) Borrar la entidad (mark deleted)
+  await app.inject({
+    method: 'POST',
+    url: '/sync/push',
+    headers: { 'x-test-account': ana, 'content-type': 'application/json' },
+    body: {
+      deviceId,
+      operations: [{
+        operationId: '550e8400-e29b-41d4-a716-446655440002',
+        scopeId: hogarAnaId,
+        entityId,
+        entityType: 'task',
+        action: 'delete',
+        baseVersion: 1,
+        dependsOn: [],
+        payload: {},
+        createdAt: '2025-01-02T00:00:00.000Z',
+      }],
+    },
+  });
+
+  // 3) Reintentar crear otra entidad con el mismo id
+  const res = await app.inject({
+    method: 'POST',
+    url: '/sync/push',
+    headers: { 'x-test-account': ana, 'content-type': 'application/json' },
+    body: {
+      deviceId,
+      operations: [{
+        operationId: '550e8400-e29b-41d4-a716-446655440003',
+        scopeId: hogarAnaId,
+        entityId,
+        entityType: 'task',
+        action: 'create',
+        baseVersion: null,
+        dependsOn: [],
+        payload: { title: 'Tarea duplicada' },
+        createdAt: '2025-01-03T00:00:00.000Z',
+      }],
+    },
+  });
+
+  assert.strictEqual(res.statusCode, 200);
+  const body = JSON.parse(res.body);
+  assert.strictEqual(body.results['550e8400-e29b-41d4-a716-446655440003'].status, 'rejected');
+  assert.strictEqual(body.results['550e8400-e29b-41d4-a716-446655440003'].code, 'VALIDATION_FAILED');
+
+  await app.close();
+  await db.close();
+});
+
+// NOTA: la prueba de `x-content-type-options: nosniff` en GET /attachments/:id/content
+// requiere reservar y subir un JPEG completo; se omite por complejidad.

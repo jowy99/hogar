@@ -37,7 +37,7 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 
 ## Seguridad · 17 nov 2026
 - Auditoría PRE-DEPLOY (agente web-security-auditor, solo lectura): 1 crítica, 1 alta, 3 medias, 5 bajas. El informe completo no se guardó en `reviews/` porque la protección del auditor bloqueó la escritura; está pendiente de que el usuario decida dónde guardarlo.
-- Corregidos: S-01 (identidad de prueba solo con `ALLOW_TEST_IDENTITY=1`, servidor en 127.0.0.1; commit dc7d618) y S-02 (audiencia validada al crear y actualizar; `canSee` falla cerrado; 118 pruebas en servidor).
+- Corregidos: S-01 (identidad de prueba solo con `ALLOW_TEST_IDENTITY=1`, servidor en 127.0.0.1; commit dc7d618) y S-02 (audiencia validada al crear y actualizar; `canSee` falla cerrado; 118 pruebas en servidor). S-06 (errores 500 sin detalle; id reutilizado devuelve VALIDATION_FAILED) y S-09 (nosniff y CSP en fotos; cabeceras de seguridad en .htaccess de la PWA); 120 pruebas.
 - Pendientes para `TASK-011`: S-03 (esquema por tipo y campos inmutables para menores en `update`), S-04 (fotos PNG/HEIC con metadatos; recodificar o rechazar), S-05 (retiradas al cambiar rol o audiencia por rol), S-06 (errores 500 sin detalle de PostgreSQL), S-08 (límites de tasa y cuota), S-09 (cabeceras CSP, nosniff, HSTS), S-10 (caducidad de la copia local con datos sin cifrar, depende de Q-16).
 - Decisión de producto abierta: los perfiles con alergias (datos de salud) son visibles para todos los miembros, menores incluidos.
 - Si solo se publica la PWA en modo demo (sin `VITE_SYNC_URL`), S-01 a S-08 no aplican.

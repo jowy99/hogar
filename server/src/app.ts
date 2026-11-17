@@ -51,6 +51,13 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
   }
   const app = Fastify({ logger: process.env.LOG === '1', bodyLimit: MAX_SIZE });
 
+  app.setErrorHandler(async (err, request, reply) => {
+    const code = (err as { statusCode?: unknown }).statusCode
+    const status = typeof code === 'number' && code >= 400 && code < 500 ? code : 500
+    if (status >= 500) request.log.error(err)
+    await reply.status(status).send({ code: status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST' })
+  })
+
   app.decorate('db', db);
 
   // Las fotos llegan como binario; el resto de rutas sigue con JSON.
@@ -482,6 +489,8 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
       return;
     }
 
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('content-security-policy', "default-src 'none'");
     reply.type(attachment.mime);
     return attachment.bytes;
   });
