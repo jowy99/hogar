@@ -92,7 +92,10 @@ export function createHouseholdApi(opts: { baseUrl: string; fetchFn?: typeof fet
       return request(`/households/${encodeURIComponent(householdId)}/invitations`, 'POST', { role })
     },
     async invitations(householdId) {
-      return request(`/households/${encodeURIComponent(householdId)}/invitations`, 'GET')
+      type Inv = { id: string; role: string; expiresAt: string; createdBy: string }
+      const result = await request<{ invitations: Inv[] }>(`/households/${encodeURIComponent(householdId)}/invitations`, 'GET')
+      if (!result.ok) return result
+      return { ok: true, data: (result.data as { invitations: Inv[] }).invitations }
     },
     async revoke(householdId, invitationId) {
       return request(`/households/${encodeURIComponent(householdId)}/invitations/${encodeURIComponent(invitationId)}`, 'DELETE')

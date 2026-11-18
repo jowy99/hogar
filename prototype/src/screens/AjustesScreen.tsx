@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Banner, GroupedSection, LargeTitleHeader, ListRow, SegmentedControl, Sheet, TextButton, areaStyle } from '../ui'
 import './columns.css'
-import { REMOTE, useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
+import { HOUSEHOLD, REMOTE, useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
 import { TODAY } from '../state/dates'
 import { readSession } from '../state/auth'
 import { signOut } from '../state/authProvider'
 import { PerfilScreen } from './PerfilScreen'
+import { HouseholdSection } from './HouseholdSection'
 
 const profileFromHash = () => {
   const m = location.hash.match(/^#ajustes\/perfil\/(.+)$/)
@@ -72,7 +73,7 @@ export function AjustesScreen() {
 
   return (
     <>
-      <LargeTitleHeader eyebrow="Hogar Ana" title="Ajustes" />
+      <LargeTitleHeader eyebrow={HOUSEHOLD.name} title="Ajustes" />
 
       {s.sync.conflicts.map((c) => (
         <Banner key={c.operation.operationId} tone="warn" actions={<>
@@ -96,6 +97,8 @@ export function AjustesScreen() {
           void signOut().then(() => location.reload())
         }} />
       </GroupedSection>
+
+      <HouseholdSection />
 
       <div className="cols-2">
         <GroupedSection header="Comensales" area="menu">

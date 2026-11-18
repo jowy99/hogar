@@ -41,3 +41,6 @@
   .auth-areas li{display:flex;align-items:center;gap:var(--sp-3)}
   .auth-areas li::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
 }
+
+/* Enlace de invitación en Ajustes: puede ser largo y no debe desbordar a 320 px. */
+.hlink{overflow-wrap:anywhere;word-break:break-all}

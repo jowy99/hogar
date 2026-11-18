@@ -137,3 +137,12 @@ describe('createHouseholdApi', () => {
     expect(calls[0].url).toBe(`${BASE_URL}/households/a%2Fb/members`)
   })
 })
+
+describe('invitations', () => {
+  it('devuelve la lista que viene dentro de { invitations }', async () => {
+    const list = [{ id: 'i1', role: 'adult', expiresAt: '2026-11-25T10:00:00.000Z', createdBy: 'a1' }]
+    const fetchFn = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ invitations: list }), { status: 200 }))
+    const api = createHouseholdApi({ baseUrl: 'https://api.test', fetchFn })
+    expect(await api.invitations('h1')).toEqual({ ok: true, data: list })
+  })
+})

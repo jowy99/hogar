@@ -34,12 +34,14 @@ test('una cuenta nueva crea su hogar e invita a otra persona, que se une desde e
   await expect(marta.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
   await expect(marta.getByRole('button', { name: new RegExp(nombreHogar) }).first()).toBeVisible()
 
-  // Invitación (la pantalla de invitar llega en otro bloque; aquí, con la sesión de Marta).
+  // Invitación desde Ajustes.
   const hogar = JSON.parse(await marta.evaluate(() => localStorage.getItem('hogar') ?? '{}')) as { id: string }
-  const inv = await marta.request.post(`${API}/households/${hogar.id}/invitations`, { headers: { origin: APP_REAL }, data: { role: 'adult' } })
-  expect(inv.status()).toBe(201)
-  const { url } = await inv.json() as { url: string }
+  await marta.getByRole('button', { name: /Abrir ajustes/ }).first().click()
+  await expect(marta.getByText('Marta (tú)')).toBeVisible()
+  await marta.getByRole('button', { name: 'Invitar a alguien' }).click()
+  const url = (await marta.locator('[role="status"] code').textContent()) ?? ''
   expect(url).toContain(`${APP_REAL}/#invitacion=`)
+  await expect(marta.getByText('Invitación como adulto')).toBeVisible()
 
   // Pablo: abre el enlace, se da de alta y se une.
   const pablo = await (await browser.newContext()).newPage()
@@ -51,6 +53,11 @@ test('una cuenta nueva crea su hogar e invita a otra persona, que se une desde e
   await expect(pablo.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible()
   await expect(pablo.getByRole('button', { name: new RegExp(nombreHogar) }).first()).toBeVisible()
   expect(await pablo.evaluate(() => location.hash)).not.toContain('invitacion')
+
+  // Marta ve a Pablo en Ajustes; la invitación usada ya no está pendiente.
+  await marta.reload()
+  await expect(marta.getByRole('button', { name: 'Pablo Adulto' })).toBeVisible()
+  await expect(marta.getByText('Invitación como adulto')).toHaveCount(0)
 
   // Los dos aparecen como miembros.
   const members = await (await pablo.request.get(`${API}/households/${hogar.id}/members`)).json() as { members: { name: string; role: string }[] }
