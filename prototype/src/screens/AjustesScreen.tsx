@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Banner, GroupedSection, LargeTitleHeader, ListRow, SegmentedControl, Sheet, TextButton, areaStyle } from '../ui'
 import './columns.css'
-import { useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
+import { REMOTE, useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
 import { TODAY } from '../state/dates'
@@ -90,7 +90,11 @@ export function AjustesScreen() {
 
       <GroupedSection header="Cuenta" area="ajustes">
         <ListRow title={session?.name ?? 'Cuenta de prueba'} subtitle={session?.email ?? 'Sin sesión'} />
-        <ListRow title={<span className="danger-text">Cerrar sesión</span>} onClick={() => { void signOut().then(() => location.reload()) }} />
+        <ListRow title={<span className="danger-text">Cerrar sesión</span>} onClick={() => {
+          const n = s.sync.pending
+          if (REMOTE && n > 0 && !confirm(`Hay ${n === 1 ? '1 cambio' : `${n} cambios`} sin enviar. Si cierras la sesión ahora se perderán. ¿Cerrar igualmente?`)) return
+          void signOut().then(() => location.reload())
+        }} />
       </GroupedSection>
 
       <div className="cols-2">

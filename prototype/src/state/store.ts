@@ -5,6 +5,9 @@ import { TODAY } from './dates'
 import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
 import { getAllEntities } from '../core/fixtures'
 import { HOGAR_ANA_ID, MEMBER_IDS } from '../core/ids'
+import { setDatabaseName } from '../core/storage/db'
+import { localDbName, readActiveHousehold } from './household'
+import { createHouseholdApi } from './householdApi'
 import * as repo from '../core/storage/repo'
 import { openDb } from '../core/storage/db'
 import * as engine from '../core/sync/engine'
@@ -22,7 +25,6 @@ import { canSeeEvent, type AudienceMember, type HouseholdRole } from '../core/au
 import { acceptOutcome, newSuggestion, respond } from '../core/suggestions'
 import { canConfirmSwap, occurrences, type Occurrence } from '../core/routines'
 
-const SCOPE = HOGAR_ANA_ID
 const DEVICE_KEY = 'organizador-device-id'
 
 /** Cuenta de este dispositivo: la de prueba si se fija por entorno; si no, la de la sesión; si no, la ficticia de Ana. */
@@ -31,15 +33,25 @@ export const ME = import.meta.env.VITE_TEST_ACCOUNT ?? readSession()?.accountId 
 /** Con VITE_SYNC_URL se usa el servidor real; sin ella, el simulado en memoria (pruebas y demo). */
 const SYNC_URL = import.meta.env.VITE_SYNC_URL
 export const REMOTE = !!SYNC_URL
+
+/** Hogar en uso. Con servidor real y sesión, el elegido en este dispositivo (CON-07); si no, el de la demo. */
+const ACTIVE = REMOTE ? readActiveHousehold() : null
+const SCOPE = ACTIVE?.id ?? HOGAR_ANA_ID
+export const HOUSEHOLD = { id: SCOPE, name: ACTIVE?.name ?? 'Hogar Ana', role: ACTIVE?.role ?? 'admin', real: !!ACTIVE }
+if (ACTIVE) setDatabaseName(localDbName(ME, SCOPE))
+/** Con servidor real solo se sincroniza con la cuenta de prueba o con sesión y hogar elegido. */
+const CAN_SYNC = !REMOTE || !!import.meta.env.VITE_TEST_ACCOUNT || (!!readSession() && !!ACTIVE)
+const householdApi = ACTIVE && SYNC_URL ? createHouseholdApi({ baseUrl: SYNC_URL }) : null
 const http = SYNC_URL
   ? createHttpAdapter({ baseUrl: SYNC_URL, testAccount: import.meta.env.VITE_TEST_ACCOUNT })
   : null
 const adapter: SyncAdapter = http ?? fakeAdapter
 const photoStore = { listPending: repo.pendingPhotos, getBlob: repo.getPhoto, setStatus: repo.setPhotoStatus }
 
-/** En modo real, solo los miembros son locales; el resto llega del servidor. */
+/** En modo real, solo los miembros son locales; el resto llega del servidor. Con un hogar real, ni eso: los miembros vienen de CON-07. */
 const DEMO_MONDAY = '2026-11-09'
 const seedEntities = () => {
+  if (ACTIVE) return []
   const all = REMOTE ? getAllEntities().filter((e) => e.type === 'member') : getAllEntities()
   return shiftDates(all, daysBetween(DEMO_MONDAY, mondayOf(TODAY)))
 }
@@ -117,12 +129,12 @@ export async function initStore(): Promise<void> {
       for (const e of await repo.list(type)) setEntity(e)
     }
     engine.subscribe((sync) => emit({ sync: { ...sync, online: navigator.onLine } }))
-    const onNet = () => { emit({ sync: { ...state.sync, online: navigator.onLine } }); if (navigator.onLine) void syncNow() }
+    const onNet = () => { emit({ sync: { ...state.sync, online: navigator.onLine } }); if (navigator.onLine && CAN_SYNC) void syncNow() }
     window.addEventListener('online', onNet)
     window.addEventListener('offline', onNet)
     await reload()
     emit({ ready: true })
-    if (REMOTE && navigator.onLine) void syncNow()
+    if (REMOTE && CAN_SYNC && navigator.onLine) void syncNow()
   } catch (e) {
     emit({ ready: true, error: e instanceof Error ? e.message : 'No se pudieron abrir los datos locales.' })
   }
@@ -316,7 +328,19 @@ export const syncNow = () => run(async () => {
   if (result === 'ok') emit({ accessRevoked: false, copyExpired: false })
   // Las fotos van después del push: su receta tiene que existir ya en el servidor.
   if (http && result === 'ok') await uploadPendingPhotos(http, photoStore, SCOPE)
+  if (ACTIVE && result === 'ok') await refreshMembers()
 })
+
+const ROLE_TO_LOCAL = { admin: 'admin', adult: 'adulto', minor: 'menor' } as const
+/** Miembros del hogar real (CON-07), guardados en local para verlos sin red. */
+async function refreshMembers(): Promise<void> {
+  if (!householdApi) return
+  const r = await householdApi.members(SCOPE)
+  if (!r.ok) return
+  const members: Member[] = r.data.map((m) => ({ id: m.accountId, name: m.name, initial: (m.name.trim()[0] ?? '?').toUpperCase(), role: ROLE_TO_LOCAL[m.role] }))
+  await repo.replaceType('member', members.map((data) => ({ type: 'member' as const, data })))
+  await reload()
+}
 export const simulateConflictOnNextSync = (entityId: string) => forceConflictFor(entityId)
 
 /** Resuelve un conflicto: «mine» reenvía mi versión sobre la del servidor; «theirs» adopta la del servidor. */

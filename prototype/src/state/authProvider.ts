@@ -1,4 +1,5 @@
-import { createMockAuth, clearSession, type AuthProvider } from './auth'
+import { createMockAuth, clearSession, readSession, type AuthProvider } from './auth'
+import { clearActiveHousehold, deleteLocalData } from './household'
 import { createHttpAuth } from './authHttp'
 
 const SYNC_URL = import.meta.env.VITE_SYNC_URL
@@ -16,6 +17,10 @@ export async function signOut(): Promise<void> {
     } catch {
       // sin red: la cookie caducará sola
     }
+    // El dispositivo puede ser compartido: se borran los datos locales de esta cuenta.
+    const accountId = readSession()?.accountId
+    if (accountId) await deleteLocalData(accountId)
+    clearActiveHousehold()
   }
   clearSession()
 }

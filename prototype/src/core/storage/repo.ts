@@ -209,6 +209,17 @@ export async function removeOps(ids: string[]): Promise<void> {
   await tx.done;
 }
 
+/** Sustituye todas las entidades de un tipo por las dadas, sin operaciones: proyección local de datos que manda el servidor (miembros). */
+export async function replaceType(type: EntityType, entities: Entity[]): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction('entities', 'readwrite');
+  tx.done.catch(() => undefined);
+  const store = tx.objectStore('entities');
+  for (const key of await store.index('type').getAllKeys(type)) await store.delete(key);
+  for (const e of entities) await store.put(e);
+  await tx.done;
+}
+
 // ── Reset ────────────────────────────────────────────────────────────────────
 
 /** Borra todas las stores y cierra la conexión. */

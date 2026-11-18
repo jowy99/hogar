@@ -26,6 +26,7 @@ test-results/
 playwright-report/
 dist-e2e/
 dist-e2e-servidor/
+dist-e2e-real/
 organizador-hogar.zip
 dist-ver/
 dist-ver/

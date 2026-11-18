@@ -3,7 +3,10 @@ import { HomeButton, HomeContext, Sidebar, TabBar, UpdatePill, type NavItem } fr
 import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
 import './App.css'
-import { syncNow, useStore } from './state/store'
+import { HOUSEHOLD, REMOTE, syncNow, useStore } from './state/store'
+import { readActiveHousehold } from './state/household'
+import { signOut } from './state/authProvider'
+import { HouseholdSetup } from './screens/HouseholdSetup'
 import { readSession, clearSession } from './state/auth'
 import { AuthScreen } from './screens/AuthScreen'
 import { LockedScreen } from './screens/LockedScreen'
@@ -43,7 +46,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const caducada = () => { clearSession(); location.reload() }
+    // Solo si había sesión: sin ella, un 401 es lo esperado y recargar crearía un bucle.
+    const caducada = () => { if (!readSession()) return; clearSession(); location.reload() }
     globalThis.addEventListener('sesion-caducada', caducada)
     return () => globalThis.removeEventListener('sesion-caducada', caducada)
   }, [])
@@ -55,16 +59,20 @@ export default function App() {
 
   const needsLogin = !session && !import.meta.env.VITE_TEST_ACCOUNT
   if (needsLogin) return <AuthScreen onSignedIn={() => location.reload()} />
+  // Con servidor real, una cuenta sin hogar elegido crea uno o se une con una invitación (CON-07).
+  if (REMOTE && session && !import.meta.env.VITE_TEST_ACCOUNT && !readActiveHousehold()) {
+    return <HouseholdSetup onReady={() => location.reload()} onSignOut={() => { void signOut().then(() => location.reload()) }} />
+  }
 
   if (!s.ready) return <div className="app" aria-busy="true" />
 
   const syncText = !s.sync.online ? 'Sin conexión' : s.sync.pending ? `${s.sync.pending} sin enviar` : 'Al día'
-  const home = { household: 'Hogar Ana', initial: 'A', status: syncText, offline: !s.sync.online, current: tab === 'ajustes', onOpen: () => go('ajustes') }
+  const home = { household: HOUSEHOLD.name, initial: (HOUSEHOLD.name.trim()[0] ?? 'H').toUpperCase(), status: syncText, offline: !s.sync.online, current: tab === 'ajustes', onOpen: () => go('ajustes') }
 
   return (
     <HomeContext.Provider value={home}>
     <div className="app shell">
-      <Sidebar title="Hogar Ana" items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
+      <Sidebar title={HOUSEHOLD.name} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
       <main className="content">
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
         {s.accessRevoked || s.copyExpired ? (

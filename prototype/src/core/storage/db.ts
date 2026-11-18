@@ -3,6 +3,12 @@ import { isUuid, MEMBER_IDS, remapIds } from '../ids';
 import { fromLegacyAudience } from '../audience';
 
 const DB_NAME = 'organizador';
+let dbName = DB_NAME;
+
+/** Con servidor real, cada cuenta y hogar tiene su propia base local: otra cuenta en el mismo dispositivo no ve estos datos. */
+export function setDatabaseName(name: string): void {
+  dbName = name;
+}
 /** v1: ids legibles ('task-lunes-1'). v2: UUID como pide el contrato (CON-02). v3: audiencia de eventos como objeto (audience.json). */
 const DB_VERSION = 3;
 
@@ -13,7 +19,7 @@ type UpgradeTx = IDBPTransaction<unknown, StoreName[], 'versionchange'>;
 
 /** Abre (o crea) la base de datos `organizador` con todas las stores. */
 export async function openDb(): Promise<IDBPDatabase> {
-  const db: IDBPDatabase = await openDB(DB_NAME, DB_VERSION, {
+  const db: IDBPDatabase = await openDB(dbName, DB_VERSION, {
     async upgrade(db, oldVersion, _newVersion, tx) {
       // Entidades: key = id, index por type y recipeId (para attachments)
       if (!db.objectStoreNames.contains('entities')) {

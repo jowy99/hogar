@@ -50,7 +50,7 @@ export function AuthScreen({ provider, onSignedIn }: { provider?: AuthProvider; 
 
 interface Common { auth: AuthProvider; email: string; setEmail: (v: string) => void }
 
-function Field({ label, error, hint, children, id }: { label: string; error?: string | null; hint?: ReactNode; children: ReactNode; id: string }) {
+export function Field({ label, error, hint, children, id }: { label: string; error?: string | null; hint?: ReactNode; children: ReactNode; id: string }) {
   return (
     <div className="afield">
       <label htmlFor={id}>{label}</label>
