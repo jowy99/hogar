@@ -8,15 +8,18 @@ import { registerAuth } from '../src/auth/routes.ts';
 import { createMemoryMailer } from '../src/auth/mailer.ts';
 import { createLimiter } from '../src/auth/rateLimit.ts';
 import type { IdTokenVerifier } from '../src/auth/oidc.ts';
+import { createHash } from 'node:crypto';
 import { checkCode, createAccount, createSession, saveCode } from '../src/auth/store.ts';
 import { hashPassword, hmacCode } from '../src/auth/crypto.ts';
 
 const PASSWORD = 'una frase larga y segura';
 const ORIGIN = 'http://localhost:5173';
 
+/** Token ficticio «tipo:nonce»: el verificador de prueba devuelve el nonce que lleva dentro. */
 const google: IdTokenVerifier = async (t) => {
-  if (t === 'bueno') return { subject: 'g-1', email: 'ana@ejemplo.es', emailVerified: true, name: 'Ana' };
-  if (t === 'sin-verificar') return { subject: 'g-2', email: 'leo@ejemplo.es', emailVerified: false };
+  const [kind, nonce] = t.split(':');
+  if (kind === 'bueno') return { subject: 'g-1', email: 'ana@ejemplo.es', emailVerified: true, name: 'Ana', nonce };
+  if (kind === 'sin-verificar') return { subject: 'g-2', email: 'leo@ejemplo.es', emailVerified: false, nonce };
   throw new Error('INVALID_TOKEN');
 };
 
@@ -33,7 +36,13 @@ async function setup() {
     app.inject({ method: 'POST', url, payload: payload as object, headers: cookie ? { cookie: `sid=${cookie}` } : {} });
   const session = (cookie?: string) => app.inject({ method: 'GET', url: '/auth/session', headers: cookie ? { cookie: `sid=${cookie}` } : {} });
   const close = async () => { await app.close(); await db.close(); };
-  return { db, mailer, app, post, session, close };
+  /** Entrada con Google como la hace la app: pide nonce, el proveedor lo mete en el token y se envía con la cookie. */
+  const oauthGoogle = async (kind: string) => {
+    const n = await app.inject({ method: 'POST', url: '/auth/oauth/nonce' });
+    const nonce = JSON.parse(n.body).nonce as string;
+    return app.inject({ method: 'POST', url: '/auth/oauth/google', payload: { idToken: `${kind}:${nonce}` }, headers: { cookie: `oidc_nonce=${nonce}` } });
+  };
+  return { db, mailer, app, post, session, close, oauthGoogle };
 }
 
 const setCookie = (res: { headers: Record<string, unknown> }) => String(res.headers['set-cookie'] ?? '');
@@ -164,14 +173,14 @@ test('código: tras 5 intentos fallidos el código bueno ya no vale', async () =
 
 test('Google: crea la cuenta, la reutiliza y rechaza tokens malos o sin verificar', async () => {
   const t = await setup();
-  const first = await t.post('/auth/oauth/google', { idToken: 'bueno' });
+  const first = await t.oauthGoogle('bueno');
   assert.equal(first.statusCode, 200);
   assert.equal(body(first).created, true);
-  const second = await t.post('/auth/oauth/google', { idToken: 'bueno' });
+  const second = await t.oauthGoogle('bueno');
   assert.equal(body(second).created, false);
   assert.equal(body(second).account.id, body(first).account.id);
   for (const idToken of ['malo', 'sin-verificar']) {
-    const res = await t.post('/auth/oauth/google', { idToken });
+    const res = await t.oauthGoogle(idToken);
     assert.equal(res.statusCode, 401);
     assert.equal(body(res).code, 'INVALID_TOKEN');
   }
@@ -185,7 +194,7 @@ test('cuenta antigua sin verificar: Google o un código de entrada anulan la con
     const { token } = await createSession(t.db, { accountId: legacy.id, ttlMs: 60_000 });
     let res;
     if (via === 'google') {
-      res = await t.post('/auth/oauth/google', { idToken: 'bueno' });
+      res = await t.oauthGoogle('bueno');
     } else {
       await t.post('/auth/code/request', { email: 'ana@ejemplo.es' });
       res = await t.post('/auth/code/verify', { email: 'ana@ejemplo.es', code: lastCode(t.mailer) });
@@ -196,6 +205,31 @@ test('cuenta antigua sin verificar: Google o un código de entrada anulan la con
     assert.equal((await t.session(token)).statusCode, 401, `${via}: la sesión previa queda revocada`);
     await t.close();
   }
+});
+
+test('Google: sin nonce, con otro nonce o reutilizando el token → INVALID_TOKEN; la cookie de sesión convive con la del nonce', async () => {
+  const t = await setup();
+  const n = await t.app.inject({ method: 'POST', url: '/auth/oauth/nonce' });
+  const nonce = body(n).nonce as string;
+  assert.match(setCookie(n), /oidc_nonce=[^;]+; Path=\/auth\/oauth; HttpOnly; SameSite=Lax; Max-Age=600; Secure/);
+  const google = (idToken: string, cookie?: string) =>
+    t.app.inject({ method: 'POST', url: '/auth/oauth/google', payload: { idToken }, headers: cookie ? { cookie } : {} });
+
+  assert.equal((await google('bueno')).statusCode, 401, 'token sin nonce ni cookie');
+  assert.equal((await google(`bueno:${nonce}`)).statusCode, 401, 'token de otro navegador: sin la cookie');
+  assert.equal((await google('bueno:otro', `oidc_nonce=${nonce}`)).statusCode, 401, 'nonce distinto');
+
+  const ok = await google(`bueno:${nonce}`, `oidc_nonce=${nonce}`);
+  assert.equal(ok.statusCode, 200);
+  const cookies = ([] as string[]).concat(ok.headers['set-cookie'] as string | string[]);
+  assert.ok(cookies.some((c) => c.startsWith('sid=') && c.length > 10), 'abre sesión');
+  assert.ok(cookies.some((c) => c.startsWith('oidc_nonce=;')), 'borra el nonce');
+
+  // El hash SHA-256 en hexadecimal (Apple en apps nativas) también vale.
+  const n2 = body(await t.app.inject({ method: 'POST', url: '/auth/oauth/nonce' })).nonce as string;
+  const hashed = createHash('sha256').update(n2).digest('hex');
+  assert.equal((await google(`bueno:${hashed}`, `oidc_nonce=${n2}`)).statusCode, 200);
+  await t.close();
 });
 
 test('Apple sin configurar: 503 PROVIDER_DISABLED', async () => {

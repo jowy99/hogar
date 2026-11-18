@@ -3,6 +3,7 @@
  * Las respuestas de error no revelan si una cuenta existe.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { DUMMY_HASH, generateCode, hashPassword, hmacCode, verifyPassword } from './crypto.ts'
 import { createLimiter, LIMITS, type Limiter } from './rateLimit.ts'
 import {
@@ -16,6 +17,9 @@ import { codeOk, emailOk, nameOk, normalizeEmail, passwordOk } from './validate.
 type Db = { query: (text: string, params?: unknown[]) => Promise<unknown[]> }
 
 export const SESSION_COOKIE = 'sid'
+/** Nonce de un solo uso para Google y Apple (R-0001 F-0005): ata el token del proveedor a este navegador. */
+export const NONCE_COOKIE = 'oidc_nonce'
+const NONCE_TTL_SEC = 600
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const CODE_TTL_MS = 10 * 60 * 1000
 const RESET_TTL_MS = 60 * 60 * 1000
@@ -185,13 +189,34 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
     return reply.send({ account: publicAccount({ ...account, emailVerified: true }) })
   })
 
+  // La app pide un nonce, se lo pasa al proveedor y el token vuelve con él; el servidor lo compara con la cookie.
+  // Un token robado o reenviado desde otro navegador no trae la cookie correspondiente.
+  app.post('/auth/oauth/nonce', async (request, reply) => {
+    const ip = perIp.hit(`ip:${request.ip}`)
+    if (!ip.allowed) return limited(reply, ip.retryAfterSec)
+    const nonce = randomBytes(32).toString('base64url')
+    reply.header('set-cookie', `${NONCE_COOKIE}=${nonce}; Path=/auth/oauth; HttpOnly; SameSite=Lax; Max-Age=${NONCE_TTL_SEC}${secureCookie ? '; Secure' : ''}`)
+    return reply.send({ nonce })
+  })
+
+  /** Google devuelve el nonce tal cual; Apple en apps nativas, su SHA-256 en hexadecimal. */
+  const nonceMatches = (expected: string, got: string | undefined) => {
+    if (!got) return false
+    const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
+    return same(got, expected) || same(got, createHash('sha256').update(expected).digest('hex'))
+  }
+
   const oauth = (provider: 'google' | 'apple') => async (request: FastifyRequest, reply: FastifyReply) => {
     const verify = provider === 'google' ? deps.google : deps.apple
     if (!verify) return reply.status(503).send({ code: 'PROVIDER_DISABLED' })
     const b = body(request)
     if (typeof b.idToken !== 'string' || b.idToken.length > 8192) return reply.status(401).send({ code: 'INVALID_TOKEN' })
+    const expectedNonce = readCookie(request.headers.cookie, NONCE_COOKIE)
+    // De un solo uso: se borra pase lo que pase.
+    reply.header('set-cookie', `${NONCE_COOKIE}=; Path=/auth/oauth; HttpOnly; SameSite=Lax; Max-Age=0${secureCookie ? '; Secure' : ''}`)
     let id
     try { id = await verify(b.idToken) } catch { return reply.status(401).send({ code: 'INVALID_TOKEN' }) }
+    if (!expectedNonce || !nonceMatches(expectedNonce, id.nonce)) return reply.status(401).send({ code: 'INVALID_TOKEN' })
     const email = normalizeEmail(id.email)
     if (!id.emailVerified || !emailOk(email)) return reply.status(401).send({ code: 'INVALID_TOKEN' })
 

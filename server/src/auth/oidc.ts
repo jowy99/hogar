@@ -7,6 +7,8 @@ export interface VerifiedIdentity {
   email: string;
   emailVerified: boolean;
   name?: string;
+  /** Claim `nonce` del token, si lo trae (F-0005). */
+  nonce?: string;
 }
 
 export type IdTokenVerifier = (idToken: string) => Promise<VerifiedIdentity>;
@@ -38,7 +40,8 @@ export function createVerifier(
       const emailVerified = payload.email_verified === true || payload.email_verified === 'true';
       const name = typeof payload.name === 'string' ? payload.name : undefined;
 
-      return { subject: sub, email, emailVerified, name };
+      const nonce = typeof payload.nonce === 'string' ? payload.nonce : undefined;
+      return { subject: sub, email, emailVerified, name, nonce };
     } catch {
       throw new Error('INVALID_TOKEN');
     }

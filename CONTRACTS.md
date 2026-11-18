@@ -48,7 +48,8 @@ Acceso propio en el servidor. La app y el servidor se publican en el mismo domin
 | `POST /auth/login` | `{ email, password }` | `200` `{ account }` + cookie | `INVALID_CREDENTIALS` (siempre el mismo, exista o no la cuenta), `RATE_LIMITED` |
 | `POST /auth/code/request` | `{ email }` | `202` siempre (no revela si la cuenta existe); código de entrada | `VALIDATION_FAILED`, `RATE_LIMITED` |
 | `POST /auth/code/verify` | `{ email, code, purpose: 'login' \| 'verify' }` | `200` `{ account }` + cookie. Con `verify` se crea la cuenta (verificada) con el nombre y la contraseña del registro ligados a ese código | `INVALID_CODE` (incorrecto, caducado o agotado: el mismo), `RATE_LIMITED` |
-| `POST /auth/oauth/google` | `{ idToken }` | `200` `{ account, created }` + cookie | `INVALID_TOKEN`, `PROVIDER_DISABLED` (sin `GOOGLE_CLIENT_ID`) |
+| `POST /auth/oauth/nonce` | — | `200` `{ nonce }` + cookie `oidc_nonce` (HttpOnly, 10 min, `Path=/auth/oauth`) | `RATE_LIMITED` |
+| `POST /auth/oauth/google` | `{ idToken }`; el token debe traer el `nonce` emitido (o su SHA-256 en hex) y la petición, la cookie `oidc_nonce`, que se borra al usarla (F-0005) | `200` `{ account, created }` + cookie | `INVALID_TOKEN`, `PROVIDER_DISABLED` (sin `GOOGLE_CLIENT_ID`) |
 | `POST /auth/oauth/apple` | `{ idToken, name? }` | igual | `INVALID_TOKEN`, `PROVIDER_DISABLED` (sin `APPLE_CLIENT_ID`) |
 | `POST /auth/password/forgot` | `{ email }` | `202` siempre | `VALIDATION_FAILED`, `RATE_LIMITED` |
 | `POST /auth/password/reset` | `{ token, password }` | `200` `{ account }` + cookie; cierra las demás sesiones | `INVALID_TOKEN`, `VALIDATION_FAILED` |
