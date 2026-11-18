@@ -29,7 +29,8 @@ interface MembershipRow {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/heic'] as const;
+/** Solo JPEG: la app recomprime todas las fotos y así el servidor puede limpiar sus metadatos (S-04, decisión del 18-11-2026). */
+const ALLOWED_MIMES = ['image/jpeg'] as const;
 const MAX_SIZE = 5242880;
 
 /** Rol de la cuenta en el hogar, o null si no es miembro. */
@@ -70,7 +71,7 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
   app.decorate('db', db);
 
   // Las fotos llegan como binario; el resto de rutas sigue con JSON.
-  app.addContentTypeParser(['image/jpeg', 'image/png', 'image/heic'], { parseAs: 'buffer' }, (_req, body, done) => {
+  app.addContentTypeParser(['image/jpeg'], { parseAs: 'buffer' }, (_req, body, done) => {
     done(null, body);
   });
 
@@ -410,17 +411,6 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     // Validate file signature
     if (attachment.mime === 'image/jpeg') {
       if (body.length < 4 || body[0] !== 0xFF || body[1] !== 0xD8 || body[2] !== 0xFF) {
-        await reply.status(400).send({ code: 'VALIDATION_FAILED' });
-        return;
-      }
-    } else if (attachment.mime === 'image/png') {
-      const PNG_SIG = Buffer.from([0x89, 0x50, 0x4E, 0x47]);
-      if (body.length < 4 || !body.subarray(0, 4).equals(PNG_SIG)) {
-        await reply.status(400).send({ code: 'VALIDATION_FAILED' });
-        return;
-      }
-    } else if (attachment.mime === 'image/heic') {
-      if (body.length < 8 || !Buffer.from('ftyp').equals(body.subarray(4, 8))) {
         await reply.status(400).send({ code: 'VALIDATION_FAILED' });
         return;
       }

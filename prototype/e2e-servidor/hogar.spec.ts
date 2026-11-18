@@ -24,7 +24,8 @@ test('una cuenta nueva crea su hogar e invita a otra persona, que se une desde e
   const nombreHogar = `Casa de prueba ${Date.now() % 100000}`
 
   // Marta: alta, hogar nuevo.
-  const marta = await (await browser.newContext()).newPage()
+  const martaCtx = await browser.newContext()
+  const marta = await martaCtx.newPage()
   await marta.goto(APP_REAL)
   await signUp(marta, 'Marta', unique('marta'))
   await expect(marta.getByRole('heading', { name: 'Tu hogar' })).toBeVisible()
@@ -44,7 +45,8 @@ test('una cuenta nueva crea su hogar e invita a otra persona, que se une desde e
   await expect(marta.getByText('Invitación como adulto')).toBeVisible()
 
   // Pablo: abre el enlace, se da de alta y se une.
-  const pablo = await (await browser.newContext()).newPage()
+  const pabloCtx = await browser.newContext()
+  const pablo = await pabloCtx.newPage()
   await pablo.goto(url)
   await signUp(pablo, 'Pablo', unique('pablo'))
   await expect(pablo.getByRole('heading', { name: `Unirte a ${nombreHogar}` })).toBeVisible()
@@ -69,4 +71,6 @@ test('una cuenta nueva crea su hogar e invita a otra persona, que se une desde e
   await expect(pablo.getByRole('heading', { name: 'Entra en tu hogar' })).toBeVisible()
   const dbs = await pablo.evaluate(async () => (await indexedDB.databases()).map((d) => d.name ?? ''))
   expect(dbs.filter((n) => n.startsWith('organizador-'))).toEqual([])
+  await martaCtx.close()
+  await pabloCtx.close()
 })

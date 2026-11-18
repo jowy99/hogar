@@ -215,3 +215,19 @@ test('push: reusar id de entidad borrada → VALIDATION_FAILED', async () => {
 
 // NOTA: la prueba de `x-content-type-options: nosniff` en GET /attachments/:id/content
 // requiere reservar y subir un JPEG completo; se omite por complejidad.
+
+test('reservar una foto PNG o HEIC se rechaza: el contrato solo admite JPEG (S-04)', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+  for (const mime of ['image/png', 'image/heic']) {
+    const res = await app.inject({
+      method: 'POST', url: '/attachments',
+      headers: { 'x-test-account': 'a1a1a1a1-0000-0000-0000-000000000001' },
+      payload: { attachmentId: crypto.randomUUID(), householdId: '1a1a1a1a-0000-0000-0000-000000000001', recipeId: crypto.randomUUID(), mime, size: 100 },
+    });
+    assert.strictEqual(res.statusCode, 400, mime);
+  }
+  await app.close();
+  await db.close();
+});
