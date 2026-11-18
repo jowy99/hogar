@@ -5,6 +5,7 @@ import { getPull, type PullResponse } from './sync/pull.ts';
 import type { Role } from './access.ts';
 import { canSee, canWrite } from './access.ts';
 import { stripJpegMetadata } from './attachments/strip.ts';
+import { accountFromSession, registerAuth, type AuthDeps } from './auth/routes.ts';
 
 export interface DB {
   query(text: string, params?: unknown[]): Promise<unknown[]>;
@@ -42,12 +43,15 @@ async function memberRole(db: DB, accountId: string, householdId: string): Promi
 /** Orígenes de la PWA admitidos por CORS: CORS_ORIGINS separados por comas o los de desarrollo. */
 const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'];
 
-export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentity = process.env.ALLOW_TEST_IDENTITY === '1' }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[]; allowTestIdentity?: boolean }): FastifyInstance {
+export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentity = process.env.ALLOW_TEST_IDENTITY === '1', auth }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[]; allowTestIdentity?: boolean; auth?: Omit<AuthDeps, 'db'> }): FastifyInstance {
   const allowedOrigins = new Set(
     corsOrigins ?? (process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()) : DEFAULT_ORIGINS),
   );
-  if (!allowTestIdentity || process.env.NODE_ENV === 'production') {
-    throw new Error('Identidad de prueba desactivada: arranca con ALLOW_TEST_IDENTITY=1 solo en local (proveedor de identidad pendiente, DEC-06).');
+  if (allowTestIdentity && process.env.NODE_ENV === 'production') {
+    throw new Error('La identidad de prueba (ALLOW_TEST_IDENTITY) no se admite en producción.');
+  }
+  if (!allowTestIdentity && !auth) {
+    throw new Error('Sin acceso configurado: pasa la configuración de acceso (CON-06) o ALLOW_TEST_IDENTITY=1 solo en local.');
   }
   const app = Fastify({ logger: process.env.LOG === '1', bodyLimit: MAX_SIZE });
 
@@ -71,6 +75,7 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     if (origin && allowedOrigins.has(origin)) {
       reply.header('access-control-allow-origin', origin);
       reply.header('vary', 'Origin');
+      reply.header('access-control-allow-credentials', 'true');
     }
   });
   app.options('*', async (request: FastifyRequest, reply: FastifyReply) => {
@@ -83,10 +88,26 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     await reply.status(204).send();
   });
 
+  if (auth) registerAuth(app, { ...auth, db });
+
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
     if (request.url === '/health' || request.method === 'OPTIONS') return;
 
-    const accountId = request.headers['x-test-account'] as string | undefined;
+    // Con cookie, una petición que cambia datos solo se acepta desde un origen conocido (CSRF).
+    const origin = request.headers.origin;
+    if (request.method !== 'GET' && request.method !== 'HEAD' && origin && !allowedOrigins.has(origin)) {
+      await reply.status(403).send({ code: 'FORBIDDEN_ORIGIN' });
+      return;
+    }
+    if (request.url.startsWith('/auth/')) return;
+
+    let accountId: string | undefined;
+    const testHeader = request.headers['x-test-account'] as string | undefined;
+    if (allowTestIdentity && testHeader) {
+      accountId = testHeader;
+    } else if (auth) {
+      accountId = (await accountFromSession(db, request))?.account.id;
+    }
     if (!accountId || !UUID_RE.test(accountId)) {
       await reply.status(401).send({ code: 'UNAUTHENTICATED' });
       return;
