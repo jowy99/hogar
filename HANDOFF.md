@@ -61,3 +61,10 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - Decisión de producto abierta: los perfiles con alergias (datos de salud) son visibles para todos los miembros, menores incluidos.
 - Si solo se publica la PWA en modo demo (sin `VITE_SYNC_URL`), S-01 a S-08 no aplican.
 - Recomendación pendiente de decisión (S-04): el cliente siempre recomprime las fotos a JPEG; propongo limitar `contracts/schemas/attachment.json` a `image/jpeg` y que el servidor rechace PNG y HEIC (hoy se guardan con sus metadatos). La limpieza de JPEG se endurece en `TASK-011-SEC4`.
+
+## Decisiones del usuario · 18 nov 2026
+- Fotos: optimizadas; el contrato y el servidor aceptan solo JPEG (la app ya recomprime a ≤ 1600 px y ~500 KB). Cierra S-04.
+- Perfiles con alergias: visibles para todos los miembros, menores incluidos. Decisión de producto cerrada.
+- Versiones de receta (AC-07): se guardan revisiones para que las comidas pasadas conserven la suya.
+- IA (Q-15): irá en el servidor; proveedor por decidir (recomendación: API con cupo por hogar). Precio y cupo (Q-17): pendiente del usuario.
+- Alojamiento: admite Node.
