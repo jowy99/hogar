@@ -97,7 +97,7 @@ export async function markVerified(db: Db, accountId: string): Promise<void> {
 
 export async function saveCode(
   db: Db,
-  input: { email: string; purpose: 'login' | 'verify'; codeHash: string; ttlMs: number },
+  input: { email: string; purpose: 'login' | 'verify'; codeHash: string; ttlMs: number; pending?: { name: string; passwordHash: string } },
 ): Promise<void> {
   const expiresAt = new Date(Date.now() + input.ttlMs).toISOString();
   await db.query(
@@ -106,34 +106,35 @@ export async function saveCode(
     [input.email.toLowerCase(), input.purpose],
   );
   await db.query(
-    'INSERT INTO login_codes (email, purpose, code_hash, expires_at) VALUES ($1, $2, $3, $4)',
-    [input.email.toLowerCase(), input.purpose, input.codeHash, expiresAt],
+    'INSERT INTO login_codes (email, purpose, code_hash, expires_at, pending_name, pending_password_hash) VALUES ($1, $2, $3, $4, $5, $6)',
+    [input.email.toLowerCase(), input.purpose, input.codeHash, expiresAt, input.pending?.name ?? null, input.pending?.passwordHash ?? null],
   );
 }
 
+export type CodeMatch = { pendingName: string | null; pendingPasswordHash: string | null }
+
+/**
+ * Comprueba el código vigente más reciente. Cada comprobación gasta un intento en la misma sentencia
+ * que lee el código, así que peticiones simultáneas no pueden superar `maxAttempts` (R-0001 F-0002).
+ */
 export async function checkCode(
   db: Db,
   input: { email: string; purpose: 'login' | 'verify'; codeHash: string; maxAttempts: number },
-): Promise<boolean> {
+): Promise<CodeMatch | null> {
   const rows = await db.query(
-    'SELECT id, code_hash, attempts FROM login_codes '
-    + 'WHERE lower(email) = $1 AND purpose = $2 AND consumed_at IS NULL AND expires_at > now() AND attempts < $3 '
-    + 'ORDER BY created_at DESC LIMIT 1',
+    'UPDATE login_codes SET attempts = attempts + 1 '
+    + 'WHERE id = (SELECT id FROM login_codes WHERE lower(email) = $1 AND purpose = $2 AND consumed_at IS NULL AND expires_at > now() '
+    + 'ORDER BY created_at DESC LIMIT 1) AND attempts < $3 '
+    + 'RETURNING id, code_hash, pending_name, pending_password_hash',
     [input.email.toLowerCase(), input.purpose, input.maxAttempts],
   );
-  if (rows.length === 0) return false;
-
+  if (rows.length === 0) return null;
   const row = rows[0] as Record<string, unknown>;
-  const storedHash = row.code_hash as string;
-
-  if (safeEqualHex(input.codeHash, storedHash)) {
-    // Solo gana una verificación aunque lleguen dos a la vez con el mismo código.
-    const used = await db.query('UPDATE login_codes SET consumed_at = now() WHERE id = $1 AND consumed_at IS NULL RETURNING id', [row.id]);
-    return used.length === 1;
-  }
-
-  await db.query('UPDATE login_codes SET attempts = attempts + 1 WHERE id = $1', [row.id]);
-  return false;
+  if (!safeEqualHex(input.codeHash, row.code_hash as string)) return null;
+  // Solo gana una verificación aunque lleguen dos a la vez con el mismo código.
+  const used = await db.query('UPDATE login_codes SET consumed_at = now() WHERE id = $1 AND consumed_at IS NULL RETURNING id', [row.id]);
+  if (used.length !== 1) return null;
+  return { pendingName: (row.pending_name as string | null) ?? null, pendingPasswordHash: (row.pending_password_hash as string | null) ?? null };
 }
 
 /* ── Sessions ──────────────────────────────────────────────────────── */
@@ -158,7 +159,7 @@ export async function findSession(db: Db, token: string): Promise<{ sessionId: s
   const hash = sha256Hex(token);
   const rows = await db.query(
     'SELECT id AS "sessionId", account_id AS "accountId", expires_at AS "expiresAt" FROM sessions '
-    + 'WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > now()',
+    + "WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > now() AND created_at > now() - interval '90 days'",
     [hash],
   );
   if (rows.length === 0) return null;
@@ -204,6 +205,8 @@ export async function createReset(db: Db, accountId: string, ttlMs: number): Pro
   const tokenHash = sha256Hex(token);
   const expiresAt = new Date(Date.now() + ttlMs);
 
+  // Solo vale el último enlace pedido.
+  await db.query('UPDATE password_resets SET used_at = now() WHERE account_id = $1 AND used_at IS NULL', [accountId]);
   await db.query(
     'INSERT INTO password_resets (token_hash, account_id, expires_at) VALUES ($1, $2, $3)',
     [tokenHash, accountId, expiresAt.toISOString()],

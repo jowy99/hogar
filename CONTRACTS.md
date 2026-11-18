@@ -40,10 +40,10 @@ Acceso propio en el servidor. La app y el servidor se publican en el mismo domin
 
 | Método y ruta | Entrada | Respuesta correcta | Errores (`code`) |
 | --- | --- | --- | --- |
-| `POST /auth/register` | `{ name, email, password }` | `201` `{ account }` + cookie; envía código de verificación | `VALIDATION_FAILED` (con `field`), `REGISTRATION_FAILED` (correo en uso: mismo texto genérico), `RATE_LIMITED` |
+| `POST /auth/register` | `{ name, email, password }` | `202` `{ verification: 'sent' }` siempre, sin sesión ni cuenta: envía un código de verificación (o, si el correo ya tiene cuenta, un aviso al titular) | `VALIDATION_FAILED` (con `field`), `RATE_LIMITED` |
 | `POST /auth/login` | `{ email, password }` | `200` `{ account }` + cookie | `INVALID_CREDENTIALS` (siempre el mismo, exista o no la cuenta), `RATE_LIMITED` |
-| `POST /auth/code/request` | `{ email, purpose: 'login' \| 'verify' }` | `202` siempre (no revela si la cuenta existe) | `VALIDATION_FAILED`, `RATE_LIMITED` |
-| `POST /auth/code/verify` | `{ email, code, purpose }` | `200` `{ account }` + cookie | `INVALID_CODE` (incorrecto, caducado o agotado: el mismo), `RATE_LIMITED` |
+| `POST /auth/code/request` | `{ email }` | `202` siempre (no revela si la cuenta existe); código de entrada | `VALIDATION_FAILED`, `RATE_LIMITED` |
+| `POST /auth/code/verify` | `{ email, code, purpose: 'login' \| 'verify' }` | `200` `{ account }` + cookie. Con `verify` se crea la cuenta (verificada) con el nombre y la contraseña del registro ligados a ese código | `INVALID_CODE` (incorrecto, caducado o agotado: el mismo), `RATE_LIMITED` |
 | `POST /auth/oauth/google` | `{ idToken }` | `200` `{ account, created }` + cookie | `INVALID_TOKEN`, `PROVIDER_DISABLED` (sin `GOOGLE_CLIENT_ID`) |
 | `POST /auth/oauth/apple` | `{ idToken, name? }` | igual | `INVALID_TOKEN`, `PROVIDER_DISABLED` (sin `APPLE_CLIENT_ID`) |
 | `POST /auth/password/forgot` | `{ email }` | `202` siempre | `VALIDATION_FAILED`, `RATE_LIMITED` |
@@ -56,9 +56,9 @@ Acceso propio en el servidor. La app y el servidor se publican en el mismo domin
 Reglas:
 - Contraseña: 10 a 128 caracteres, sin lista de comunes ni nombre o correo (mismas reglas que `prototype/src/core/authValidation.ts`). Se guarda con `scrypt` (sal aleatoria por cuenta) y se compara en tiempo constante; si la cuenta no existe se compara igualmente contra un valor ficticio.
 - Código: 6 cifras con `crypto.randomInt`, guardado como HMAC con un secreto del servidor, caduca a los 10 minutos, un solo uso, 5 intentos; pedir uno nuevo invalida el anterior.
-- Límites: 5 intentos de entrada por correo cada 15 minutos y 20 por IP; 3 códigos por correo cada 10 minutos.
-- Sesión: token aleatorio de 32 bytes; en la base solo se guarda su hash. Cerrar sesión la revoca; cambiar la contraseña revoca las demás.
+- Límites: 5 intentos de entrada por correo e IP cada 15 minutos y 20 por IP; 5 comprobaciones de código por correo cada 15 minutos; 3 códigos o enlaces por correo cada 10 minutos. Los intentos de un código se gastan en la misma sentencia que lo lee. Detrás de un proxy, `TRUST_PROXY` = número de saltos de confianza.
+- Sesión: token aleatorio de 32 bytes; en la base solo se guarda su hash. Caduca a los 30 días sin uso y, como máximo, a los 90 de abrirse. Cerrar sesión la revoca; cambiar la contraseña revoca las demás. Las respuestas de `/auth/*` llevan `Cache-Control: no-store`.
 - Google y Apple: se verifica el `id_token` (firma con sus claves públicas, `iss`, `aud`, caducidad y `email_verified`). Si el correo coincide con una cuenta verificada, se vincula. Si coincide con una cuenta sin verificar, se verifica, se borra su contraseña y se cierran sus sesiones (defensa contra el secuestro previo de cuentas).
-- Registro con contraseña: la cuenta existe pero sin verificar hasta confirmar el código; sin verificar no puede invitar ni ser invitada.
+- Registro con contraseña: no existe cuenta hasta confirmar el código (R-0001 F-0001/F-0003). Solo vale el último código pedido, así que una contraseña registrada por un tercero nunca llega a activarse. Una cuenta antigua sin verificar que entra con código o con Google pierde la contraseña y las sesiones previas. Restablecer: solo vale el último enlace; una contraseña que no cumple no lo gasta.
 - La identidad de prueba `x-test-account` solo vale con `ALLOW_TEST_IDENTITY=1` (pruebas y desarrollo).
 - El resto de rutas toman la cuenta de la cookie `sid` (`HttpOnly`, `Secure`, `SameSite=Lax`, 30 días renovados con el uso). Las peticiones que cambian datos con un `Origin` desconocido reciben `403` `FORBIDDEN_ORIGIN`. CORS responde con `access-control-allow-credentials: true` a los orígenes admitidos; el cliente usa `credentials: 'include'`. La API y la PWA deben compartir sitio (mismo dominio o subdominio) para que la cookie viaje.

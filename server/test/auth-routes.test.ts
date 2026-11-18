@@ -8,6 +8,8 @@ import { registerAuth } from '../src/auth/routes.ts';
 import { createMemoryMailer } from '../src/auth/mailer.ts';
 import { createLimiter } from '../src/auth/rateLimit.ts';
 import type { IdTokenVerifier } from '../src/auth/oidc.ts';
+import { checkCode, createAccount, createSession, saveCode } from '../src/auth/store.ts';
+import { hashPassword, hmacCode } from '../src/auth/crypto.ts';
 
 const PASSWORD = 'una frase larga y segura';
 const ORIGIN = 'http://localhost:5173';
@@ -38,17 +40,29 @@ const setCookie = (res: { headers: Record<string, unknown> }) => String(res.head
 const sid = (res: { headers: Record<string, unknown> }) => decodeURIComponent(setCookie(res).match(/sid=([^;]*)/)?.[1] ?? '');
 const lastCode = (mailer: { sent: { text: string }[] }) => mailer.sent.at(-1)?.text.match(/\d{6}/)?.[0] ?? '';
 const body = (res: { body: string }) => JSON.parse(res.body);
-const register = (post: (u: string, p: unknown) => ReturnType<ReturnType<typeof Fastify>['inject']>, email = 'ana@ejemplo.es') =>
-  post('/auth/register', { name: 'Ana', email, password: PASSWORD });
+type Post = (u: string, p: unknown, cookie?: string) => ReturnType<ReturnType<typeof Fastify>['inject']>;
+const register = (post: Post, email = 'ana@ejemplo.es', password = PASSWORD) => post('/auth/register', { name: 'Ana', email, password });
+/** Registro completo: pide el alta y la confirma con el código que llega al correo. Devuelve la respuesta de la confirmación (con cookie). */
+async function signUp(t: { post: Post; mailer: { sent: { text: string }[] } }, email = 'ana@ejemplo.es', password = PASSWORD) {
+  const reg = await register(t.post, email, password);
+  assert.equal(reg.statusCode, 202);
+  return t.post('/auth/code/verify', { email, code: lastCode(t.mailer), purpose: 'verify' });
+}
 
-test('registro: 201, cuenta sin verificar, cookie segura y correo de verificación', async () => {
+test('registro: 202 sin sesión ni cuenta hasta confirmar el código; al confirmar, cuenta verificada y cookie segura', async () => {
   const t = await setup();
-  const res = await register(t.post);
-  assert.equal(res.statusCode, 201);
-  assert.equal(body(res).account.emailVerified, false);
-  const c = setCookie(res);
-  assert.match(c, /HttpOnly/); assert.match(c, /SameSite=Lax/); assert.match(c, /Secure/);
+  const reg = await register(t.post);
+  assert.equal(reg.statusCode, 202);
+  assert.equal(setCookie(reg), '');
   assert.equal(t.mailer.sent.length, 1);
+  assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD })).statusCode, 401, 'sin confirmar no se entra');
+  const ok = await t.post('/auth/code/verify', { email: 'ana@ejemplo.es', code: lastCode(t.mailer), purpose: 'verify' });
+  assert.equal(ok.statusCode, 200);
+  assert.equal(body(ok).account.emailVerified, true);
+  const c = setCookie(ok);
+  assert.match(c, /HttpOnly/); assert.match(c, /SameSite=Lax/); assert.match(c, /Secure/);
+  assert.equal(ok.headers['cache-control'], 'no-store');
+  assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD })).statusCode, 200);
   await t.close();
 });
 
@@ -60,18 +74,31 @@ test('registro: valida nombre, correo y contraseña', async () => {
   await t.close();
 });
 
-test('registro repetido con otra capitalización: 409 REGISTRATION_FAILED', async () => {
+test('registro de un correo que ya tiene cuenta: misma respuesta, sin cambiar nada y con aviso al titular', async () => {
   const t = await setup();
-  await register(t.post);
-  const res = await register(t.post, 'ANA@Ejemplo.es');
-  assert.equal(res.statusCode, 409);
-  assert.equal(body(res).code, 'REGISTRATION_FAILED');
+  await signUp(t);
+  const again = await register(t.post, 'ANA@Ejemplo.es', 'otra frase distinta y larga');
+  assert.equal(again.statusCode, 202);
+  assert.deepEqual(body(again), body(await register(t.post, 'nueva@ejemplo.es')));
+  assert.match(t.mailer.sent.find((m) => /Ya tienes una cuenta/.test((m as { subject?: string }).subject ?? ''))?.text ?? '', /ya tienes una/);
+  assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: 'otra frase distinta y larga' })).statusCode, 401);
+  assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD })).statusCode, 200);
+  await t.close();
+});
+
+test('secuestro previo por registro: la contraseña del atacante nunca llega a valer', async () => {
+  const t = await setup();
+  await register(t.post, 'ana@ejemplo.es', 'contraseña del atacante 1');
+  const victim = await signUp(t, 'ana@ejemplo.es', PASSWORD);
+  assert.equal(victim.statusCode, 200);
+  assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: 'contraseña del atacante 1' })).statusCode, 401);
+  assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD })).statusCode, 200);
   await t.close();
 });
 
 test('sesión: con cookie devuelve la cuenta; sin cookie 401', async () => {
   const t = await setup();
-  const reg = await register(t.post);
+  const reg = await signUp(t);
   const ok = await t.session(sid(reg));
   assert.equal(ok.statusCode, 200);
   assert.equal(body(ok).account.email, 'ana@ejemplo.es');
@@ -83,7 +110,7 @@ test('sesión: con cookie devuelve la cuenta; sin cookie 401', async () => {
 
 test('login: correcto, contraseña mala y cuenta inexistente dan el mismo error', async () => {
   const t = await setup();
-  await register(t.post);
+  await signUp(t);
   const ok = await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD });
   assert.equal(ok.statusCode, 200);
   assert.ok(sid(ok));
@@ -97,7 +124,7 @@ test('login: correcto, contraseña mala y cuenta inexistente dan el mismo error'
 
 test('login: el 6.º intento fallido seguido da 429 con retry-after', async () => {
   const t = await setup();
-  await register(t.post);
+  await signUp(t);
   for (let i = 0; i < 5; i++) assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: 'otra frase distinta' })).statusCode, 401);
   const res = await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD });
   assert.equal(res.statusCode, 429);
@@ -108,7 +135,7 @@ test('login: el 6.º intento fallido seguido da 429 con retry-after', async () =
 
 test('código por correo: entra, no se reutiliza y no revela cuentas inexistentes', async () => {
   const t = await setup();
-  await register(t.post);
+  await signUp(t);
   assert.equal((await t.post('/auth/code/request', { email: 'ana@ejemplo.es' })).statusCode, 202);
   const code = lastCode(t.mailer);
   const ok = await t.post('/auth/code/verify', { email: 'ana@ejemplo.es', code });
@@ -125,21 +152,13 @@ test('código por correo: entra, no se reutiliza y no revela cuentas inexistente
 
 test('código: tras 5 intentos fallidos el código bueno ya no vale', async () => {
   const t = await setup();
-  await register(t.post);
+  await signUp(t);
   await t.post('/auth/code/request', { email: 'ana@ejemplo.es' });
   const code = lastCode(t.mailer);
   const wrong = code === '000000' ? '111111' : '000000';
   for (let i = 0; i < 5; i++) await t.post('/auth/code/verify', { email: 'ana@ejemplo.es', code: wrong });
-  assert.equal((await t.post('/auth/code/verify', { email: 'ana@ejemplo.es', code })).statusCode, 401);
-  await t.close();
-});
-
-test('verificar correo con el código del registro', async () => {
-  const t = await setup();
-  await register(t.post);
-  const res = await t.post('/auth/code/verify', { email: 'ana@ejemplo.es', code: lastCode(t.mailer), purpose: 'verify' });
-  assert.equal(res.statusCode, 200);
-  assert.equal(body(res).account.emailVerified, true);
+  // El 6.º intento lo para también el límite por correo (429); en ningún caso entra.
+  assert.notEqual((await t.post('/auth/code/verify', { email: 'ana@ejemplo.es', code })).statusCode, 200);
   await t.close();
 });
 
@@ -159,16 +178,24 @@ test('Google: crea la cuenta, la reutiliza y rechaza tokens malos o sin verifica
   await t.close();
 });
 
-test('secuestro previo: Google verifica la cuenta, anula la contraseña y cierra sus sesiones', async () => {
-  const t = await setup();
-  const reg = await register(t.post);
-  const res = await t.post('/auth/oauth/google', { idToken: 'bueno' });
-  assert.equal(res.statusCode, 200);
-  assert.equal(body(res).account.id, body(reg).account.id);
-  assert.equal(body(res).account.emailVerified, true);
-  assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD })).statusCode, 401);
-  assert.equal((await t.session(sid(reg))).statusCode, 401);
-  await t.close();
+test('cuenta antigua sin verificar: Google o un código de entrada anulan la contraseña y las sesiones previas', async () => {
+  for (const via of ['google', 'code'] as const) {
+    const t = await setup();
+    const legacy = await createAccount(t.db, { name: 'Ana', email: 'ana@ejemplo.es', passwordHash: await hashPassword('contraseña del atacante 1'), verified: false });
+    const { token } = await createSession(t.db, { accountId: legacy.id, ttlMs: 60_000 });
+    let res;
+    if (via === 'google') {
+      res = await t.post('/auth/oauth/google', { idToken: 'bueno' });
+    } else {
+      await t.post('/auth/code/request', { email: 'ana@ejemplo.es' });
+      res = await t.post('/auth/code/verify', { email: 'ana@ejemplo.es', code: lastCode(t.mailer) });
+    }
+    assert.equal(res.statusCode, 200, via);
+    assert.equal(body(res).account.id, legacy.id);
+    assert.equal(body(res).account.emailVerified, true);
+    assert.equal((await t.session(token)).statusCode, 401, `${via}: la sesión previa queda revocada`);
+    await t.close();
+  }
 });
 
 test('Apple sin configurar: 503 PROVIDER_DISABLED', async () => {
@@ -181,12 +208,14 @@ test('Apple sin configurar: 503 PROVIDER_DISABLED', async () => {
 
 test('restablecer contraseña: enlace de un solo uso que revoca las sesiones anteriores', async () => {
   const t = await setup();
-  const reg = await register(t.post);
+  const reg = await signUp(t);
   assert.equal((await t.post('/auth/password/forgot', { email: 'ana@ejemplo.es' })).statusCode, 202);
   const text = t.mailer.sent.at(-1)!.text;
   assert.match(text, /https:\/\/casa\.ejemplo\.es\/#restablecer=/);
   const token = decodeURIComponent(text.match(/restablecer=(\S+)/)![1]);
   const NEW = 'otra frase nueva y larga';
+  const weak = await t.post('/auth/password/reset', { token, password: 'corta' });
+  assert.equal(weak.statusCode, 400, 'una contraseña que no cumple no gasta el enlace');
   const ok = await t.post('/auth/password/reset', { token, password: NEW });
   assert.equal(ok.statusCode, 200);
   assert.equal((await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD })).statusCode, 401);
@@ -200,7 +229,7 @@ test('restablecer contraseña: enlace de un solo uso que revoca las sesiones ant
 
 test('salir: 204, borra la cookie y la sesión deja de valer', async () => {
   const t = await setup();
-  const reg = await register(t.post);
+  const reg = await signUp(t);
   const res = await t.post('/auth/logout', {}, sid(reg));
   assert.equal(res.statusCode, 204);
   assert.match(setCookie(res), /Max-Age=0/);
@@ -210,7 +239,7 @@ test('salir: 204, borra la cookie y la sesión deja de valer', async () => {
 
 test('la base no guarda tokens ni códigos en claro', async () => {
   const t = await setup();
-  await register(t.post);
+  await signUp(t);
   const login = await t.post('/auth/login', { email: 'ana@ejemplo.es', password: PASSWORD });
   const token = sid(login);
   const sessions = (await t.db.query('SELECT token_hash FROM sessions')) as { token_hash: string }[];
@@ -228,16 +257,30 @@ test('app completa: la cookie identifica en /me y un Origin desconocido no puede
   await seed(db);
   const mailer = createMemoryMailer();
   const app = buildApp({ db, allowTestIdentity: false, corsOrigins: [ORIGIN], auth: { mailer, codeSecret: 'secreto-de-prueba', appUrl: ORIGIN, secureCookie: false } });
-  const reg = await app.inject({ method: 'POST', url: '/auth/register', headers: { origin: ORIGIN }, payload: { name: 'Pruebas', email: 'prueba@ejemplo.es', password: PASSWORD } });
-  assert.equal(reg.statusCode, 201);
+  assert.equal((await app.inject({ method: 'POST', url: '/auth/register', headers: { origin: ORIGIN }, payload: { name: 'Pruebas', email: 'prueba@ejemplo.es', password: PASSWORD } })).statusCode, 202);
+  const reg = await app.inject({ method: 'POST', url: '/auth/code/verify', headers: { origin: ORIGIN }, payload: { email: 'prueba@ejemplo.es', code: lastCode(mailer), purpose: 'verify' } });
+  assert.equal(reg.statusCode, 200);
   const cookie = `sid=${sid(reg)}`;
   assert.equal((await app.inject({ method: 'GET', url: '/me', headers: { cookie } })).statusCode, 200);
   assert.equal((await app.inject({ method: 'GET', url: '/me' })).statusCode, 401);
   const testHeader = await app.inject({ method: 'GET', url: '/me', headers: { 'x-test-account': 'a1a1a1a1-0000-0000-0000-000000000001' } });
   assert.equal(testHeader.statusCode, 401, 'sin ALLOW_TEST_IDENTITY la cabecera de prueba no identifica');
+  assert.equal((await app.inject({ method: 'GET', url: '/me', headers: { cookie: 'sid=%' } })).statusCode, 401, 'una cookie mal formada no rompe el servidor');
   const csrf = await app.inject({ method: 'POST', url: '/auth/logout', headers: { cookie, origin: 'https://malo.example' } });
   assert.equal(csrf.statusCode, 403);
   assert.equal(JSON.parse(csrf.body).code, 'FORBIDDEN_ORIGIN');
   await app.close();
+  await db.close();
+});
+
+test('intentos de código simultáneos no pasan del máximo', async () => {
+  const db = await openDb();
+  const secret = 'secreto-de-prueba';
+  await saveCode(db, { email: 'ana@ejemplo.es', purpose: 'login', codeHash: hmacCode(secret, 'ana@ejemplo.es', '123456'), ttlMs: 60_000 });
+  const wrong = hmacCode(secret, 'ana@ejemplo.es', '000000');
+  await Promise.all(Array.from({ length: 30 }, () => checkCode(db, { email: 'ana@ejemplo.es', purpose: 'login', codeHash: wrong, maxAttempts: 5 })));
+  const [row] = (await db.query('SELECT attempts FROM login_codes')) as { attempts: number }[];
+  assert.equal(row.attempts, 5);
+  assert.equal(await checkCode(db, { email: 'ana@ejemplo.es', purpose: 'login', codeHash: hmacCode(secret, 'ana@ejemplo.es', '123456'), maxAttempts: 5 }), null);
   await db.close();
 });

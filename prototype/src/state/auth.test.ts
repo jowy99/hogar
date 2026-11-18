@@ -47,19 +47,23 @@ describe('auth — simulador', () => {
       expect(res.ok).toBe(true)
     })
 
-    it('repetido devuelve cuenta existente', async () => {
+    it('un correo con cuenta recibe la misma respuesta y no cambia la contraseña', async () => {
       const auth = createMockAuth()
-      await auth.register({ name: 'Test', email: 'test@ejemplo.es', password: 'una clave segura' })
-      const res = await auth.register({ name: 'Test2', email: 'test@ejemplo.es', password: 'otra clave segura' })
-      expect(res.ok).toBe(false)
-      if (!res.ok) expect(res.error).toBe('No se ha podido crear la cuenta. Si ya tienes una, entra o recupera la contraseña.')
+      const r = await auth.register({ name: 'Ana', email: 'ana@ejemplo.es', password: 'otra clave segura' })
+      expect(r).toEqual({ ok: true })
+      expect((await auth.loginWithPassword('ana@ejemplo.es', 'otra clave segura')).ok).toBe(false)
     })
 
-    it('tras registro se puede entrar con la contraseña', async () => {
+    it('sin confirmar el código no hay cuenta; al confirmarlo se entra y la contraseña vale', async () => {
       const auth = createMockAuth()
-      await auth.register({ name: 'Test', email: 'test@ejemplo.es', password: 'una clave segura' })
-      const res = await auth.loginWithPassword('test@ejemplo.es', 'una clave segura')
-      expect(res.ok).toBe(true)
+      const r = await auth.register({ name: 'Test', email: 'test@ejemplo.es', password: 'una clave segura' })
+      expect(r.ok).toBe(true)
+      expect((await auth.loginWithPassword('test@ejemplo.es', 'una clave segura')).ok).toBe(false)
+      const code = r.ok ? r.demoCode ?? '' : ''
+      expect(code).toMatch(/^\d{6}$/)
+      const v = await auth.verifyCode('test@ejemplo.es', code, 'verify')
+      expect(v.ok).toBe(true)
+      expect((await auth.loginWithPassword('test@ejemplo.es', 'una clave segura')).ok).toBe(true)
     })
   })
 

@@ -80,13 +80,13 @@ test('setPassword + markVerified', async () => {
 
 /* ── Codes ─────────────────────────────────────────────────────────── */
 
-test('saveCode + checkCode good hash → true; reuse → false', async () => {
+test('saveCode + checkCode good hash → match; reuse → null', async () => {
   const db = await openDb();
   try {
     const codeHash = sha256Hex('123456');
     await saveCode(db, { email: 'code@test.com', purpose: 'login', codeHash, ttlMs: 60000 });
-    assert.strictEqual(await checkCode(db, { email: 'code@test.com', purpose: 'login', codeHash, maxAttempts: 5 }), true);
-    assert.strictEqual(await checkCode(db, { email: 'code@test.com', purpose: 'login', codeHash, maxAttempts: 5 }), false);
+    assert.notStrictEqual(await checkCode(db, { email: 'code@test.com', purpose: 'login', codeHash, maxAttempts: 5 }), null);
+    assert.strictEqual(await checkCode(db, { email: 'code@test.com', purpose: 'login', codeHash, maxAttempts: 5 }), null);
   } finally {
     await db.close();
   }
@@ -103,7 +103,7 @@ test('maxAttempts exhausted → good hash fails', async () => {
     await checkCode(db, { email: 'attempts@test.com', purpose: 'verify', codeHash: wrong, maxAttempts: 3 });
     await checkCode(db, { email: 'attempts@test.com', purpose: 'verify', codeHash: wrong, maxAttempts: 3 });
     // Ahora el hash bueno también falla porque attempts = 3 >= maxAttempts
-    assert.strictEqual(await checkCode(db, { email: 'attempts@test.com', purpose: 'verify', codeHash, maxAttempts: 3 }), false);
+    assert.strictEqual(await checkCode(db, { email: 'attempts@test.com', purpose: 'verify', codeHash, maxAttempts: 3 }), null);
   } finally {
     await db.close();
   }
@@ -116,8 +116,8 @@ test('nuevo código invalida el anterior', async () => {
     const hash2 = sha256Hex('second');
     await saveCode(db, { email: 'invalidate@test.com', purpose: 'login', codeHash: hash1, ttlMs: 60000 });
     await saveCode(db, { email: 'invalidate@test.com', purpose: 'login', codeHash: hash2, ttlMs: 60000 });
-    assert.strictEqual(await checkCode(db, { email: 'invalidate@test.com', purpose: 'login', codeHash: hash1, maxAttempts: 5 }), false);
-    assert.strictEqual(await checkCode(db, { email: 'invalidate@test.com', purpose: 'login', codeHash: hash2, maxAttempts: 5 }), true);
+    assert.strictEqual(await checkCode(db, { email: 'invalidate@test.com', purpose: 'login', codeHash: hash1, maxAttempts: 5 }), null);
+    assert.notStrictEqual(await checkCode(db, { email: 'invalidate@test.com', purpose: 'login', codeHash: hash2, maxAttempts: 5 }), null);
   } finally {
     await db.close();
   }
@@ -128,7 +128,7 @@ test('código caducado → false', async () => {
   try {
     const codeHash = sha256Hex('expired');
     await saveCode(db, { email: 'expired@test.com', purpose: 'login', codeHash, ttlMs: -1000 });
-    assert.strictEqual(await checkCode(db, { email: 'expired@test.com', purpose: 'login', codeHash, maxAttempts: 5 }), false);
+    assert.strictEqual(await checkCode(db, { email: 'expired@test.com', purpose: 'login', codeHash, maxAttempts: 5 }), null);
   } finally {
     await db.close();
   }

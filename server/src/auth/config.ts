@@ -1,6 +1,7 @@
 /** Configuración del acceso (CON-06) a partir de las variables de entorno. Sin secretos en el código. */
 import type { AuthDeps } from './routes.ts'
 import { createMemoryMailer, createResendMailer } from './mailer.ts'
+import { randomBytes } from 'node:crypto'
 import { appleVerifier, googleVerifier } from './oidc.ts'
 
 export function authFromEnv(env: NodeJS.ProcessEnv): Omit<AuthDeps, 'db'> {
@@ -16,7 +17,8 @@ export function authFromEnv(env: NodeJS.ProcessEnv): Omit<AuthDeps, 'db'> {
 
   return {
     mailer,
-    codeSecret: codeSecret || 'solo-desarrollo-no-usar-en-produccion',
+    // Sin secreto configurado (solo fuera de producción), uno aleatorio por arranque: los códigos no sobreviven a un reinicio.
+    codeSecret: codeSecret || randomBytes(32).toString('hex'),
     appUrl: env.APP_URL ?? 'http://localhost:5173',
     secureCookie: production || env.COOKIE_SECURE === '1',
     google: env.GOOGLE_CLIENT_ID ? googleVerifier(env.GOOGLE_CLIENT_ID) : undefined,

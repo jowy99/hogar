@@ -1,7 +1,19 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type APIRequestContext } from '@playwright/test'
 
 const API = 'http://localhost:8788'
 const ORIGIN = 'http://localhost:4175'
+
+/** Alta completa: pide el registro y lo confirma con el código del correo (ruta de pruebas local). */
+async function signUp(ctx: APIRequestContext, e: string, password: string) {
+  const reg = await ctx.post(`${API}/auth/register`, { headers: { origin: ORIGIN }, data: { name: 'Prueba', email: e, password } })
+  expect(reg.status()).toBe(202)
+  expect((await ctx.get(`${API}/auth/session`)).status()).toBe(401)
+  const mail = await (await ctx.get(`${API}/test/last-mail?to=${encodeURIComponent(e)}`)).json() as { text: string }
+  const code = mail.text.match(/\d{6}/)?.[0] ?? ''
+  const ok = await ctx.post(`${API}/auth/code/verify`, { headers: { origin: ORIGIN }, data: { email: e, code, purpose: 'verify' } })
+  expect(ok.status()).toBe(200)
+  return ok
+}
 
 function email(): string {
   return `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@ejemplo.es`
@@ -12,11 +24,7 @@ test('registro, sesión y salida', async ({ playwright }) => {
   const e = email()
   const password = 'una frase larga y segura'
 
-  const reg = await ctx.post(`${API}/auth/register`, {
-    headers: { origin: ORIGIN },
-    data: { name: 'Prueba', email: e, password },
-  })
-  await expect(reg.status()).toBe(201)
+  await signUp(ctx, e, password)
 
   const sesion = await ctx.get(`${API}/auth/session`)
   await expect(sesion.status()).toBe(200)
@@ -40,10 +48,7 @@ test('entrada con contraseña', async ({ playwright }) => {
   const e = email()
   const password = 'una frase larga y segura'
 
-  await ctx.post(`${API}/auth/register`, {
-    headers: { origin: ORIGIN },
-    data: { name: 'Prueba', email: e, password },
-  })
+  await signUp(ctx, e, password)
 
   await ctx.post(`${API}/auth/logout`)
 
@@ -69,10 +74,7 @@ test('origen desconocido', async ({ playwright }) => {
   const e = email()
   const password = 'una frase larga y segura'
 
-  await ctx.post(`${API}/auth/register`, {
-    headers: { origin: ORIGIN },
-    data: { name: 'Prueba', email: e, password },
-  })
+  await signUp(ctx, e, password)
 
   const logoutMalo = await ctx.post(`${API}/auth/logout`, {
     headers: { origin: 'https://malo.example' },

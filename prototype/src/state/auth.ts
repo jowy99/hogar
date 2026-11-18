@@ -16,8 +16,10 @@ export type AuthResult = { ok: true; session: Session } | { ok: false; error: st
 export interface AuthProvider {
   loginWithPassword(email: string, password: string): Promise<AuthResult>
   requestCode(email: string): Promise<{ ok: true; demoCode?: string } | { ok: false; error: string }>
-  verifyCode(email: string, code: string): Promise<AuthResult>
-  register(input: { name: string; email: string; password: string }): Promise<AuthResult>
+  /** `verify` confirma un registro: la cuenta se crea al comprobar el código (CON-06). */
+  verifyCode(email: string, code: string, purpose?: 'login' | 'verify'): Promise<AuthResult>
+  /** Pide el alta: no crea la cuenta ni abre sesión; envía un código para confirmar el correo. */
+  register(input: { name: string; email: string; password: string }): Promise<{ ok: true; demoCode?: string } | { ok: false; error: string }>
   requestPasswordReset(email: string): Promise<{ ok: true }>
   withProvider(p: 'google' | 'apple'): Promise<AuthResult>
   readonly appleEnabled: boolean
@@ -84,6 +86,7 @@ export function createMockAuth(opts?: { now?: () => number; random?: () => numbe
   const random = opts?.random ?? Math.random
 
   const cuentas = new Map<string, { name: string; password: string; accountId: string }>()
+  const pendientes = new Map<string, { name: string; password: string }>()
   cuentas.set('ana@ejemplo.es', { name: 'Ana', password: 'una casa tranquila', accountId: MEMBER_IDS['member-ana'] })
   cuentas.set('leo@ejemplo.es', { name: 'Leo', password: 'una casa tranquila', accountId: MEMBER_IDS['member-leo'] })
 
@@ -127,7 +130,7 @@ export function createMockAuth(opts?: { now?: () => number; random?: () => numbe
       return { ok: true }
     },
 
-    async verifyCode(rawEmail, rawCode) {
+    async verifyCode(rawEmail, rawCode, purpose = 'login') {
       const email = normalizeEmail(rawEmail)
       const err = emailError(email)
       if (err !== null) return { ok: false, error: err }
@@ -164,6 +167,14 @@ export function createMockAuth(opts?: { now?: () => number; random?: () => numbe
       codigos.delete(email)
       fallos.delete(email)
 
+      const alta = pendientes.get(email)
+      if (purpose === 'verify') {
+        if (!alta) return { ok: false, error: 'Código incorrecto o caducado.' }
+        pendientes.delete(email)
+        const accountId = cuentas.get(email)?.accountId ?? crypto.randomUUID()
+        cuentas.set(email, { name: alta.name, password: alta.password, accountId })
+        return { ok: true, session: creaSesion(accountId, alta.name, email, 'password') }
+      }
       const c = cuentas.get(email)
       if (c) {
         return { ok: true, session: creaSesion(c.accountId, c.name, email, 'code') }
@@ -185,13 +196,13 @@ export function createMockAuth(opts?: { now?: () => number; random?: () => numbe
       const issues = passwordIssues(password, { email: norm, name: name ?? '' })
       if (issues.length > 0) return { ok: false, error: issues[0] }
 
-      if (cuentas.has(norm)) {
-        return { ok: false, error: 'No se ha podido crear la cuenta. Si ya tienes una, entra o recupera la contraseña.' }
-      }
-
-      const accountId = crypto.randomUUID()
-      cuentas.set(norm, { name: name.trim(), password, accountId })
-      return { ok: true, session: creaSesion(accountId, name.trim(), norm, 'password') }
+      // Igual que el servidor: misma respuesta exista o no la cuenta; la cuenta nace al confirmar el código.
+      if (cuentas.has(norm)) return { ok: true }
+      const cifra = Math.floor(random() * 1000000).toString().padStart(6, '0')
+      codigos.set(norm, { hashed: hashSimple(cifra), expira: now() + 10 * 60 * 1000, intentos: 0 })
+      fallos.set(norm, 0)
+      pendientes.set(norm, { name: name.trim(), password })
+      return { ok: true, demoCode: cifra }
     },
 
     async requestPasswordReset() {

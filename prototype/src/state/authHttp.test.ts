@@ -69,12 +69,15 @@ describe('authHttp', () => {
     if (res.ok) expect(res.session.method).toBe('code')
   })
 
-  it('5a. register con 201 → sesión', async () => {
-    const { fn } = makeFetch([
-      { status: 201, json: { account: { id: 'a3', name: 'Nora', email: 'nora@ejemplo.es' } } },
+  it('5a. register con 202 → pendiente de confirmar, sin sesión; verifyCode con verify crea la sesión', async () => {
+    const { fn, calls } = makeFetch([
+      { status: 202, json: { verification: 'sent' } },
+      { status: 200, json: { account: { id: 'a3', name: 'Nora', email: 'nora@ejemplo.es' } } },
     ])
     const auth = createHttpAuth({ baseUrl: 'https://api.test', fetchFn: fn as unknown as typeof fetch, now })
-    const res = await auth.register({ name: 'Nora', email: 'nora@ejemplo.es', password: 'passwordsegura' })
+    expect(await auth.register({ name: 'Nora', email: 'nora@ejemplo.es', password: 'passwordsegura' })).toEqual({ ok: true })
+    const res = await auth.verifyCode('nora@ejemplo.es', '123456', 'verify')
+    expect(JSON.parse(String((calls[1][1] as RequestInit).body))).toEqual({ email: 'nora@ejemplo.es', code: '123456', purpose: 'verify' })
     expect(res.ok).toBe(true)
     if (res.ok) expect(res.session.method).toBe('password')
   })

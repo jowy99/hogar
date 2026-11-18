@@ -8,13 +8,18 @@ async function main() {
     throw new Error('Arranque en producción pendiente de TASK-010 (base de datos real, sin datos de ejemplo).');
   }
 
+  const host = process.env.HOST ?? '127.0.0.1';
+  const loopback = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+  if (process.env.ALLOW_TEST_IDENTITY === '1' && !loopback) {
+    throw new Error('ALLOW_TEST_IDENTITY solo se admite escuchando en localhost.');
+  }
+
   const db = await openDb();
   await seed(db);
 
   const app = buildApp({ db, auth: authFromEnv(process.env) });
 
   const port = parseInt(process.env.PORT ?? '8787', 10);
-  const host = process.env.HOST ?? '127.0.0.1';
   await app.listen({ port, host });
   console.log(`Servidor de pruebas en http://${host}:${port} (datos de ejemplo; no publicar)`);
 }

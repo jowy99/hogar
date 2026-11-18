@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import Fastify, { type FastifyServerOptions, type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { validatePushRequest, validatePushResponse, validatePullResponse } from './schemas.ts';
 import { processPush, type PushRequest } from './sync/push.ts';
 import { getPull, type PullResponse } from './sync/pull.ts';
@@ -53,7 +53,11 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
   if (!allowTestIdentity && !auth) {
     throw new Error('Sin acceso configurado: pasa la configuración de acceso (CON-06) o ALLOW_TEST_IDENTITY=1 solo en local.');
   }
-  const app = Fastify({ logger: process.env.LOG === '1', bodyLimit: MAX_SIZE });
+  // Detrás de un proxy, TRUST_PROXY = número de saltos de confianza, para que los límites usen la IP real (R-0001 F-0004).
+  const hops = Number(process.env.TRUST_PROXY ?? 0);
+  const serverOptions: FastifyServerOptions = { logger: process.env.LOG === '1', bodyLimit: MAX_SIZE };
+  if (Number.isInteger(hops) && hops > 0) serverOptions.trustProxy = (_addr: string, i: number) => i < hops;
+  const app = Fastify(serverOptions);
 
   app.setErrorHandler(async (err, request, reply) => {
     const code = (err as { statusCode?: unknown }).statusCode
@@ -82,13 +86,23 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     const origin = request.headers.origin;
     if (origin && allowedOrigins.has(origin)) {
       reply.header('access-control-allow-methods', 'GET, POST, PUT, DELETE');
-      reply.header('access-control-allow-headers', 'content-type, x-test-account');
+      reply.header('access-control-allow-headers', allowTestIdentity ? 'content-type, x-test-account' : 'content-type');
       reply.header('access-control-max-age', '600');
     }
     await reply.status(204).send();
   });
 
   if (auth) registerAuth(app, { ...auth, db });
+
+  // Solo en pruebas locales: último correo enviado a una dirección (para leer códigos en las e2e).
+  const sentMail = (auth?.mailer as { sent?: { to: string; subject: string; text: string }[] } | undefined)?.sent;
+  if (allowTestIdentity && sentMail) {
+    app.get('/test/last-mail', async (request, reply) => {
+      const to = String((request.query as { to?: string }).to ?? '').toLowerCase();
+      const mail = [...sentMail].reverse().find((m) => m.to === to);
+      return mail ? reply.send(mail) : reply.status(404).send({ code: 'NOT_FOUND' });
+    });
+  }
 
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
     if (request.url === '/health' || request.method === 'OPTIONS') return;
@@ -99,7 +113,7 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
       await reply.status(403).send({ code: 'FORBIDDEN_ORIGIN' });
       return;
     }
-    if (request.url.startsWith('/auth/')) return;
+    if (request.url.startsWith('/auth/') || (allowTestIdentity && request.url.startsWith('/test/'))) return;
 
     let accountId: string | undefined;
     const testHeader = request.headers['x-test-account'] as string | undefined;

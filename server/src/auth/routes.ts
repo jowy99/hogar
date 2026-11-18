@@ -39,7 +39,8 @@ export function readCookie(header: string | undefined, name: string): string | n
   for (const part of header.split(';')) {
     const i = part.indexOf('=')
     if (i < 0) continue
-    if (part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim())
+    if (part.slice(0, i).trim() !== name) continue
+    try { return decodeURIComponent(part.slice(i + 1).trim()) } catch { return null }
   }
   return null
 }
@@ -69,6 +70,11 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
   const perIp = limits.perIp ?? createLimiter(LIMITS.loginPerIp)
   const codes = limits.codes ?? createLimiter(LIMITS.codePerEmail)
 
+  app.addHook('onSend', async (request, reply, payload) => {
+    if (request.url.startsWith('/auth/')) reply.header('cache-control', 'no-store')
+    return payload
+  })
+
   const body = (r: FastifyRequest) => (r.body && typeof r.body === 'object' ? (r.body as Record<string, unknown>) : {})
   const limited = (reply: FastifyReply, retryAfterSec: number) => reply.status(429).header('retry-after', String(retryAfterSec)).send({ code: 'RATE_LIMITED' })
   const invalid = (reply: FastifyReply, field: string) => reply.status(400).send({ code: 'VALIDATION_FAILED', field })
@@ -78,13 +84,15 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
     setSessionCookie(reply, token, expiresAt, secureCookie)
   }
 
-  async function sendCode(email: string, purpose: 'login' | 'verify') {
+  async function sendCode(email: string, purpose: 'login' | 'verify', pending?: { name: string; passwordHash: string }) {
     const code = generateCode()
-    await saveCode(db, { email, purpose, codeHash: hmacCode(codeSecret, email, code), ttlMs: CODE_TTL_MS })
+    await saveCode(db, { email, purpose, codeHash: hmacCode(codeSecret, email, code), ttlMs: CODE_TTL_MS, pending })
     const what = purpose === 'verify' ? 'confirmar tu correo' : 'entrar'
     await mailer.send({ to: email, subject: `Tu código: ${code}`, text: `Tu código para ${what} es ${code}. Caduca en 10 minutos. Si no lo has pedido, ignora este correo.` })
   }
 
+  // Registro con contraseña: no crea la cuenta ni abre sesión hasta confirmar el código (R-0001 F-0001/F-0003).
+  // La respuesta es la misma exista o no el correo.
   app.post('/auth/register', async (request, reply) => {
     const b = body(request)
     const email = normalizeEmail(b.email)
@@ -93,14 +101,16 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
     if (!passwordOk(b.password, { email, name: b.name })) return invalid(reply, 'password')
     const ip = perIp.hit(`ip:${request.ip}`)
     if (!ip.allowed) return limited(reply, ip.retryAfterSec)
-    if (await findAccountByEmail(db, email)) {
-      await verifyPassword(String(b.password), DUMMY_HASH)
-      return reply.status(409).send({ code: 'REGISTRATION_FAILED' })
+    const hit = codes.hit(`code:${email}`)
+    if (!hit.allowed) return limited(reply, hit.retryAfterSec)
+    const passwordHash = await hashPassword(b.password)
+    const account = await findAccountByEmail(db, email)
+    if (account?.emailVerified) {
+      await mailer.send({ to: email, subject: 'Ya tienes una cuenta', text: 'Alguien ha intentado crear una cuenta con este correo, pero ya tienes una. Entra con tu contraseña o con un código, o cámbiala si no la recuerdas. Si no has sido tú, ignora este correo.' })
+    } else {
+      await sendCode(email, 'verify', { name: b.name.trim(), passwordHash })
     }
-    const account = await createAccount(db, { name: String(b.name).trim(), email, passwordHash: await hashPassword(b.password), verified: false })
-    await sendCode(email, 'verify')
-    await startSession(reply, request, account)
-    return reply.status(201).send({ account: publicAccount(account) })
+    return reply.status(202).send({ verification: 'sent' })
   })
 
   app.post('/auth/login', async (request, reply) => {
@@ -109,12 +119,14 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
     if (!emailOk(email) || typeof b.password !== 'string') return reply.status(401).send({ code: 'INVALID_CREDENTIALS' })
     const ip = perIp.hit(`ip:${request.ip}`)
     if (!ip.allowed) return limited(reply, ip.retryAfterSec)
-    const mail = perEmail.hit(`email:${email}`)
+    // Por correo e IP: los fallos de un tercero no bloquean la entrada de la víctima desde su red (R-0001 F-0007).
+    const mailKey = `email:${email}:${request.ip}`
+    const mail = perEmail.hit(mailKey)
     if (!mail.allowed) return limited(reply, mail.retryAfterSec)
     const account = await findAccountByEmail(db, email)
     const ok = await verifyPassword(b.password, account?.passwordHash ?? null)
-    if (!account || !ok) return reply.status(401).send({ code: 'INVALID_CREDENTIALS' })
-    perEmail.reset(`email:${email}`)
+    if (!account || !ok || !account.emailVerified) return reply.status(401).send({ code: 'INVALID_CREDENTIALS' })
+    perEmail.reset(mailKey)
     await startSession(reply, request, account)
     return reply.send({ account: publicAccount(account) })
   })
@@ -122,12 +134,13 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
   app.post('/auth/code/request', async (request, reply) => {
     const b = body(request)
     const email = normalizeEmail(b.email)
-    const purpose = b.purpose === 'verify' ? 'verify' : 'login'
     if (!emailOk(email)) return invalid(reply, 'email')
+    const ip = perIp.hit(`ip:${request.ip}`)
+    if (!ip.allowed) return limited(reply, ip.retryAfterSec)
     const hit = codes.hit(`code:${email}`)
     if (!hit.allowed) return limited(reply, hit.retryAfterSec)
     const account = await findAccountByEmail(db, email)
-    if (account && !(purpose === 'verify' && account.emailVerified)) await sendCode(email, purpose)
+    if (account) await sendCode(email, 'login')
     return reply.status(202).send()
   })
 
@@ -138,10 +151,34 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
     if (!emailOk(email) || !codeOk(b.code)) return reply.status(401).send({ code: 'INVALID_CODE' })
     const ip = perIp.hit(`ip:${request.ip}`)
     if (!ip.allowed) return limited(reply, ip.retryAfterSec)
-    const ok = await checkCode(db, { email, purpose, codeHash: hmacCode(codeSecret, email, b.code), maxAttempts: MAX_CODE_ATTEMPTS })
-    const account = ok ? await findAccountByEmail(db, email) : null
-    if (!account) return reply.status(401).send({ code: 'INVALID_CODE' })
-    if (!account.emailVerified) await markVerified(db, account.id)
+    const tries = perEmail.hit(`verify:${email}`)
+    if (!tries.allowed) return limited(reply, tries.retryAfterSec)
+    const match = await checkCode(db, { email, purpose, codeHash: hmacCode(codeSecret, email, b.code), maxAttempts: MAX_CODE_ATTEMPTS })
+    if (!match) return reply.status(401).send({ code: 'INVALID_CODE' })
+    perEmail.reset(`verify:${email}`)
+
+    let account = await findAccountByEmail(db, email)
+    if (purpose === 'verify') {
+      // Fin del registro: la contraseña es la que se eligió junto a este código, que solo recibe quien tiene el correo.
+      if (!match.pendingPasswordHash || !match.pendingName) return reply.status(401).send({ code: 'INVALID_CODE' })
+      if (!account) {
+        account = await createAccount(db, { name: match.pendingName, email, passwordHash: match.pendingPasswordHash, verified: true })
+      } else {
+        await setPassword(db, account.id, match.pendingPasswordHash)
+        if (!account.emailVerified) {
+          await revokeAllSessions(db, account.id)
+          await markVerified(db, account.id)
+        }
+      }
+    } else {
+      if (!account) return reply.status(401).send({ code: 'INVALID_CODE' })
+      if (!account.emailVerified) {
+        // Cuenta antigua sin verificar: quien demuestra tener el correo anula lo que hubiera puesto otro.
+        await setPassword(db, account.id, null)
+        await revokeAllSessions(db, account.id)
+        await markVerified(db, account.id)
+      }
+    }
     await startSession(reply, request, account)
     return reply.send({ account: publicAccount({ ...account, emailVerified: true }) })
   })
@@ -184,6 +221,8 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
   app.post('/auth/password/forgot', async (request, reply) => {
     const email = normalizeEmail(body(request).email)
     if (!emailOk(email)) return invalid(reply, 'email')
+    const ip = perIp.hit(`ip:${request.ip}`)
+    if (!ip.allowed) return limited(reply, ip.retryAfterSec)
     const hit = codes.hit(`reset:${email}`)
     if (!hit.allowed) return limited(reply, hit.retryAfterSec)
     const account = await findAccountByEmail(db, email)
@@ -198,6 +237,8 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { per
   app.post('/auth/password/reset', async (request, reply) => {
     const b = body(request)
     if (typeof b.token !== 'string' || b.token.length > 200) return reply.status(401).send({ code: 'INVALID_TOKEN' })
+    // Una contraseña que no cumple no gasta el enlace.
+    if (!passwordOk(b.password)) return invalid(reply, 'password')
     const ip = perIp.hit(`ip:${request.ip}`)
     if (!ip.allowed) return limited(reply, ip.retryAfterSec)
     const accountId = await consumeReset(db, b.token)

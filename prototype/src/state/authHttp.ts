@@ -66,8 +66,11 @@ export function createHttpAuth(opts: { baseUrl: string; fetchFn?: typeof fetch; 
 
   return {
     loginWithPassword: (email, password) => signIn('/auth/login', { email, password }, 'password'),
-    verifyCode: (email, code) => signIn('/auth/code/verify', { email, code, purpose: 'login' }, 'code'),
-    register: (input) => signIn('/auth/register', input, 'password'),
+    verifyCode: (email, code, purpose = 'login') => signIn('/auth/code/verify', { email, code, purpose }, purpose === 'verify' ? 'password' : 'code'),
+    async register(input) {
+      const r = await post('/auth/register', input)
+      return r.ok ? { ok: true } : r
+    },
     async requestCode(email) {
       const r = await post('/auth/code/request', { email, purpose: 'login' })
       return r.ok ? { ok: true } : r

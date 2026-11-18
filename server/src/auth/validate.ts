@@ -5,7 +5,8 @@ const COMMON = new Set(['123456789012', 'contraseña', 'contrasena1', 'password1
 export const normalizeEmail = (raw: unknown): string => (typeof raw === 'string' ? raw.trim().toLowerCase() : '')
 
 export function emailOk(email: string): boolean {
-  if (!email || email.length > 254 || /\s/.test(email)) return false
+  // Sin espacios ni caracteres que un servicio de correo pueda leer como varias direcciones o un nombre.
+  if (!email || email.length > 254 || /[\s,;<>"'()[\]\\]/.test(email)) return false
   const parts = email.split('@')
   if (parts.length !== 2) return false
   const [local, domain] = parts

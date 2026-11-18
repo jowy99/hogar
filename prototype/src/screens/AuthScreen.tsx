@@ -4,7 +4,7 @@ import { saveSession, type AuthProvider, type AuthResult } from '../state/auth'
 import { defaultAuthProvider } from '../state/authProvider'
 import './AuthScreen.css'
 
-type View = 'login' | 'code' | 'register' | 'forgot'
+type View = 'login' | 'code' | 'register' | 'verify' | 'forgot'
 
 /** Acceso al hogar: correo y contraseña, código por correo, Google o Apple. Proveedor simulado hasta conectar el servidor (DEC-06). */
 export function AuthScreen({ provider, onSignedIn }: { provider?: AuthProvider; onSignedIn: () => void }) {
@@ -12,6 +12,7 @@ export function AuthScreen({ provider, onSignedIn }: { provider?: AuthProvider; 
   const [view, setView] = useState<View>('login')
   const [email, setEmail] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
+  const [demo, setDemo] = useState<string | null>(null)
 
   const done = (r: AuthResult): string | null => {
     if (!r.ok) return r.error
@@ -37,7 +38,8 @@ export function AuthScreen({ provider, onSignedIn }: { provider?: AuthProvider; 
         <div className="auth-card">
           {view === 'login' && <Login auth={auth} email={email} setEmail={setEmail} notice={notice} done={done} go={go} />}
           {view === 'code' && <Code auth={auth} email={email} setEmail={setEmail} done={done} go={go} />}
-          {view === 'register' && <Register auth={auth} email={email} setEmail={setEmail} done={done} go={go} />}
+          {view === 'register' && <Register auth={auth} email={email} setEmail={setEmail} done={done} go={go} onSent={(d) => { setDemo(d ?? null); go('verify') }} />}
+          {view === 'verify' && <Code auth={auth} email={email} setEmail={setEmail} done={done} go={go} purpose="verify" initialDemo={demo} />}
           {view === 'forgot' && <Forgot auth={auth} email={email} setEmail={setEmail} go={go} />}
         </div>
         <p className="auth-demo">Versión de prueba con datos ficticios: entra con <b>ana@ejemplo.es</b> y la contraseña <b>una casa tranquila</b>.</p>
@@ -116,10 +118,11 @@ function Login({ auth, email, setEmail, notice, done, go }: Common & { notice: s
   )
 }
 
-function Code({ auth, email, setEmail, done, go }: Common & { done: (r: AuthResult) => string | null; go: (v: View, msg?: string | null) => void }) {
+function Code({ auth, email, setEmail, done, go, purpose = 'login', initialDemo }: Common & { done: (r: AuthResult) => string | null; go: (v: View, msg?: string | null) => void; purpose?: 'login' | 'verify'; initialDemo?: string | null }) {
   const uid = useId()
-  const [sent, setSent] = useState(false)
-  const [demo, setDemo] = useState<string | null>(null)
+  const confirming = purpose === 'verify'
+  const [sent, setSent] = useState(confirming)
+  const [demo, setDemo] = useState<string | null>(initialDemo ?? null)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -139,11 +142,13 @@ function Code({ auth, email, setEmail, done, go }: Common & { done: (r: AuthResu
     const cErr = codeError(code)
     if (cErr) { setError(cErr); return }
     setBusy(true)
-    try { setError(done(await auth.verifyCode(normalizeEmail(email), normalizeCode(code)))) } finally { setBusy(false) }
+    try { setError(done(await auth.verifyCode(normalizeEmail(email), normalizeCode(code), purpose))) } finally { setBusy(false) }
   }
   return (
     <>
-      <header className="ahead"><h1>Entra con un código</h1><p>{sent ? `Si ${normalizeEmail(email)} tiene cuenta, le hemos enviado un código de 6 cifras. Caduca en 10 minutos.` : 'Te enviamos un código de 6 cifras a tu correo. Sin contraseña.'}</p></header>
+      {confirming
+        ? <header className="ahead"><h1>Confirma tu correo</h1><p>{`Hemos enviado un código de 6 cifras a ${normalizeEmail(email)}. Escríbelo para terminar de crear tu cuenta. Caduca en 10 minutos.`}</p></header>
+        : <header className="ahead"><h1>Entra con un código</h1><p>{sent ? `Si ${normalizeEmail(email)} tiene cuenta, le hemos enviado un código de 6 cifras. Caduca en 10 minutos.` : 'Te enviamos un código de 6 cifras a tu correo. Sin contraseña.'}</p></header>}
       {!sent ? (
         <form className="aform" onSubmit={send} noValidate>
           <Field label="Correo" id={`${uid}-email`} error={error}>
@@ -157,16 +162,18 @@ function Code({ auth, email, setEmail, done, go }: Common & { done: (r: AuthResu
           <Field label="Código" id={`${uid}-code`} error={error}>
             <input id={`${uid}-code`} className="acode" autoComplete="one-time-code" inputMode="numeric" maxLength={9} value={code} aria-invalid={!!error} onChange={(e) => { setCode(e.target.value); setError(null) }} />
           </Field>
-          <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Comprobando…' : 'Entrar'}</button>
-          <button type="button" className="abtn ghost" onClick={() => void send()} disabled={busy}>Enviar otro código</button>
+          <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Comprobando…' : confirming ? 'Crear la cuenta' : 'Entrar'}</button>
+          {!confirming && <button type="button" className="abtn ghost" onClick={() => void send()} disabled={busy}>Enviar otro código</button>}
         </form>
       )}
-      <p className="afoot"><button type="button" className="alink" onClick={() => go('login')}>Volver a entrar con contraseña</button></p>
+      <p className="afoot">{confirming
+        ? <>¿No te llega? Revisa el correo no deseado o <button type="button" className="alink" onClick={() => go('register')}>vuelve a pedirlo</button></>
+        : <button type="button" className="alink" onClick={() => go('login')}>Volver a entrar con contraseña</button>}</p>
     </>
   )
 }
 
-function Register({ auth, email, setEmail, done, go }: Common & { done: (r: AuthResult) => string | null; go: (v: View, msg?: string | null) => void }) {
+function Register({ auth, email, setEmail, done, go, onSent }: Common & { done: (r: AuthResult) => string | null; go: (v: View, msg?: string | null) => void; onSent: (demoCode?: string) => void }) {
   const uid = useId()
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
@@ -183,7 +190,11 @@ function Register({ auth, email, setEmail, done, go }: Common & { done: (r: Auth
     const pIssues = passwordIssues(password, { email: normalizeEmail(email), name })
     if (pIssues.length) { setError(pIssues[0]); return }
     setBusy(true)
-    try { setError(done(await auth.register({ name: name.trim(), email: normalizeEmail(email), password }))) } finally { setBusy(false) }
+    try {
+      const r = await auth.register({ name: name.trim(), email: normalizeEmail(email), password })
+      if (!r.ok) { setError(r.error); return }
+      onSent(r.demoCode)
+    } finally { setBusy(false) }
   }
   return (
     <>
@@ -203,7 +214,7 @@ function Register({ auth, email, setEmail, done, go }: Common & { done: (r: Auth
             <button type="button" className="apw-show" aria-pressed={show} onClick={() => setShow((v) => !v)}>{show ? 'Ocultar' : 'Mostrar'}</button>
           </div>
         </Field>
-        <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Creando…' : 'Crear cuenta'}</button>
+        <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Enviando…' : 'Continuar'}</button>
       </form>
       <p className="afoot">¿Ya tienes cuenta? <button type="button" className="alink" onClick={() => go('login')}>Entra</button></p>
     </>

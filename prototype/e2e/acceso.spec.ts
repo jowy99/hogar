@@ -53,3 +53,18 @@ test('cerrar sesión vuelve a la pantalla de acceso', async ({ page }) => {
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await expect(acceso(page)).toBeVisible()
 })
+
+test('crear cuenta: pide confirmar el correo con un código y después entra', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Crea tu cuenta' }).click()
+  await page.getByLabel('Nombre').fill('Marta')
+  await page.getByLabel('Correo').fill('marta@ejemplo.es')
+  await page.getByLabel('Contraseña', { exact: true }).fill('mi casa tiene un patio')
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Confirma tu correo' })).toBeVisible()
+  const aviso = page.getByText(/Modo de prueba: el código es/)
+  const code = (await aviso.textContent())?.match(/\d{6}/)?.[0] ?? ''
+  await page.getByLabel('Código').fill(code)
+  await page.getByRole('button', { name: 'Crear la cuenta' }).click()
+  await expect(hoy(page)).toBeVisible()
+})
