@@ -393,3 +393,32 @@ test('pull-08 — Cursor antiguo con minRetainedSeq alto devuelve cursorExpired=
   await app.close();
   await db.close();
 });
+
+// ── S-05: cambio de rol ────────────────────────────────────────────────
+
+test('S-05 — si Leo pasa a menor, su siguiente pull reemplaza la copia sin el evento solo para adultos', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+  const eventId = '650e8400-e29b-41d4-a716-446655440a01';
+  await push(app, anaId, [makeOp({
+    operationId: '550e8400-e29b-41d4-a716-446655440a01', entityId: eventId, entityType: 'calendarEvent',
+    payload: { title: 'Cena de adultos', ownerId: anaId, audience: { household: false, roles: ['adult', 'admin'], accounts: [], excluded: [], onlyMe: false } },
+  })]);
+
+  const first = (await pull(app, leoId, { householdId: hogarAnaId, deviceId })).body as { cursor: string; changes: { entityId: string }[] };
+  assert.ok(first.changes.some((c) => c.entityId === eventId));
+
+  // El evento no cambia: solo el rol de Leo.
+  await db.query(`UPDATE memberships SET role = 'minor' WHERE account_id = $1 AND household_id = $2`, [leoId, hogarAnaId]);
+
+  const after = (await pull(app, leoId, { householdId: hogarAnaId, deviceId, cursor: first.cursor })).body as { cursorExpired: boolean; changes: { entityId: string }[] };
+  assert.strictEqual(after.cursorExpired, true);
+  assert.ok(!after.changes.some((c) => c.entityId === eventId));
+
+  // Con el cursor nuevo, el incremental vuelve a funcionar con normalidad.
+  const next = (await pull(app, leoId, { householdId: hogarAnaId, deviceId, cursor: (after as unknown as { cursor: string }).cursor })).body as { cursorExpired: boolean };
+  assert.strictEqual(next.cursorExpired, false);
+  await app.close();
+  await db.close();
+});

@@ -7,11 +7,13 @@ interface CursorPayload {
   a: string; // accountId
   d: string; // deviceId
   s: number; // seq
+  h?: string; // hogar con el que se emitió
+  r?: string; // rol con el que se emitió
 }
 
-/** Cursor opaco: base64url de {"a":accountId,"d":deviceId,"s":seq}. */
+/** Cursor opaco: base64url de {"a","d","s","h","r"}. */
 function encodeCursor(payload: CursorPayload): string {
-  const json = JSON.stringify({ a: payload.a, d: payload.d, s: payload.s });
+  const json = JSON.stringify({ a: payload.a, d: payload.d, s: payload.s, h: payload.h, r: payload.r });
   return Buffer.from(json).toString('base64url');
 }
 
@@ -77,7 +79,9 @@ export async function getPull(
   }
 
   // ── Cursor caducado ──────────────────────────────────────────────────
-  if (cursor.s < minRetainedSeq) {
+  // También si cambió el rol (S-05) o el cursor es de otro hogar: lo que se ve por rol puede ser
+  // distinto, y sin un cambio en la entidad el incremental no lo retiraría. La copia completa sí.
+  if (cursor.s < minRetainedSeq || cursor.r !== viewerRole || cursor.h !== householdId) {
     return await fullCopy(db, householdId, deviceId, accountId, viewer, minRetainedSeq, true);
   }
 
@@ -127,7 +131,7 @@ async function fullCopy(
   return {
     changes,
     removed: [],
-    cursor: encodeCursor({ a: accountId, d: deviceId, s: maxSeq }),
+    cursor: encodeCursor({ a: accountId, d: deviceId, s: maxSeq, h: householdId, r: viewer.role }),
     cursorExpired,
   };
 }
@@ -199,7 +203,7 @@ async function incrementalPull(
   return {
     changes: resultChanges,
     removed: resultRemoved,
-    cursor: encodeCursor({ a: accountId, d: deviceId, s: maxSeq }),
+    cursor: encodeCursor({ a: accountId, d: deviceId, s: maxSeq, h: householdId, r: viewer.role }),
     cursorExpired: false,
   };
 }
