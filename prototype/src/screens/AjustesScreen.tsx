@@ -5,7 +5,8 @@ import { useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLo
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
 import { TODAY } from '../state/dates'
-import { readSession, clearSession } from '../state/auth'
+import { readSession } from '../state/auth'
+import { signOut } from '../state/authProvider'
 import { PerfilScreen } from './PerfilScreen'
 
 const profileFromHash = () => {
@@ -89,7 +90,7 @@ export function AjustesScreen() {
 
       <GroupedSection header="Cuenta" area="ajustes">
         <ListRow title={session?.name ?? 'Cuenta de prueba'} subtitle={session?.email ?? 'Sin sesión'} />
-        <ListRow title={<span className="danger-text">Cerrar sesión</span>} onClick={() => { clearSession(); location.reload() }} />
+        <ListRow title={<span className="danger-text">Cerrar sesión</span>} onClick={() => { void signOut().then(() => location.reload()) }} />
       </GroupedSection>
 
       <div className="cols-2">

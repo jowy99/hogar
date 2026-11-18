@@ -1,13 +1,14 @@
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { codeError, emailError, normalizeCode, normalizeEmail, passwordIssues } from '../core/authValidation'
-import { createMockAuth, saveSession, type AuthProvider, type AuthResult } from '../state/auth'
+import { saveSession, type AuthProvider, type AuthResult } from '../state/auth'
+import { defaultAuthProvider } from '../state/authProvider'
 import './AuthScreen.css'
 
 type View = 'login' | 'code' | 'register' | 'forgot'
 
 /** Acceso al hogar: correo y contraseña, código por correo, Google o Apple. Proveedor simulado hasta conectar el servidor (DEC-06). */
 export function AuthScreen({ provider, onSignedIn }: { provider?: AuthProvider; onSignedIn: () => void }) {
-  const auth = useMemo(() => provider ?? createMockAuth(), [provider])
+  const auth = useMemo(() => provider ?? defaultAuthProvider(), [provider])
   const [view, setView] = useState<View>('login')
   const [email, setEmail] = useState('')
   const [notice, setNotice] = useState<string | null>(null)

@@ -4,7 +4,7 @@ import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
 import './App.css'
 import { syncNow, useStore } from './state/store'
-import { readSession } from './state/auth'
+import { readSession, clearSession } from './state/auth'
 import { AuthScreen } from './screens/AuthScreen'
 import { LockedScreen } from './screens/LockedScreen'
 import { HoyScreen } from './screens/HoyScreen'
@@ -40,6 +40,12 @@ export default function App() {
     const on = () => setTab(fromHash())
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
+  }, [])
+
+  useEffect(() => {
+    const caducada = () => { clearSession(); location.reload() }
+    globalThis.addEventListener('sesion-caducada', caducada)
+    return () => globalThis.removeEventListener('sesion-caducada', caducada)
   }, [])
 
   const go = (t: Tab) => {

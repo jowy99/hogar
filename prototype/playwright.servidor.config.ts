@@ -21,9 +21,9 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: `VITE_FAKE_TODAY=2026-11-11 npx vite build --outDir dist-e2e-servidor && npx vite preview --outDir dist-e2e-servidor --port 4175 --strictPort`,
+      command: `VITE_FAKE_TODAY=2026-11-11 VITE_TEST_ACCOUNT=a1a1a1a1-0000-0000-0000-000000000001 npx vite build --outDir dist-e2e-servidor && npx vite preview --outDir dist-e2e-servidor --port 4175 --strictPort`,
       url: APP,
-      env: { VITE_SYNC_URL: API, VITE_FAKE_TODAY: '2026-11-11' },
+      env: { VITE_SYNC_URL: API, VITE_FAKE_TODAY: '2026-11-11', VITE_TEST_ACCOUNT: 'a1a1a1a1-0000-0000-0000-000000000001' },
       reuseExistingServer: false,
       timeout: 120_000,
     },
