@@ -33,3 +33,31 @@ Ejemplo válido. Cambiar solo el jueves y confirmar el borrador preserva el mart
 El servicio devuelve `remaining`, `resetAt` y estado por hogar. Reserva un uso con cada petición nueva, lo contabiliza al completar la respuesta y lo libera tras un fallo. Reintentar con el mismo identificador recupera la operación. Si el cupo se agota devuelve `AI_QUOTA_EXHAUSTED` y próxima renovación. La limpieza local queda disponible.
 
 Titular del plan y membresía del hogar son relaciones distintas. El servicio consulta un derecho simulado en la beta al crear un hogar adicional. Una invitación a un hogar ajeno no consume plazas de creación.
+
+## CON-06 · Acceso y sesiones (aprobado el 18-11-2026, DEC-06 opción A)
+
+Acceso propio en el servidor. La app y el servidor se publican en el mismo dominio; la sesión viaja en una cookie `sid` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, 30 días, se renueva con el uso). Toda petición que cambia estado con cookie exige un `Origin` de la lista permitida. Errores con el formato común `{ code }`; los textos los decide la app.
+
+| Método y ruta | Entrada | Respuesta correcta | Errores (`code`) |
+| --- | --- | --- | --- |
+| `POST /auth/register` | `{ name, email, password }` | `201` `{ account }` + cookie; envía código de verificación | `VALIDATION_FAILED` (con `field`), `REGISTRATION_FAILED` (correo en uso: mismo texto genérico), `RATE_LIMITED` |
+| `POST /auth/login` | `{ email, password }` | `200` `{ account }` + cookie | `INVALID_CREDENTIALS` (siempre el mismo, exista o no la cuenta), `RATE_LIMITED` |
+| `POST /auth/code/request` | `{ email, purpose: 'login' \| 'verify' }` | `202` siempre (no revela si la cuenta existe) | `VALIDATION_FAILED`, `RATE_LIMITED` |
+| `POST /auth/code/verify` | `{ email, code, purpose }` | `200` `{ account }` + cookie | `INVALID_CODE` (incorrecto, caducado o agotado: el mismo), `RATE_LIMITED` |
+| `POST /auth/oauth/google` | `{ idToken }` | `200` `{ account, created }` + cookie | `INVALID_TOKEN`, `PROVIDER_DISABLED` (sin `GOOGLE_CLIENT_ID`) |
+| `POST /auth/oauth/apple` | `{ idToken, name? }` | igual | `INVALID_TOKEN`, `PROVIDER_DISABLED` (sin `APPLE_CLIENT_ID`) |
+| `POST /auth/password/forgot` | `{ email }` | `202` siempre | `VALIDATION_FAILED`, `RATE_LIMITED` |
+| `POST /auth/password/reset` | `{ token, password }` | `200` `{ account }` + cookie; cierra las demás sesiones | `INVALID_TOKEN`, `VALIDATION_FAILED` |
+| `POST /auth/logout` | — | `204`, borra la cookie y revoca la sesión | — |
+| `GET /auth/session` | — | `200` `{ account }` | `UNAUTHENTICATED` |
+
+`account` = `{ id, name, email, emailVerified }`.
+
+Reglas:
+- Contraseña: 10 a 128 caracteres, sin lista de comunes ni nombre o correo (mismas reglas que `prototype/src/core/authValidation.ts`). Se guarda con `scrypt` (sal aleatoria por cuenta) y se compara en tiempo constante; si la cuenta no existe se compara igualmente contra un valor ficticio.
+- Código: 6 cifras con `crypto.randomInt`, guardado como HMAC con un secreto del servidor, caduca a los 10 minutos, un solo uso, 5 intentos; pedir uno nuevo invalida el anterior.
+- Límites: 5 intentos de entrada por correo cada 15 minutos y 20 por IP; 3 códigos por correo cada 10 minutos.
+- Sesión: token aleatorio de 32 bytes; en la base solo se guarda su hash. Cerrar sesión la revoca; cambiar la contraseña revoca las demás.
+- Google y Apple: se verifica el `id_token` (firma con sus claves públicas, `iss`, `aud`, caducidad y `email_verified`). Si el correo coincide con una cuenta verificada, se vincula. Si coincide con una cuenta sin verificar, se verifica, se borra su contraseña y se cierran sus sesiones (defensa contra el secuestro previo de cuentas).
+- Registro con contraseña: la cuenta existe pero sin verificar hasta confirmar el código; sin verificar no puede invitar ni ser invitada.
+- La identidad de prueba `x-test-account` solo vale con `ALLOW_TEST_IDENTITY=1` (pruebas y desarrollo).

@@ -77,3 +77,4 @@ Validar las reglas de España antes del alta real. Las fuentes de distribución,
   - Llave de acceso (passkey) solo en las apps nativas (fase posterior); en la web no.
   - Condiciones: Apple exige la cuota de Apple Developer (el botón queda preparado y desactivado hasta tenerla); los códigos y la recuperación necesitan un servicio de envío de correo y un dominio (simulados hasta elegirlos).
   - Menores: siguen `Q-08` (los crea una persona adulta del hogar con autorización registrada).
+  - Implementación aprobada (18-11-2026, opción A): acceso propio en el servidor, contraseñas con `scrypt`, sesión en cookie del mismo dominio, Google y Apple verificados con `jose`. Contrato en CONTRACTS.md (CON-06); esquema en `server/migrations/003_auth.sql`. Descartadas: servicio gestionado (cuotas, datos de menores fuera) y librería de autenticación (más peso, impone su esquema).
