@@ -30,6 +30,8 @@ export interface AuthDeps {
   secureCookie: boolean
   google?: IdTokenVerifier
   apple?: IdTokenVerifier
+  /** Intentos por IP cada 15 minutos (20 por defecto). Solo se cambia fuera de producción, para las e2e. */
+  perIpMax?: number
 }
 
 const publicAccount = (a: AccountRow) => ({ id: a.id, name: a.name, email: a.email, emailVerified: a.emailVerified })
@@ -67,7 +69,7 @@ export async function accountFromSession(db: Db, request: FastifyRequest): Promi
 export function registerAuth(app: FastifyInstance, deps: AuthDeps, limits: { perEmail?: Limiter; perIp?: Limiter; codes?: Limiter } = {}) {
   const { db, mailer, codeSecret, secureCookie } = deps
   const perEmail = limits.perEmail ?? createLimiter(LIMITS.loginPerEmail)
-  const perIp = limits.perIp ?? createLimiter(LIMITS.loginPerIp)
+  const perIp = limits.perIp ?? createLimiter({ ...LIMITS.loginPerIp, max: deps.perIpMax ?? LIMITS.loginPerIp.max })
   const codes = limits.codes ?? createLimiter(LIMITS.codePerEmail)
 
   app.addHook('onSend', async (request, reply, payload) => {

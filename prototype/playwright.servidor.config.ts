@@ -18,7 +18,7 @@ export default defineConfig({
       command: 'npm start',
       cwd: '../server',
       url: `${API}/health`,
-      env: { PORT: '8788', CORS_ORIGINS: `${APP},${APP_REAL}`, APP_URL: APP_REAL },
+      env: { PORT: '8788', CORS_ORIGINS: `${APP},${APP_REAL}`, APP_URL: APP_REAL, AUTH_IP_LIMIT: '1000' },
       reuseExistingServer: false,
       timeout: 60_000,
     },

@@ -23,5 +23,7 @@ export function authFromEnv(env: NodeJS.ProcessEnv): Omit<AuthDeps, 'db'> {
     secureCookie: production || env.COOKIE_SECURE === '1',
     google: env.GOOGLE_CLIENT_ID ? googleVerifier(env.GOOGLE_CLIENT_ID) : undefined,
     apple: env.APPLE_CLIENT_ID ? appleVerifier(env.APPLE_CLIENT_ID) : undefined,
+    // En producción el límite por IP no se toca; en local las e2e salen todas de 127.0.0.1.
+    perIpMax: !production && Number(env.AUTH_IP_LIMIT) > 0 ? Number(env.AUTH_IP_LIMIT) : undefined,
   }
 }
