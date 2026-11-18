@@ -2,7 +2,8 @@ import { useEffect, useId, useState } from 'react'
 import { FormRow, SegmentedControl, Sheet, Stepper, Chip, ChipBar } from '../ui'
 import type { Meal } from '../core/model'
 import { addMeal, updateMeal, useStore } from '../state/store'
-import { dayLabel, WEEK } from '../state/dates'
+import { dayLabel } from '../state/dates'
+import { useWeek } from '../state/week'
 import { KIND_LABEL, mealAttendees, mealKind } from '../core/mealParts'
 
 const SLOTS: { value: Meal['slot']; label: string }[] = [{ value: 'comida', label: 'Comida' }, { value: 'cena', label: 'Cena' }]
@@ -13,8 +14,9 @@ export interface MealTarget { date: string; slot: Meal['slot'] }
 /** Añadir una comida en un hueco o cambiar y mover una existente. Un hueco admite una sola comida. */
 export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal?: Meal; target?: MealTarget; onClose: () => void }) {
   const s = useStore()
+  const week = useWeek()
   const uid = useId()
-  const [date, setDate] = useState(WEEK[0])
+  const [date, setDate] = useState(week.dates[0])
   const [slot, setSlot] = useState<Meal['slot']>('comida')
   const [recipeId, setRecipeId] = useState(NO_RECIPE)
   const [note, setNote] = useState('')
@@ -27,7 +29,7 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
 
   useEffect(() => {
     if (!open) return
-    setDate(meal?.date ?? target?.date ?? WEEK[0])
+    setDate(meal?.date ?? target?.date ?? week.dates[0])
     setSlot(meal?.slot ?? target?.slot ?? 'comida')
     setRecipeId(meal?.recipeId ?? NO_RECIPE)
     setNote(meal && !meal.recipeId ? meal.title : '')
@@ -44,6 +46,8 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
       setServings(attendees.length)
     }
   }, [attendees, servingsTouched])
+
+  const days = date && !week.dates.includes(date) ? [date, ...week.dates] : week.dates
 
   const save = () => {
     if (attendees.length === 0) { setError('Elige al menos una persona.'); return }
@@ -73,7 +77,7 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
       <div className="group">
         <FormRow label="Día">
           <select id={`${uid}-date`} value={date} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setDate(e.target.value); setError('') }}>
-            {WEEK.map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
+            {days.map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
           </select>
         </FormRow>
         {kind === 'cocinar' && (

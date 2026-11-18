@@ -1,16 +1,20 @@
 import { useState } from 'react'
 import { FormRow, SegmentedControl, Sheet } from '../ui'
 import { addTask, useStore } from '../state/store'
-import { shortDate, WEEK } from '../state/dates'
+import { shortDate } from '../state/dates'
+import { useWeek } from '../state/week'
 
 export function NewTaskSheet({ open, onClose, defaultDate }: { open: boolean; onClose: () => void; defaultDate: string }) {
   const s = useStore()
+  const week = useWeek()
   const [title, setTitle] = useState('')
   const [date, setDate] = useState(defaultDate)
   const [time, setTime] = useState('18:00')
   const [duration, setDuration] = useState(30)
   const [assignee, setAssignee] = useState(s.members[0]?.id ?? '')
   const [error, setError] = useState('')
+
+  const days = date && !week.dates.includes(date) ? [date, ...week.dates] : week.dates
 
   const close = () => { setTitle(''); setError(''); onClose() }
   const confirm = () => {
@@ -30,7 +34,7 @@ export function NewTaskSheet({ open, onClose, defaultDate }: { open: boolean; on
       <div className="group" style={{ marginTop: 24 }}>
         <FormRow label="Día">
           <select id="nt-date" value={date} onChange={(e) => setDate(e.target.value)}>
-            {WEEK.map((d) => <option key={d} value={d}>{shortDate(d)}</option>)}
+            {days.map((d) => <option key={d} value={d}>{shortDate(d)}</option>)}
           </select>
         </FormRow>
         <FormRow label="Hora"><input id="nt-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} /></FormRow>

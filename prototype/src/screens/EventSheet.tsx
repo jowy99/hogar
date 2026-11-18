@@ -3,7 +3,8 @@ import { FormRow, SegmentedControl, Sheet } from '../ui'
 import type { Audience } from '../core/audience'
 import type { CalendarEvent } from '../core/model'
 import { addEvent, audienceMembers, ME, updateEvent, useStore } from '../state/store'
-import { dayLabel, WEEK } from '../state/dates'
+import { dayLabel } from '../state/dates'
+import { useWeek } from '../state/week'
 
 const AUDIENCE_OPTIONS: { value: 'onlyMe' | 'household' | 'roles' | 'accounts'; label: string }[] = [
   { value: 'onlyMe', label: 'Solo yo' },
@@ -25,6 +26,7 @@ function audienceToMode(a: Audience): 'onlyMe' | 'household' | 'roles' | 'accoun
 
 export function EventSheet({ open, event, defaultDate, onClose }: { open: boolean; event?: CalendarEvent; defaultDate: string; onClose: () => void }) {
   const s = useStore()
+  const week = useWeek()
   const uid = useId()
   const [title, setTitle] = useState('')
   const [date, setDate] = useState(defaultDate)
@@ -36,6 +38,8 @@ export function EventSheet({ open, event, defaultDate, onClose }: { open: boolea
   const [selectedAccounts, setSelectedAccounts] = useState<string[]>([])
   const [excluded, setExcluded] = useState<string[]>([])
   const [error, setError] = useState('')
+
+  const days = date && !week.dates.includes(date) ? [date, ...week.dates] : week.dates
 
   const members = audienceMembers(s).filter((m) => m.id !== ME)
 
@@ -119,7 +123,7 @@ export function EventSheet({ open, event, defaultDate, onClose }: { open: boolea
         </FormRow>
         <FormRow label="Día">
           <select id={`${uid}-date`} value={date} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setDate(e.target.value); setError('') }}>
-            {WEEK.map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
+            {days.map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
           </select>
         </FormRow>
         <FormRow label="Empieza">

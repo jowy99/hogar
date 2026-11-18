@@ -107,7 +107,7 @@ function summaryOf(meal: Meal, s: ReturnType<typeof useStore>): string {
 export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const s = useStore()
   const week = useWeek()
-  const issues = checkWeek({ meals: s.meals.filter((m) => mealKind(m) === 'cocinar'), recipes: s.recipes, profiles: s.profiles, diners: (meal) => mealAttendees(meal, s.members.map((m) => m.id)) })
+  const issues = checkWeek({ meals: s.meals.filter((m) => mealKind(m) === 'cocinar' && week.dates.includes(m.date)), recipes: s.recipes, profiles: s.profiles, diners: (meal) => mealAttendees(meal, s.members.map((m) => m.id)) })
   const byMeal = new Map<string, MenuIssue[]>()
   for (const i of issues) {
     const list = byMeal.get(i.mealId) ?? []
@@ -130,7 +130,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
 
   return (
     <>
-      <LargeTitleHeader title="Menú" eyebrow={week.label} actions={
+      <LargeTitleHeader title="Menú" actions={
         <>
           <HeaderButton label="Plantillas" onClick={() => setTemplatesOpen(true)} />
           <HeaderButton label="Proponer" hidden={{ after: 'semana' }} onClick={() => setProposing(true)} strong />

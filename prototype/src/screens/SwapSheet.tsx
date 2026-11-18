@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ME, proposeSwap, useStore } from '../state/store'
-import { dayLabel, WEEK } from '../state/dates'
+import { dayLabel } from '../state/dates'
+import { useWeek } from '../state/week'
 import { routineTurns, type RoutineTurn } from '../state/store'
 import { FormRow, SegmentedControl, Sheet } from '../ui'
 import type { Routine } from '../core/model'
 
 export function SwapSheet({ open, routine, date, onClose }: { open: boolean; routine?: Routine; date?: string; onClose: () => void }) {
   const s = useStore()
+  const week = useWeek()
   const [to, setTo] = useState('')
   const [tipo, setTipo] = useState<'gift' | 'swap'>('gift')
   const [compDate, setCompDate] = useState('')
@@ -25,7 +27,7 @@ export function SwapSheet({ open, routine, date, onClose }: { open: boolean; rou
 
   const turnosPara = (memberId: string): RoutineTurn[] => {
     if (!routine || !memberId) return []
-    return routineTurns(s, WEEK[0], WEEK[6]).filter(
+    return routineTurns(s, week.dates[0], week.dates[6]).filter(
       (t) => t.routine.id === routine.id && t.occurrence.assignee === memberId,
     )
   }

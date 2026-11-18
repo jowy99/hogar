@@ -15,7 +15,6 @@ type View = 'hoy' | 'semana'
 /** Pantalla de referencia: el resto de pantallas siguen este mismo patrón. */
 export function HoyScreen() {
   const s = useStore()
-  const week = useWeek()
   const [view, setView] = useState<View>('hoy')
   const [sheet, setSheet] = useState(false)
 
@@ -23,7 +22,7 @@ export function HoyScreen() {
   return (
     <>
       <LargeTitleHeader
-        eyebrow={view === 'hoy' ? longDate(TODAY) : week.label}
+        eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
         title={view === 'hoy' ? 'Hoy' : 'Semana'}
         actions={<>
           <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />
