@@ -27,7 +27,7 @@ Los días del menú y las rutinas se guardan como fechas del calendario del hoga
 | `DEC-03` | Recetas con revisiones. Los cambios afectan al original y se ofrece aplicarlos a futuras comidas. Preserva compras revisadas e historial. | Propuesta técnica |
 | `DEC-04` | Planificador local para limpieza. Cumple el flujo en modo avión con resultados explicables y costes previsibles. | Propuesta técnica |
 | `DEC-05` | Chat generativo en línea con borrador local. Menú manual, recetas descargadas y planificador de limpieza disponibles sin red. | Decisión técnica de la beta |
-| `DEC-06` | Elegir identidad, IA y tratamiento tras validar edad, datos permitidos y presupuesto para España. Usar adaptadores ficticios en pruebas. | IA: local (Q-15, 12-11-2026). Identidad: pendiente |
+| `DEC-06` | Elegir identidad, IA y tratamiento tras validar edad, datos permitidos y presupuesto para España. Usar adaptadores ficticios en pruebas. | IA: en el servidor, proveedor por decidir (18-11-2026). Identidad: decidida el 18-11-2026 (ver abajo) |
 | `DEC-07` | «Solo yo» como audiencia inicial de Mi agenda. Herencia de permisos por rol, ajuste individual y exclusión explícita por elemento. Cambia una regla reversible del producto. | Propuesta |
 | `DEC-08` | Relevo sin deuda por defecto. Compensación opcional con aceptación bilateral y ocurrencias concretas. | Interpretación de la última respuesta |
 
@@ -71,3 +71,9 @@ Arrancar con desarrollo y pruebas con datos ficticios. Preparar un entorno de pu
 Referencias oficiales consultadas el 11 de noviembre de 2026. [Flutter, destinos](https://docs.flutter.dev/reference/supported-platforms), [Flutter, persistencia SQL](https://docs.flutter.dev/app-architecture/design-patterns/sql), [Tauri, distribución](https://v2.tauri.app/distribute/), [Firestore, acceso sin red](https://firebase.google.com/docs/firestore/manage-data/enable-offline) y [Apple, trabajo en segundo plano](https://developer.apple.com/documentation/backgroundtasks/choosing-background-strategies-for-your-app).
 
 Validar las reglas de España antes del alta real. Las fuentes de distribución, menores y almacenamiento están en [RELEASE.md](RELEASE.md). [Apple, revisión y privacidad](https://developer.apple.com/app-store/review/guidelines/#privacy), [Google Play, audiencia](https://support.google.com/googleplay/android-developer/answer/9867159?hl=es), [AESAN, información sobre alérgenos](https://aesan.gob.es/seguridad-alimentaria/informacion-alimentaria/etiquetado-sustancias) y [CDC, comidas y diabetes](https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html).
+
+- **`DEC-06` · Identidad (decidido por el usuario, 18-11-2026).**
+  - Métodos de acceso: correo y contraseña; código de 6 cifras enviado al correo; Google; Apple.
+  - Llave de acceso (passkey) solo en las apps nativas (fase posterior); en la web no.
+  - Condiciones: Apple exige la cuota de Apple Developer (el botón queda preparado y desactivado hasta tenerla); los códigos y la recuperación necesitan un servicio de envío de correo y un dominio (simulados hasta elegirlos).
+  - Menores: siguen `Q-08` (los crea una persona adulta del hogar con autorización registrada).
