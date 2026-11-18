@@ -1,6 +1,7 @@
 import { fairShare } from '../core/fairShare'
 import { useStore, routineTurns } from '../state/store'
-import { WEEK } from '../state/dates'
+import { useWeek } from '../state/week'
+import { WeekNav } from '../ui'
 import './FairSharePanel.css'
 
 function formatMin(m: number): string {
@@ -11,7 +12,8 @@ function formatMin(m: number): string {
 
 export function FairSharePanel() {
   const s = useStore()
-  const turns = routineTurns(s, WEEK[0], WEEK[6]).map((t) => ({
+  const week = useWeek()
+  const turns = routineTurns(s, week.dates[0], week.dates[6]).map((t) => ({
     assignee: t.occurrence.assignee,
     date: t.occurrence.date,
     durationMin: t.routine.durationMin,
@@ -20,8 +22,8 @@ export function FairSharePanel() {
     members: s.members,
     tasks: s.tasks,
     turns,
-    from: WEEK[0],
-    to: WEEK[6],
+    from: week.dates[0],
+    to: week.dates[6],
   })
 
   const max = Math.max(...r.people.map((p) => p.assignedMin), 0)
@@ -32,6 +34,7 @@ export function FairSharePanel() {
 
   return (
     <>
+      <WeekNav />
       <p className="hint">
         Minutos de tareas y turnos de esta semana. Las tareas sin duración cuentan 15 min.
       </p>

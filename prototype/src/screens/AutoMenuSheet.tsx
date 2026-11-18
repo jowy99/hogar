@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { proposeWeek } from '../core/autoMenu'
 import { addMeal, useStore } from '../state/store'
-import { TODAY, WEEK, dayLabel } from '../state/dates'
+import { TODAY, dayLabel } from '../state/dates'
+import { useWeek } from '../state/week'
 import { Sheet, GroupedSection, ListRow, Chip, ChipBar } from '../ui'
 
 type Proposal = ReturnType<typeof proposeWeek>['proposals'][number]
 
 export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useStore()
+
+  const week = useWeek()
 
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
@@ -17,7 +20,7 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
   const result = useMemo(() => {
     if (!open) return { proposals: [] as Proposal[], gaps: [] as { date: string; slot: 'comida' | 'cena'; reason: string }[] }
     return proposeWeek({
-      weekDates: WEEK.filter((d) => d >= TODAY),
+      weekDates: week.dates.filter((d) => d >= TODAY),
       slots: ['comida', 'cena'],
       meals: s.meals,
       recipes: s.recipes,

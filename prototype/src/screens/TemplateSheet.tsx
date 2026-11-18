@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useStore, addMeal, updateMeal } from '../state/store';
 import { templateFromWeek, applyTemplate } from '../core/weekTemplate';
 import { loadTemplates, deleteTemplate, saveTemplate, type SavedTemplate } from '../state/templates';
-import { WEEK, dayLabel } from '../state/dates';
+import { dayLabel } from '../state/dates';
+import { useWeek } from '../state/week';
 import { Sheet, FormRow, GroupedSection, ListRow, Chip, ChipBar, TextButton } from '../ui';
 
 export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -13,6 +14,8 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
   const [replace, setReplace] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const week = useWeek();
 
   // Al abrir, refresca la lista y resetea estados
   useEffect(() => {
@@ -34,11 +37,11 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
   }, [open]);
 
   const handleSave = () => {
-    if (s.meals.filter((m) => WEEK.includes(m.date)).length === 0) {
+    if (s.meals.filter((m) => week.dates.includes(m.date)).length === 0) {
       setMessage('Esta semana no tiene comidas que guardar.');
       return;
     }
-    const template = templateFromWeek(name, WEEK, s.meals);
+    const template = templateFromWeek(name, week.dates, s.meals);
     saveTemplate(template);
     setList(loadTemplates());
     setMessage('Plantilla guardada.');
@@ -56,7 +59,7 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
     if (!chosen) return;
     setBusy(true);
     try {
-      const plan = applyTemplate(chosen, WEEK, s.meals, { replace });
+      const plan = applyTemplate(chosen, week.dates, s.meals, { replace });
       for (const m of plan.create) {
         await addMeal(m);
       }
@@ -103,7 +106,7 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
   }
 
   // Con plantilla elegida: preview + aplicar
-  const plan = applyTemplate(chosen, WEEK, s.meals, { replace });
+  const plan = applyTemplate(chosen, week.dates, s.meals, { replace });
 
   return (
     <Sheet

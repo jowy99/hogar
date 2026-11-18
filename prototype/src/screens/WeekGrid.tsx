@@ -1,5 +1,6 @@
 import type { Meal } from '../core/model'
-import { dayLabel, TODAY, WEEK } from '../state/dates'
+import { dayLabel, TODAY } from '../state/dates'
+import { useWeek } from '../state/week'
 import { cx } from '../ui/cx'
 import './WeekGrid.css'
 
@@ -12,9 +13,10 @@ export function WeekGrid({ meals, summary, issuesFor, onOpen, onAdd }: {
   onOpen: (meal: Meal) => void
   onAdd: (date: string, slot: 'comida' | 'cena') => void
 }) {
+  const week = useWeek()
   return (
     <div className="wgrid" role="list" aria-label="Menú de la semana">
-      {WEEK.map((d) => {
+      {week.dates.map((d) => {
         const isToday = d === TODAY
         const [name, num] = dayLabel(d).split(' ')
         return (

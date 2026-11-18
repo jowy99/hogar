@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import './RutinasView.css'
 import { ME, acceptSwap, cancelSwap, rejectSwap, routineTurns, useStore } from '../state/store'
-import { dayLabel, WEEK } from '../state/dates'
-import { GroupedSection, ListRow, TextButton } from '../ui'
+import { dayLabel } from '../state/dates'
+import { useWeek } from '../state/week'
+import { GroupedSection, ListRow, TextButton, WeekNav } from '../ui'
 import './columns.css'
 import { PlannerSheet } from './PlannerSheet'
 import { SwapSheet } from './SwapSheet'
@@ -15,7 +16,9 @@ export function RutinasView() {
   const [error, setError] = useState<string | null>(null)
   const [swapId, setSwapId] = useState<string | null>(null)
 
-  const turns = routineTurns(s, WEEK[0], WEEK[6])
+  const week = useWeek()
+
+  const turns = routineTurns(s, week.dates[0], week.dates[6])
 
   const name = (id: string | null) => s.members.find((m) => m.id === id)?.name ?? 'Sin asignar'
 
@@ -110,8 +113,10 @@ export function RutinasView() {
         </GroupedSection>
       )}
 
+      <WeekNav />
+
       <div className="cols">
-        {WEEK.map((d) => {
+        {week.dates.map((d) => {
           const dayTurns = byDate.get(d)
           if (!dayTurns || dayTurns.length === 0) return null
           return (

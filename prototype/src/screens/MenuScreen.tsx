@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { deleteMeal, useStore } from '../state/store'
 import { pendingFor } from '../core/suggestions'
-import { GroupedSection, Icon, LargeTitleHeader, ListRow, Banner, HeaderButton } from '../ui'
+import { GroupedSection, Icon, LargeTitleHeader, ListRow, Banner, HeaderButton, WeekNav } from '../ui'
 import { checkWeek } from '../core/menuCheck'
-import { dayLabel, TODAY, WEEK } from '../state/dates'
+import { dayLabel, TODAY } from '../state/dates'
+import { useWeek } from '../state/week'
 import type { Meal } from '../core/model'
 import type { MenuIssue } from '../core/menuCheck'
 import { KIND_LABEL, mealAttendees, mealKind } from '../core/mealParts'
@@ -105,6 +106,7 @@ function summaryOf(meal: Meal, s: ReturnType<typeof useStore>): string {
 
 export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const s = useStore()
+  const week = useWeek()
   const issues = checkWeek({ meals: s.meals.filter((m) => mealKind(m) === 'cocinar'), recipes: s.recipes, profiles: s.profiles, diners: (meal) => mealAttendees(meal, s.members.map((m) => m.id)) })
   const byMeal = new Map<string, MenuIssue[]>()
   for (const i of issues) {
@@ -128,19 +130,20 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
 
   return (
     <>
-      <LargeTitleHeader title="Menú" eyebrow="9 – 15 de noviembre" actions={
+      <LargeTitleHeader title="Menú" eyebrow={week.label} actions={
         <>
           <HeaderButton label="Plantillas" onClick={() => setTemplatesOpen(true)} />
           <HeaderButton label="Proponer" hidden={{ after: 'semana' }} onClick={() => setProposing(true)} strong />
         </>
       } />
+      <WeekNav />
       {totalGroups > 0 && (
         <Banner tone={issues.every((i) => i.kind === 'review') ? 'info' : 'warn'}>
           {`${totalGroups} ${totalGroups === 1 ? 'aviso' : 'avisos'} en el menú de esta semana: revisa las comidas marcadas.`}
         </Banner>
       )}
       <div className="menu-list">
-        {WEEK.map((d) => {
+        {week.dates.map((d) => {
           const isToday = d === TODAY
           const memberIds = s.members.map((m) => m.id)
           return (

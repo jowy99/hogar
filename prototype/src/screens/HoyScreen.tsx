@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar, HeaderButton, areaStyle } from '../ui'
-import { addDays, dayLabel, longDate, TODAY, WEEK } from '../state/dates'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav } from '../ui'
+import { addDays, dayLabel, longDate, TODAY } from '../state/dates'
+import { useWeek } from '../state/week'
 import { audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
 import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
@@ -14,6 +15,7 @@ type View = 'hoy' | 'semana'
 /** Pantalla de referencia: el resto de pantallas siguen este mismo patrón. */
 export function HoyScreen() {
   const s = useStore()
+  const week = useWeek()
   const [view, setView] = useState<View>('hoy')
   const [sheet, setSheet] = useState(false)
 
@@ -21,7 +23,7 @@ export function HoyScreen() {
   return (
     <>
       <LargeTitleHeader
-        eyebrow={view === 'hoy' ? longDate(TODAY) : '9 – 15 de noviembre'}
+        eyebrow={view === 'hoy' ? longDate(TODAY) : week.label}
         title={view === 'hoy' ? 'Hoy' : 'Semana'}
         actions={<>
           <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />
@@ -135,9 +137,11 @@ function Today({ s }: { s: AppState }) {
 }
 
 function Week({ s }: { s: AppState }) {
+  const week = useWeek()
   return (
     <>
-      {WEEK.map((d) => {
+      <WeekNav />
+      {week.dates.map((d) => {
         const events = visibleEvents(s).filter((e) => e.date === d).sort((a, b) => a.start.localeCompare(b.start))
         const meals = s.meals.filter((m) => m.date === d)
         const tasks = s.tasks.filter((t) => t.date === d).sort(byTime)
