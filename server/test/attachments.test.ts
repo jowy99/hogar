@@ -446,3 +446,35 @@ test('attachments-09 — Carla no puede reservar una foto en una receta del Hoga
   await app.close();
   await db.close();
 });
+
+// ── S-08: límites de uso ───────────────────────────────────────────────
+
+test('S-08 — fotos por receta y espacio del hogar → 413 QUOTA_EXCEEDED; ritmo de sincronización → 429', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db, limits: { photosPerRecipe: 2, photoBytesPerHousehold: 3000, pushPerMinute: 3 } });
+  const recipeId = '650e8400-e29b-41d4-a716-446655440b01';
+  await push(app, anaId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-446655440b01', entityId: recipeId, entityType: 'recipe', payload: { name: 'Receta con fotos' } })]);
+  const reserve = (n: number, size: number) => app.inject({
+    method: 'POST', url: '/attachments',
+    headers: { 'x-test-account': anaId, 'content-type': 'application/json' },
+    body: { attachmentId: `750e8400-e29b-41d4-a716-44665544${String(n).padStart(4, '0')}`, householdId: hogarAnaId, recipeId, mime: 'image/jpeg', size },
+  });
+  assert.strictEqual((await reserve(1, 1000)).statusCode, 200);
+  // Más que el espacio libre del hogar.
+  const big = await reserve(2, 2500);
+  assert.strictEqual(big.statusCode, 413);
+  assert.strictEqual(JSON.parse(big.body).code, 'QUOTA_EXCEEDED');
+  assert.strictEqual((await reserve(3, 1000)).statusCode, 200);
+  // Tercera foto de la misma receta.
+  assert.strictEqual((await reserve(4, 10)).statusCode, 413);
+
+  // Ya se han hecho 1 push; el cuarto en el mismo minuto se frena.
+  await push(app, anaId, []);
+  await push(app, anaId, []);
+  const res = await app.inject({ method: 'POST', url: '/sync/push', headers: { 'x-test-account': anaId, 'content-type': 'application/json' }, body: { deviceId, operations: [] } });
+  assert.strictEqual(res.statusCode, 429);
+  assert.ok(Number(res.headers['retry-after']) > 0);
+  await app.close();
+  await db.close();
+});

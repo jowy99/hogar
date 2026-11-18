@@ -59,6 +59,7 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - Corregidos: S-01 (identidad de prueba solo con `ALLOW_TEST_IDENTITY=1`, servidor en 127.0.0.1; commit dc7d618) y S-02 (audiencia validada al crear y actualizar; `canSee` falla cerrado; 118 pruebas en servidor). S-06 (errores 500 sin detalle; id reutilizado devuelve VALIDATION_FAILED) y S-09 (nosniff y CSP en fotos; cabeceras de seguridad en .htaccess de la PWA); 120 pruebas.
 - S-03 resuelto el 18-11: esquema por tipo en `push.ts` (CON-02), asignado miembro del hogar, dueño del evento fijo y menores sin reasignar tareas. 246 pruebas del servidor y 22/22 e2e contra el servidor.
 - S-05 resuelto el 18-11: el cursor de pull guarda rol y hogar; si cambian, el pull devuelve copia completa con `cursorExpired` y el dispositivo retira lo que ya no ve.
+- S-08 resuelto el 18-11: límites por cuenta en sync y fotos (429) y cupo de fotos por receta y hogar (413), en `DEFAULT_USAGE_LIMITS` de `server/src/app.ts`. Los límites viven en memoria: con varias instancias habría que llevarlos a la base de datos o a Redis.
 - Pendientes para `TASK-011`: S-04 (fotos PNG/HEIC con metadatos; recodificar o rechazar), S-05 (retiradas al cambiar rol o audiencia por rol), S-08 (límites de tasa y cuota), S-10 (caducidad de la copia local con datos sin cifrar, depende de Q-16).
 - Decisión de producto abierta: los perfiles con alergias (datos de salud) son visibles para todos los miembros, menores incluidos.
 - Si solo se publica la PWA en modo demo (sin `VITE_SYNC_URL`), S-01 a S-08 no aplican.

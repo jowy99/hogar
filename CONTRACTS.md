@@ -14,6 +14,8 @@ Validación del `payload` en `create` y `update` (S-03, 18-11-2026): cada tipo t
 
 La lectura incremental recibe cursor opaco por cuenta y dispositivo. Devuelve cambios filtrados, retiradas por revocación y cursor siguiente. Un cursor expirado pide reemplazar la copia autorizada; el cursor también caduca si cambió el rol de la cuenta o es de otro hogar (S-05), preservando las operaciones aún pendientes que sigan permitidas. La sincronización se reintenta con red disponible y retroceso entre fallos transitorios. Los permisos se evalúan de nuevo antes de cada operación. Un artículo borrado no vuelve a crearse por recibir `markPurchased`. Si dos operaciones dejan el mismo estado de compra, el resultado es idempotente.
 
+Límites de uso por cuenta (S-08): 120 envíos y 240 lecturas de sincronización por minuto, y 120 reservas de foto por hora; al superarlos, `429` `RATE_LIMITED` con `retry-after`, y la app reintenta más tarde. Cupo de fotos: 20 por receta y 1 GB por hogar (contando las reservas a medio subir y sin contar las de recetas borradas); al superarlo, `413` `QUOTA_EXCEEDED`.
+
 Las fotos tienen `attachmentId` UUID, estado local, tipo y tamaño. La reserva de subida se autoriza sobre la receta. El envío es reintentable con el mismo identificador. El estado pasa a disponible después de validar la subida. Las referencias a fotos pendientes conservan la relación con la receta durante un reinicio.
 
 ## CON-03 · Ocurrencias y planificación

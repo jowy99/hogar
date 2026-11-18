@@ -7,6 +7,7 @@ import { canSee, canWrite } from './access.ts';
 import { stripJpegMetadata } from './attachments/strip.ts';
 import { accountFromSession, registerAuth, type AuthDeps } from './auth/routes.ts';
 import { registerHouseholds } from './households/routes.ts';
+import { createLimiter } from './auth/rateLimit.ts';
 
 export interface DB {
   query(text: string, params?: unknown[]): Promise<unknown[]>;
@@ -42,10 +43,39 @@ async function memberRole(db: DB, accountId: string, householdId: string): Promi
   return rows.length ? (rows[0].role as Role) : null;
 }
 
+/** Límites de uso por cuenta (S-08). Holgados para el uso normal de una familia; frenan un cliente desbocado o malicioso. */
+export interface UsageLimits {
+  pushPerMinute: number;
+  pullPerMinute: number;
+  photosPerHour: number;
+  /** Bytes de fotos por hogar, contando las reservas a medio subir. */
+  photoBytesPerHousehold: number;
+  photosPerRecipe: number;
+}
+export const DEFAULT_USAGE_LIMITS: UsageLimits = {
+  pushPerMinute: 120,
+  pullPerMinute: 240,
+  photosPerHour: 120,
+  photoBytesPerHousehold: 1024 * 1024 * 1024,
+  photosPerRecipe: 20,
+};
+
 /** Orígenes de la PWA admitidos por CORS: CORS_ORIGINS separados por comas o los de desarrollo. */
 const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'];
 
-export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentity = process.env.ALLOW_TEST_IDENTITY === '1', auth }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[]; allowTestIdentity?: boolean; auth?: Omit<AuthDeps, 'db'> }): FastifyInstance {
+export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentity = process.env.ALLOW_TEST_IDENTITY === '1', auth, limits = {} }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[]; allowTestIdentity?: boolean; auth?: Omit<AuthDeps, 'db'>; limits?: Partial<UsageLimits> }): FastifyInstance {
+  const usage = { ...DEFAULT_USAGE_LIMITS, ...limits };
+  const MINUTE = 60_000;
+  const pushLimiter = createLimiter({ max: usage.pushPerMinute, windowMs: MINUTE });
+  const pullLimiter = createLimiter({ max: usage.pullPerMinute, windowMs: MINUTE });
+  const photoLimiter = createLimiter({ max: usage.photosPerHour, windowMs: 60 * MINUTE });
+  /** true si se ha respondido 429. */
+  const throttled = async (limiter: ReturnType<typeof createLimiter>, accountId: string, reply: FastifyReply) => {
+    const r = limiter.hit(accountId);
+    if (r.allowed) return false;
+    await reply.status(429).header('retry-after', String(r.retryAfterSec)).send({ code: 'RATE_LIMITED' });
+    return true;
+  };
   const allowedOrigins = new Set(
     corsOrigins ?? (process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()) : DEFAULT_ORIGINS),
   );
@@ -182,6 +212,7 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
 
   app.post('/sync/push', async (request: FastifyRequest, reply: FastifyReply) => {
     const account = request.account as AccountRow;
+    if (await throttled(pushLimiter, account.id, reply)) return;
     const body = request.body as unknown as Record<string, unknown>;
 
     // Validate against push-request schema
@@ -207,6 +238,7 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
 
   app.get('/sync/pull', async (request: FastifyRequest, reply: FastifyReply) => {
     const account = request.account as AccountRow;
+    if (await throttled(pullLimiter, account.id, reply)) return;
     const query = request.query as Record<string, string | undefined>;
 
     const householdId = query.householdId;
@@ -349,6 +381,15 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     );
     if ((otherRows as unknown[]).length > 0) {
       await reply.status(409).send({ code: 'INVALID_OPERATION_REUSE' });
+      return;
+    }
+
+    // Cupo (S-08): ritmo por cuenta, fotos por receta y espacio por hogar.
+    if (await throttled(photoLimiter, account.id, reply)) return;
+    const [{ n }] = (await db.query(`SELECT COUNT(*)::int AS n FROM attachments WHERE recipe_id = $1`, [recipeId])) as { n: number }[];
+    const [{ bytes }] = (await db.query(`SELECT COALESCE(SUM(a.size), 0)::bigint AS bytes FROM attachments a JOIN entities e ON e.id = a.recipe_id WHERE a.household_id = $1 AND e.deleted = FALSE`, [householdId])) as { bytes: number | string }[];
+    if (n >= usage.photosPerRecipe || Number(bytes) + size > usage.photoBytesPerHousehold) {
+      await reply.status(413).send({ code: 'QUOTA_EXCEEDED' });
       return;
     }
 
