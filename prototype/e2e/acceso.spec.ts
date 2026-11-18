@@ -35,7 +35,7 @@ test('una contraseña incorrecta no deja entrar y no revela si la cuenta existe'
 
 test('entra con un código por correo', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Recibir un código por correo' }).click()
+  await page.getByRole('button', { name: 'Entrar con un código por correo' }).click()
   await page.getByLabel('Correo').fill('ana@ejemplo.es')
   await page.getByRole('button', { name: 'Enviar el código' }).click()
   const aviso = page.getByText(/Modo de prueba: el código es/)

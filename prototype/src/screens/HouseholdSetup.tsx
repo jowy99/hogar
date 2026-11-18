@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
-import { Field } from './AuthScreen'
+import { AuthLayout, Field } from './AuthScreen'
 import { saveActiveHousehold, type ActiveHousehold } from '../state/household'
 import { createHouseholdApi, type HouseholdApi } from '../state/householdApi'
 import './AuthScreen.css'
@@ -29,28 +29,20 @@ export function HouseholdSetup({ api: given, onReady, onSignOut }: { api?: House
   }
 
   return (
-    <div className="auth">
-      <aside className="auth-brand" aria-hidden="true">
-        <span className="auth-mark">A</span>
-        <p className="auth-tag">Un hogar es el sitio que compartís: menú, compra, tareas y agenda.</p>
-      </aside>
-      <main className="auth-main">
-        <div className="auth-card">
-          {mode === 'choose' && (
-            <>
-              <header className="ahead"><h1>Tu hogar</h1><p>Crea uno nuevo o únete al de alguien que te haya invitado.</p></header>
-              <div className="aform">
-                <button type="button" className="abtn primary" onClick={() => setMode('create')}>Crear un hogar</button>
-                <button type="button" className="abtn ghost" onClick={() => setMode('join')}>Tengo una invitación</button>
-              </div>
-            </>
-          )}
-          {mode === 'create' && <Create api={api} done={done} back={() => setMode('choose')} />}
-          {mode === 'join' && <Join api={api} initial={fromLink} done={done} back={() => setMode('choose')} />}
-          <p className="afoot"><button type="button" className="alink" onClick={onSignOut}>Cerrar sesión</button></p>
-        </div>
-      </main>
-    </div>
+    <AuthLayout tagline="Un hogar es el sitio que compartís: menú, compra, tareas y agenda.">
+      {mode === 'choose' && (
+        <>
+          <header className="ahead"><h1>Tu hogar</h1><p>Crea uno nuevo o únete al de alguien que te haya invitado.</p></header>
+          <div className="aform">
+            <button type="button" className="abtn primary" onClick={() => setMode('create')}>Crear un hogar</button>
+            <button type="button" className="abtn ghost" onClick={() => setMode('join')}>Tengo una invitación</button>
+          </div>
+        </>
+      )}
+      {mode === 'create' && <Create api={api} done={done} back={() => setMode('choose')} />}
+      {mode === 'join' && <Join api={api} initial={fromLink} done={done} back={() => setMode('choose')} />}
+      <p className="afoot"><button type="button" className="alink" onClick={onSignOut}>Cerrar sesión</button></p>
+    </AuthLayout>
   )
 }
 
