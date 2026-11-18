@@ -272,7 +272,7 @@ test('P-01a — Bruno quita a Ana del hogar → 204', async () => {
 
 // ── P-01b: Bruno no puede quitarse a sí mismo (último admin) ────────
 
-test('P-01b — Bruno intenta quitarse a sí mismo (último admin) → 403', async () => {
+test('P-01b — Bruno intenta quitarse a sí mismo (último admin) → 409 LAST_ADMIN', async () => {
   const db = await openDb();
   await seed(db);
   const app = buildApp({ db });
@@ -291,10 +291,9 @@ test('P-01b — Bruno intenta quitarse a sí mismo (último admin) → 403', asy
     headers: { 'x-test-account': brunoId },
   });
 
-  assert.strictEqual(res.statusCode, 403);
+  assert.strictEqual(res.statusCode, 409);
   const body = JSON.parse(res.body);
-  assert.strictEqual(body.code, 'FORBIDDEN');
-  assert.ok(body.message?.includes('al menos un administrador'));
+  assert.strictEqual(body.code, 'LAST_ADMIN');
 
   await app.close();
   await db.close();

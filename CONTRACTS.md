@@ -63,7 +63,7 @@ Reglas:
 - La identidad de prueba `x-test-account` solo vale con `ALLOW_TEST_IDENTITY=1` (pruebas y desarrollo).
 - El resto de rutas toman la cuenta de la cookie `sid` (`HttpOnly`, `Secure`, `SameSite=Lax`, 30 días renovados con el uso). Las peticiones que cambian datos con un `Origin` desconocido reciben `403` `FORBIDDEN_ORIGIN`. CORS responde con `access-control-allow-credentials: true` a los orígenes admitidos; el cliente usa `credentials: 'include'`. La API y la PWA deben compartir sitio (mismo dominio o subdominio) para que la cookie viaje.
 
-## CON-07 · Hogar, invitaciones y miembros (propuesto el 18-11-2026, REQ-06)
+## CON-07 · Hogar, invitaciones y miembros (18-11-2026, REQ-06; servidor implementado)
 
 Todas las rutas exigen sesión (CON-06). `role` ∈ `admin` | `adult`. Las invitaciones de menores quedan fuera hasta resolver REQ-16 (flujo de edad y autorización).
 
@@ -87,3 +87,4 @@ Reglas:
 - Quien no es miembro recibe `NOT_FOUND` (no se revela que el hogar existe); un miembro sin permiso recibe `FORBIDDEN` (CON-01).
 - Quitar a un miembro o que salga corta su acceso en la siguiente petición; sus datos personales «Solo yo» de ese hogar se borran (CON-01, revocación).
 - Límite: 20 invitaciones creadas por hogar y día; 10 intentos de `preview`/`accept` por cuenta cada 15 minutos (`RATE_LIMITED`).
+- Cambio respecto a la ruta anterior de revocación: quitar al último admin devolvía `403 FORBIDDEN`; ahora es `409 LAST_ADMIN` (ningún cliente la usaba).

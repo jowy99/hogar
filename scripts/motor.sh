@@ -81,6 +81,6 @@ while [[ ! -f encargos/PARAR ]]; do
   brief=encargos/repasos/$slug.md
   repaso_brief $f $brief $rep
   echo "== repaso $f · $(date '+%d %H:%M')" >> $LOG
-  scripts/claude-local.sh "repaso-$slug" $brief
+  scripts/claude-local-repaso.sh "repaso-$slug" $brief
 done
 echo "== MOTOR PARADO $(date '+%d %H:%M')" >> $LOG

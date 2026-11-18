@@ -6,6 +6,7 @@ import type { Role } from './access.ts';
 import { canSee, canWrite } from './access.ts';
 import { stripJpegMetadata } from './attachments/strip.ts';
 import { accountFromSession, registerAuth, type AuthDeps } from './auth/routes.ts';
+import { registerHouseholds } from './households/routes.ts';
 
 export interface DB {
   query(text: string, params?: unknown[]): Promise<unknown[]>;
@@ -85,7 +86,7 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
   app.options('*', async (request: FastifyRequest, reply: FastifyReply) => {
     const origin = request.headers.origin;
     if (origin && allowedOrigins.has(origin)) {
-      reply.header('access-control-allow-methods', 'GET, POST, PUT, DELETE');
+      reply.header('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE');
       reply.header('access-control-allow-headers', allowTestIdentity ? 'content-type, x-test-account' : 'content-type');
       reply.header('access-control-max-age', '600');
     }
@@ -138,6 +139,14 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     }
 
     request.account = rows[0];
+  });
+
+  const perAccount = Number(process.env.HOUSEHOLDS_PER_ACCOUNT ?? 3);
+  registerHouseholds(app, {
+    db,
+    appUrl: auth?.appUrl ?? 'http://localhost:5173',
+    householdsPerAccount: Number.isInteger(perAccount) && perAccount > 0 ? perAccount : 3,
+    allowTestIdentity,
   });
 
   app.get('/health', async () => {
@@ -257,55 +266,6 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     }
 
     return result;
-  });
-
-  app.delete('/households/:householdId/members/:accountId', async (request: FastifyRequest, reply: FastifyReply) => {
-    const { householdId, accountId } = request.params as { householdId: string; accountId: string };
-    const removerId = request.account!.id;
-
-    // Verify remover is a member of the household
-    const removerMemberships = await db.query(
-      `SELECT role FROM memberships WHERE account_id = $1 AND household_id = $2`,
-      [removerId, householdId]
-    );
-    const removerRows = removerMemberships as { role: string }[];
-    if (removerRows.length === 0) {
-      await reply.status(404).send({ code: 'NOT_FOUND' });
-      return;
-    }
-    const removerRole = removerRows[0].role;
-
-    // Only admins can remove members
-    if (removerRole !== 'admin') {
-      await reply.status(403).send({ code: 'FORBIDDEN' });
-      return;
-    }
-
-    // Check if target is the last admin
-    const adminCountRows = await db.query(
-      `SELECT COUNT(*) as cnt FROM memberships WHERE household_id = $1 AND role = 'admin'`,
-      [householdId]
-    );
-    const adminCount = (adminCountRows as { cnt: number }[])[0].cnt;
-
-    // If target is admin and there's only one admin, prevent removal
-    const targetIsAdminRows = await db.query(
-      `SELECT role FROM memberships WHERE account_id = $1 AND household_id = $2`,
-      [accountId, householdId]
-    );
-    const targetRows = targetIsAdminRows as { role: string }[];
-    if (targetRows.length > 0 && targetRows[0].role === 'admin' && adminCount <= 1) {
-      await reply.status(403).send({ code: 'FORBIDDEN', message: 'El hogar necesita al menos un administrador' });
-      return;
-    }
-
-    // Remove the member
-    await db.query(
-      `DELETE FROM memberships WHERE account_id = $1 AND household_id = $2`,
-      [accountId, householdId]
-    );
-
-    await reply.status(204).send();
   });
 
   // ── Attachment routes ──────────────────────────────────────────────────
