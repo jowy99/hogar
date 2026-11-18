@@ -10,6 +10,7 @@ const ERROR_TEXTS: Record<string, string> = {
   INVALID_CODE: 'Código incorrecto o caducado.',
   REGISTRATION_FAILED: 'No se ha podido crear la cuenta. Si ya tienes una, entra o recupera la contraseña.',
   RATE_LIMITED: 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
+  INVALID_TOKEN: 'El enlace no es válido o ha caducado. Pide otro desde «¿Has olvidado la contraseña?».',
 }
 
 const FIELD_TEXTS: Record<string, string> = {
@@ -80,6 +81,7 @@ export function createHttpAuth(opts: { baseUrl: string; fetchFn?: typeof fetch; 
       await post('/auth/password/forgot', { email })
       return { ok: true }
     },
+    resetPassword: (token, password) => signIn('/auth/password/reset', { token, password }, 'password'),
     withProvider: async () => ({ ok: false, error: 'Entrar con Google o Apple estará disponible más adelante.' }),
     appleEnabled: false,
   }

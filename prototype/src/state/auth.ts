@@ -21,6 +21,8 @@ export interface AuthProvider {
   /** Pide el alta: no crea la cuenta ni abre sesión; envía un código para confirmar el correo. */
   register(input: { name: string; email: string; password: string }): Promise<{ ok: true; demoCode?: string } | { ok: false; error: string }>
   requestPasswordReset(email: string): Promise<{ ok: true }>
+  /** Elige una contraseña nueva con el enlace del correo (`#restablecer=<token>`); abre sesión. */
+  resetPassword(token: string, password: string): Promise<AuthResult>
   withProvider(p: 'google' | 'apple'): Promise<AuthResult>
   readonly appleEnabled: boolean
 }
@@ -207,6 +209,10 @@ export function createMockAuth(opts?: { now?: () => number; random?: () => numbe
 
     async requestPasswordReset() {
       return { ok: true }
+    },
+
+    async resetPassword() {
+      return { ok: false, error: 'En la versión de prueba no se envían enlaces para cambiar la contraseña.' }
     },
 
     async withProvider(p) {

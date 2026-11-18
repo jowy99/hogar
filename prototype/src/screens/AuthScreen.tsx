@@ -4,12 +4,14 @@ import { saveSession, type AuthProvider, type AuthResult } from '../state/auth'
 import { defaultAuthProvider } from '../state/authProvider'
 import './AuthScreen.css'
 
-type View = 'login' | 'code' | 'register' | 'verify' | 'forgot'
+type View = 'login' | 'code' | 'register' | 'verify' | 'forgot' | 'reset'
+
+const resetToken = () => { const m = location.hash.match(/restablecer=([^&]+)/); return m ? decodeURIComponent(m[1]) : '' }
 
 /** Acceso al hogar: correo y contraseña, código por correo, Google o Apple. Proveedor simulado hasta conectar el servidor (DEC-06). */
 export function AuthScreen({ provider, onSignedIn }: { provider?: AuthProvider; onSignedIn: () => void }) {
   const auth = useMemo(() => provider ?? defaultAuthProvider(), [provider])
-  const [view, setView] = useState<View>('login')
+  const [view, setView] = useState<View>(() => (resetToken() ? 'reset' : 'login'))
   const [email, setEmail] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [demo, setDemo] = useState<string | null>(null)
@@ -41,6 +43,7 @@ export function AuthScreen({ provider, onSignedIn }: { provider?: AuthProvider; 
           {view === 'register' && <Register auth={auth} email={email} setEmail={setEmail} done={done} go={go} onSent={(d) => { setDemo(d ?? null); go('verify') }} />}
           {view === 'verify' && <Code auth={auth} email={email} setEmail={setEmail} done={done} go={go} purpose="verify" initialDemo={demo} />}
           {view === 'forgot' && <Forgot auth={auth} email={email} setEmail={setEmail} go={go} />}
+          {view === 'reset' && <Reset auth={auth} done={done} go={go} />}
         </div>
         <p className="auth-demo">Versión de prueba con datos ficticios: entra con <b>ana@ejemplo.es</b> y la contraseña <b>una casa tranquila</b>.</p>
       </main>
@@ -245,6 +248,39 @@ function Forgot({ auth, email, setEmail, go }: Common & { go: (v: View, msg?: st
         <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar el enlace'}</button>
       </form>
       <p className="afoot"><button type="button" className="alink" onClick={() => go('login')}>Volver a entrar</button></p>
+    </>
+  )
+}
+
+function Reset({ auth, done, go }: { auth: AuthProvider; done: (r: AuthResult) => string | null; go: (v: View, msg?: string | null) => void }) {
+  const uid = useId()
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const issues = password ? passwordIssues(password, {}) : []
+  const leave = () => { history.replaceState(null, '', location.pathname); go('login') }
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (busy) return
+    const pIssues = passwordIssues(password, {})
+    if (pIssues.length) { setError(pIssues[0]); return }
+    setBusy(true)
+    try {
+      const r = await auth.resetPassword(resetToken(), password)
+      if (r.ok) history.replaceState(null, '', location.pathname)
+      setError(done(r))
+    } finally { setBusy(false) }
+  }
+  return (
+    <>
+      <header className="ahead"><h1>Elige una contraseña nueva</h1><p>Al guardarla se cerrará la sesión en tus otros dispositivos.</p></header>
+      <form className="aform" onSubmit={submit} noValidate>
+        <Field label="Contraseña nueva" id={`${uid}-pw`} error={error} hint={issues.length ? issues[0] : 'Al menos 10 caracteres. Una frase que recuerdes es mejor que símbolos raros.'}>
+          <input id={`${uid}-pw`} type="password" autoComplete="new-password" value={password} aria-invalid={!!error} onChange={(e) => { setPassword(e.target.value); setError(null) }} />
+        </Field>
+        <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar y entrar'}</button>
+      </form>
+      <p className="afoot"><button type="button" className="alink" onClick={leave}>Volver a entrar</button></p>
     </>
   )
 }
