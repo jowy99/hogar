@@ -95,13 +95,11 @@ export async function syncNow(
       // waiting_dependency y rejected se dejan en cola
     }
 
-    // Las aplicadas salen de la cola; las de conflicto pasan a meta para que la persona decida
-    await acknowledgeOps([...appliedIds, ...conflictOps.map((c) => c.op.operationId)]);
-
-    // Guardar conflictos en meta
+    // Los conflictos se guardan en meta ANTES de sacarlos de la cola: si falla el guardado, la operación sigue en cola y no se pierde.
     for (const { op, result } of conflictOps) {
       await saveConflict(op, (result as OpConflict).current);
     }
+    await acknowledgeOps([...appliedIds, ...conflictOps.map((c) => c.op.operationId)]);
   } catch {
     // Error persistente: la cola se mantiene intacta
     updateStatus({ online: false });

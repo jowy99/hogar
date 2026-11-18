@@ -142,8 +142,7 @@ export function stepTimers(step: string): StepTimer[] {
     hoursPattern.lastIndex = pos;
     const mHours = hoursPattern.exec(norm);
     if (mHours && (!bestMatch || mHours.index < bestMatch.origIdx)) {
-      // Excluir "una hora" (ya cubierto por especial)
-      if (mHours[1] !== '1' || norm.substring(mHours.index + mHours[0].length).trimStart()[0] === 'y') {
+      {
         const total = parseInt(mHours[1], 10) * 60;
         if (total > 0) {
           const timer: StepTimer = { minutes: Math.round(total), label: extractLabel(mHours.index, mHours[0].length) };

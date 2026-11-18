@@ -67,6 +67,10 @@ describe('stepTimers', () => {
     ]);
   });
 
+  test('extrae "1 hora" sin minutos', () => {
+    expect(stepTimers('Hornea 1 hora a 180 grados')).toEqual([{ minutes: 60, label: '1 hora' }])
+  })
+
   test('extrae "una hora"', () => {
     expect(stepTimers('Dejar una hora antes de servir')).toEqual([
       { minutes: 60, label: 'una hora' },
