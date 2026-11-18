@@ -27,7 +27,7 @@ test('evento para adultos excepto Leo: Bruno lo recibe, Leo y Nora no (AC-11)', 
   await expect(page.locator('.front', { hasText: 'Cambios sin enviar' })).toContainText('Ninguno')
 
   const titles = async (account: string) => {
-    const res = await request.get(`${API}/sync/pull?householdId=${HOGAR}&deviceId=e2e-${account}-${browserName}`, { headers: { 'x-test-account': account } })
+    const res = await request.get(`${API}/sync/pull?householdId=${HOGAR}&deviceId=e2e-${account}-${browserName}-${Date.now()}`, { headers: { 'x-test-account': account } })
     expect(res.status()).toBe(200)
     const body = (await res.json()) as { changes: { entityType: string; data: { title?: string } }[] }
     return body.changes.filter((c) => c.entityType === 'calendarEvent').map((c) => c.data.title)
