@@ -1,0 +1,43 @@
+/* Acceso «Mezcla»: una columna en móvil; en escritorio, panel de marca a la izquierda y formulario a la derecha. */
+.auth{min-height:100dvh;display:grid;background:var(--bg);color:var(--fg)}
+.auth-brand{display:none}
+.auth-main{display:grid;align-content:center;justify-items:center;gap:var(--sp-4);padding:calc(var(--sp-8) + env(safe-area-inset-top,0px)) max(var(--sp-4),env(safe-area-inset-right,0px)) calc(var(--sp-8) + env(safe-area-inset-bottom,0px)) max(var(--sp-4),env(safe-area-inset-left,0px))}
+.auth-card{width:100%;max-width:420px;display:grid;gap:var(--sp-5)}
+.ahead h1{margin:0;font:750 clamp(1.9rem,1.5rem + 1.2vw,2.3rem)/1.1 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.ahead p{margin:var(--sp-2) 0 0;color:var(--muted);line-height:1.45;text-wrap:pretty}
+.aprov{display:grid;gap:var(--sp-3)}
+.aor{display:flex;align-items:center;gap:var(--sp-3);color:var(--muted);font-size:13px;font-weight:650;letter-spacing:.07em;text-transform:uppercase}
+.aor::before,.aor::after{content:"";flex:1;height:1px;background:var(--line)}
+.aform{display:grid;gap:var(--sp-4)}
+.afield{display:grid;gap:var(--sp-2)}
+.afield label{font-weight:600;font-size:15px}
+.afield input{width:100%;min-height:48px;padding:0 var(--sp-4);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--fg);font:inherit;font-size:max(16px,1rem)}
+.afield input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.afield input[aria-invalid="true"]{border-color:var(--danger)}
+.afield-hint{margin:0;font-size:14px;color:var(--muted);line-height:1.4}
+.afield-error{margin:0;font-size:14px;color:var(--danger);font-weight:500;line-height:1.4}
+.apw{position:relative}
+.apw input{padding-right:96px}
+.apw-show{position:absolute;right:var(--sp-1);top:50%;transform:translateY(-50%);min-height:40px;min-width:44px;padding:0 var(--sp-3);border:0;border-radius:8px;background:none;color:var(--accent);font-weight:600;font-size:14px}
+.acode{letter-spacing:.4em;font-variant-numeric:tabular-nums;font-size:22px!important;text-align:center}
+.abtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3);width:100%;min-height:50px;padding:0 var(--sp-5);border-radius:999px;font-weight:650;font-size:16px;border:0}
+.abtn.primary{background:var(--accent);color:var(--accent-fg)}
+.abtn.primary:hover{background:color-mix(in srgb,var(--accent),var(--fg) 12%)}
+.abtn.ghost{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.abtn.ghost:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--line),var(--accent) 45%)}
+.abtn:disabled{opacity:.6}
+.alogo{width:20px;height:20px;flex:none;stroke:none}
+.alink{border:0;background:none;padding:var(--sp-2) 0;min-height:44px;color:var(--accent);font-weight:600;font-size:inherit}
+.alink.small{justify-self:start;font-size:14px;margin-top:calc(-1 * var(--sp-2))}
+.afoot{margin:0;text-align:center;color:var(--muted)}
+.anotice{margin:0;padding:var(--sp-3) var(--sp-4);border-radius:var(--radius-sm);background:var(--tint-bg);color:var(--fg);font-size:15px;line-height:1.45}
+.auth-demo{margin:0;max-width:420px;font-size:13px;color:var(--muted);text-align:center;line-height:1.45}
+@media (min-width:900px){
+  .auth{grid-template-columns:minmax(320px,.9fr) minmax(0,1.1fr)}
+  .auth-brand{display:grid;align-content:space-between;gap:var(--sp-8);padding:var(--sp-12) var(--sp-10);background:var(--side);border-right:1px solid var(--line)}
+  .auth-mark{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-fg);font:750 24px var(--display)}
+  .auth-tag{margin:0;font:750 clamp(1.8rem,1.2rem + 1.4vw,2.6rem)/1.15 var(--display);letter-spacing:-.03em;max-width:16ch;text-wrap:balance}
+  .auth-areas{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-3);font-weight:600}
+  .auth-areas li{display:flex;align-items:center;gap:var(--sp-3)}
+  .auth-areas li::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
+}

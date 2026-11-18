@@ -1,0 +1,238 @@
+import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { codeError, emailError, normalizeCode, normalizeEmail, passwordIssues } from '../core/authValidation'
+import { createMockAuth, saveSession, type AuthProvider, type AuthResult } from '../state/auth'
+import './AuthScreen.css'
+
+type View = 'login' | 'code' | 'register' | 'forgot'
+
+/** Acceso al hogar: correo y contraseña, código por correo, Google o Apple. Proveedor simulado hasta conectar el servidor (DEC-06). */
+export function AuthScreen({ provider, onSignedIn }: { provider?: AuthProvider; onSignedIn: () => void }) {
+  const auth = useMemo(() => provider ?? createMockAuth(), [provider])
+  const [view, setView] = useState<View>('login')
+  const [email, setEmail] = useState('')
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const done = (r: AuthResult): string | null => {
+    if (!r.ok) return r.error
+    saveSession(r.session)
+    onSignedIn()
+    return null
+  }
+  const go = (v: View, msg: string | null = null) => { setNotice(msg); setView(v) }
+
+  return (
+    <div className="auth">
+      <aside className="auth-brand" aria-hidden="true">
+        <span className="auth-mark">A</span>
+        <p className="auth-tag">Comidas, compra, tareas y agenda de casa, en un solo sitio.</p>
+        <ul className="auth-areas">
+          <li style={{ '--c': 'var(--c-tareas)' } as React.CSSProperties}>Tareas y turnos</li>
+          <li style={{ '--c': 'var(--c-menu)' } as React.CSSProperties}>Menú de la semana</li>
+          <li style={{ '--c': 'var(--c-compra)' } as React.CSSProperties}>Lista de la compra</li>
+          <li style={{ '--c': 'var(--c-agenda)' } as React.CSSProperties}>Agenda compartida</li>
+        </ul>
+      </aside>
+      <main className="auth-main">
+        <div className="auth-card">
+          {view === 'login' && <Login auth={auth} email={email} setEmail={setEmail} notice={notice} done={done} go={go} />}
+          {view === 'code' && <Code auth={auth} email={email} setEmail={setEmail} done={done} go={go} />}
+          {view === 'register' && <Register auth={auth} email={email} setEmail={setEmail} done={done} go={go} />}
+          {view === 'forgot' && <Forgot auth={auth} email={email} setEmail={setEmail} go={go} />}
+        </div>
+        <p className="auth-demo">Versión de prueba con datos ficticios: entra con <b>ana@ejemplo.es</b> y la contraseña <b>una casa tranquila</b>.</p>
+      </main>
+    </div>
+  )
+}
+
+interface Common { auth: AuthProvider; email: string; setEmail: (v: string) => void }
+
+function Field({ label, error, hint, children, id }: { label: string; error?: string | null; hint?: ReactNode; children: ReactNode; id: string }) {
+  return (
+    <div className="afield">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {hint && !error && <p className="afield-hint" id={`${id}-hint`}>{hint}</p>}
+      {error && <p className="afield-error" id={`${id}-err`} role="alert">{error}</p>}
+    </div>
+  )
+}
+
+function Providers({ auth, done, setError }: { auth: AuthProvider; done: (r: AuthResult) => string | null; setError: (e: string | null) => void }) {
+  const run = async (p: 'google' | 'apple') => setError(done(await auth.withProvider(p)))
+  return (
+    <div className="aprov">
+      <button type="button" className="abtn ghost" onClick={() => void run('google')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="alogo"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z" /><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
+        Continuar con Google
+      </button>
+      <button type="button" className="abtn ghost" onClick={() => void run('apple')} aria-describedby={auth.appleEnabled ? undefined : 'apple-soon'}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="alogo apple"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.5 4.5 0 0 0-3.6-1.9c-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.8a4.8 4.8 0 0 0-4 2.4c-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7 0 0-2.4-1-2.3-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z" /></svg>
+        Continuar con Apple
+      </button>
+      {!auth.appleEnabled && <p className="afield-hint" id="apple-soon">Apple estará disponible más adelante.</p>}
+    </div>
+  )
+}
+
+function Login({ auth, email, setEmail, notice, done, go }: Common & { notice: string | null; done: (r: AuthResult) => string | null; go: (v: View, msg?: string | null) => void }) {
+  const uid = useId()
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (busy) return
+    const eErr = emailError(email)
+    if (eErr) { setError(eErr); return }
+    if (!password) { setError('Escribe tu contraseña.'); return }
+    setBusy(true)
+    try { setError(done(await auth.loginWithPassword(normalizeEmail(email), password))) } finally { setBusy(false) }
+  }
+  return (
+    <>
+      <header className="ahead"><h1>Entra en tu hogar</h1><p>Usa tu correo o una cuenta que ya tengas.</p></header>
+      {notice && <p className="anotice" role="status">{notice}</p>}
+      <Providers auth={auth} done={done} setError={setError} />
+      <div className="aor"><span>o con tu correo</span></div>
+      <form className="aform" onSubmit={submit} noValidate>
+        <Field label="Correo" id={`${uid}-email`}>
+          <input id={`${uid}-email`} type="email" autoComplete="username" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null) }} />
+        </Field>
+        <Field label="Contraseña" id={`${uid}-pw`} error={error}>
+          <div className="apw">
+            <input id={`${uid}-pw`} type={show ? 'text' : 'password'} autoComplete="current-password" value={password} aria-invalid={!!error} aria-describedby={error ? `${uid}-pw-err` : undefined} onChange={(e) => { setPassword(e.target.value); setError(null) }} />
+            <button type="button" className="apw-show" aria-pressed={show} onClick={() => setShow((v) => !v)}>{show ? 'Ocultar' : 'Mostrar'}</button>
+          </div>
+        </Field>
+        <button type="button" className="alink small" onClick={() => go('forgot')}>¿Has olvidado la contraseña?</button>
+        <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
+        <button type="button" className="abtn ghost" onClick={() => go('code')}>Recibir un código por correo</button>
+      </form>
+      <p className="afoot">¿Primera vez? <button type="button" className="alink" onClick={() => go('register')}>Crea tu cuenta</button></p>
+    </>
+  )
+}
+
+function Code({ auth, email, setEmail, done, go }: Common & { done: (r: AuthResult) => string | null; go: (v: View, msg?: string | null) => void }) {
+  const uid = useId()
+  const [sent, setSent] = useState(false)
+  const [demo, setDemo] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const send = async (e?: FormEvent) => {
+    e?.preventDefault()
+    const eErr = emailError(email)
+    if (eErr) { setError(eErr); return }
+    setBusy(true)
+    try {
+      const r = await auth.requestCode(normalizeEmail(email))
+      if (!r.ok) { setError(r.error); return }
+      setSent(true); setError(null); setDemo(r.demoCode ?? null)
+    } finally { setBusy(false) }
+  }
+  const verify = async (e: FormEvent) => {
+    e.preventDefault()
+    const cErr = codeError(code)
+    if (cErr) { setError(cErr); return }
+    setBusy(true)
+    try { setError(done(await auth.verifyCode(normalizeEmail(email), normalizeCode(code)))) } finally { setBusy(false) }
+  }
+  return (
+    <>
+      <header className="ahead"><h1>Entra con un código</h1><p>{sent ? `Si ${normalizeEmail(email)} tiene cuenta, le hemos enviado un código de 6 cifras. Caduca en 10 minutos.` : 'Te enviamos un código de 6 cifras a tu correo. Sin contraseña.'}</p></header>
+      {!sent ? (
+        <form className="aform" onSubmit={send} noValidate>
+          <Field label="Correo" id={`${uid}-email`} error={error}>
+            <input id={`${uid}-email`} type="email" autoComplete="username" inputMode="email" value={email} aria-invalid={!!error} onChange={(e) => { setEmail(e.target.value); setError(null) }} />
+          </Field>
+          <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar el código'}</button>
+        </form>
+      ) : (
+        <form className="aform" onSubmit={verify} noValidate>
+          {demo && <p className="anotice" role="status">Modo de prueba: el código es <b>{demo}</b>.</p>}
+          <Field label="Código" id={`${uid}-code`} error={error}>
+            <input id={`${uid}-code`} className="acode" autoComplete="one-time-code" inputMode="numeric" maxLength={9} value={code} aria-invalid={!!error} onChange={(e) => { setCode(e.target.value); setError(null) }} />
+          </Field>
+          <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Comprobando…' : 'Entrar'}</button>
+          <button type="button" className="abtn ghost" onClick={() => void send()} disabled={busy}>Enviar otro código</button>
+        </form>
+      )}
+      <p className="afoot"><button type="button" className="alink" onClick={() => go('login')}>Volver a entrar con contraseña</button></p>
+    </>
+  )
+}
+
+function Register({ auth, email, setEmail, done, go }: Common & { done: (r: AuthResult) => string | null; go: (v: View, msg?: string | null) => void }) {
+  const uid = useId()
+  const [name, setName] = useState('')
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const issues = password ? passwordIssues(password, { email: normalizeEmail(email), name }) : []
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (busy) return
+    if (!name.trim()) { setError('Escribe tu nombre.'); return }
+    const eErr = emailError(email)
+    if (eErr) { setError(eErr); return }
+    const pIssues = passwordIssues(password, { email: normalizeEmail(email), name })
+    if (pIssues.length) { setError(pIssues[0]); return }
+    setBusy(true)
+    try { setError(done(await auth.register({ name: name.trim(), email: normalizeEmail(email), password }))) } finally { setBusy(false) }
+  }
+  return (
+    <>
+      <header className="ahead"><h1>Crea tu cuenta</h1><p>Después podrás crear tu hogar o unirte al de alguien con una invitación.</p></header>
+      <Providers auth={auth} done={done} setError={setError} />
+      <div className="aor"><span>o con tu correo</span></div>
+      <form className="aform" onSubmit={submit} noValidate>
+        <Field label="Nombre" id={`${uid}-name`}>
+          <input id={`${uid}-name`} autoComplete="given-name" value={name} onChange={(e) => { setName(e.target.value); setError(null) }} />
+        </Field>
+        <Field label="Correo" id={`${uid}-email`}>
+          <input id={`${uid}-email`} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null) }} />
+        </Field>
+        <Field label="Contraseña" id={`${uid}-pw`} error={error} hint={issues.length ? issues[0] : 'Al menos 10 caracteres. Una frase que recuerdes es mejor que símbolos raros.'}>
+          <div className="apw">
+            <input id={`${uid}-pw`} type={show ? 'text' : 'password'} autoComplete="new-password" value={password} aria-describedby={`${uid}-pw-${error ? 'err' : 'hint'}`} aria-invalid={!!error} onChange={(e) => { setPassword(e.target.value); setError(null) }} />
+            <button type="button" className="apw-show" aria-pressed={show} onClick={() => setShow((v) => !v)}>{show ? 'Ocultar' : 'Mostrar'}</button>
+          </div>
+        </Field>
+        <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Creando…' : 'Crear cuenta'}</button>
+      </form>
+      <p className="afoot">¿Ya tienes cuenta? <button type="button" className="alink" onClick={() => go('login')}>Entra</button></p>
+    </>
+  )
+}
+
+function Forgot({ auth, email, setEmail, go }: Common & { go: (v: View, msg?: string | null) => void }) {
+  const uid = useId()
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const eErr = emailError(email)
+    if (eErr) { setError(eErr); return }
+    setBusy(true)
+    try {
+      await auth.requestPasswordReset(normalizeEmail(email))
+      go('login', `Si ${normalizeEmail(email)} tiene cuenta, recibirás un correo para cambiar la contraseña.`)
+    } finally { setBusy(false) }
+  }
+  return (
+    <>
+      <header className="ahead"><h1>Recupera tu contraseña</h1><p>Te enviamos un enlace para elegir una nueva.</p></header>
+      <form className="aform" onSubmit={submit} noValidate>
+        <Field label="Correo" id={`${uid}-email`} error={error}>
+          <input id={`${uid}-email`} type="email" autoComplete="username" inputMode="email" value={email} aria-invalid={!!error} onChange={(e) => { setEmail(e.target.value); setError(null) }} />
+        </Field>
+        <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar el enlace'}</button>
+      </form>
+      <p className="afoot"><button type="button" className="alink" onClick={() => go('login')}>Volver a entrar</button></p>
+    </>
+  )
+}
