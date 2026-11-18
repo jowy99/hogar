@@ -102,3 +102,10 @@ test('CORS con credenciales', async ({ playwright }) => {
 
   await ctx.dispose()
 })
+
+test('la pantalla de acceso real no ofrece proveedores que aún no funcionan', async ({ page }) => {
+  await page.goto('http://localhost:4176/')
+  await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Continuar con (Google|Apple)/ })).toHaveCount(0)
+  await expect(page.locator('.aor')).toHaveCount(0)
+})

@@ -90,12 +90,18 @@ export function Field({ label, error, hint, children, id, aside }: { label: stri
 
 function Providers({ auth, done, setError }: { auth: AuthProvider; done: (r: AuthResult) => string | null; setError: (e: string | null) => void }) {
   const run = async (p: 'google' | 'apple') => setError(done(await auth.withProvider(p)))
+  // Sin ningún proveedor activo no se muestra nada: ni botones que no funcionan ni el «o».
+  if (!auth.googleEnabled && !auth.appleEnabled) return null
   return (
+    <>
+    <div className="aor"><span>o</span></div>
     <div className="aprov">
+      {auth.googleEnabled && (
       <button type="button" className="abtn ghost" onClick={() => void run('google')}>
         <svg viewBox="0 0 24 24" aria-hidden="true" className="alogo"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z" /><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
         Continuar con Google
       </button>
+      )}
       {auth.appleEnabled && (
         <button type="button" className="abtn ghost" onClick={() => void run('apple')}>
           <svg viewBox="0 0 24 24" aria-hidden="true" className="alogo apple"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.5 4.5 0 0 0-3.6-1.9c-1.5-.2-3 .9-3.7.9-.8 0-2-.9-3.2-.8a4.8 4.8 0 0 0-4 2.4c-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7 0 0-2.4-1-2.3-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z" /></svg>
@@ -103,6 +109,7 @@ function Providers({ auth, done, setError }: { auth: AuthProvider; done: (r: Aut
         </button>
       )}
     </div>
+    </>
   )
 }
 
@@ -144,7 +151,6 @@ function Login({ auth, email, setEmail, notice, done, go }: Common & { notice: s
         <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
         <button type="button" className="alink center" onClick={() => go('code')}>Entrar con un código por correo</button>
       </form>
-      <div className="aor"><span>o</span></div>
       <Providers auth={auth} done={done} setError={setError} />
       <p className="afoot">¿Primera vez? <button type="button" className="alink" onClick={() => go('register')}>Crea tu cuenta</button></p>
     </>
@@ -247,7 +253,6 @@ function Register({ auth, email, setEmail, done, go, onSent }: Common & { done: 
         </Field>
         <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Enviando…' : 'Continuar'}</button>
       </form>
-      <div className="aor"><span>o</span></div>
       <Providers auth={auth} done={done} setError={setError} />
       <p className="afoot">¿Ya tienes cuenta? <button type="button" className="alink" onClick={() => go('login')}>Entra</button></p>
     </>

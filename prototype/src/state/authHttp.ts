@@ -83,6 +83,8 @@ export function createHttpAuth(opts: { baseUrl: string; fetchFn?: typeof fetch; 
     },
     resetPassword: (token, password) => signIn('/auth/password/reset', { token, password }, 'password'),
     withProvider: async () => ({ ok: false, error: 'Entrar con Google o Apple estará disponible más adelante.' }),
+    // Hasta conectar Google Identity Services con el nonce del servidor (F-0005).
+    googleEnabled: false,
     appleEnabled: false,
   }
 }

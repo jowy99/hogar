@@ -24,6 +24,7 @@ export interface AuthProvider {
   /** Elige una contraseña nueva con el enlace del correo (`#restablecer=<token>`); abre sesión. */
   resetPassword(token: string, password: string): Promise<AuthResult>
   withProvider(p: 'google' | 'apple'): Promise<AuthResult>
+  readonly googleEnabled: boolean
   readonly appleEnabled: boolean
 }
 
@@ -222,6 +223,7 @@ export function createMockAuth(opts?: { now?: () => number; random?: () => numbe
       return { ok: false, error: 'Iniciar sesión con Apple estará disponible más adelante.' }
     },
 
+    get googleEnabled() { return true },
     get appleEnabled() { return false },
   }
 }
