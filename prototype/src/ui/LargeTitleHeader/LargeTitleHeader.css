@@ -10,4 +10,15 @@
 .eyebrow{font-size:12px;font-weight:650;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
 .large h2{margin:2px 0 0;font-family:var(--display);font-size:clamp(2rem,1.6rem + 1.2vw,2.5rem);font-weight:750;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
 .large .sub{margin-top:2px}
-@media (min-width:900px){.ios-top .ctitle{visibility:hidden}.ios-top{padding-top:8px}}
+.large-acts{display:none}
+@media (min-width:900px){
+  .ios-top .ctitle{visibility:hidden}
+  .ios-top{padding-top:var(--sp-2)}
+  .ios-nav .acts{display:none}
+  /* Sin botón de volver, la barra superior no aporta nada en escritorio. */
+  .ios-top:not(:has(.lead > *)){display:none}
+  .large{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-6);padding-top:var(--sp-10)}
+  .ios-top:has(.lead > *) + .large{padding-top:0}
+  .large-text{min-width:0}
+  .large-acts{display:flex;gap:var(--sp-2);align-items:center;flex:none;padding-bottom:var(--sp-1)}
+}

@@ -8,7 +8,7 @@ import { readActiveHousehold } from './state/household'
 import { signOut } from './state/authProvider'
 import { HouseholdSetup } from './screens/HouseholdSetup'
 import { readSession, clearSession } from './state/auth'
-import { AuthScreen } from './screens/AuthScreen'
+import { AuthScreen, BrandMark } from './screens/AuthScreen'
 import { LockedScreen } from './screens/LockedScreen'
 import { HoyScreen } from './screens/HoyScreen'
 import { TareasScreen } from './screens/TareasScreen'
@@ -72,7 +72,7 @@ export default function App() {
   return (
     <HomeContext.Provider value={home}>
     <div className="app shell">
-      <Sidebar title={HOUSEHOLD.name} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
+      <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
       <main className="content">
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
         {s.accessRevoked || s.copyExpired ? (

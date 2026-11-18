@@ -35,7 +35,8 @@ export function HoyScreen() {
   )
 }
 
-export function TaskRow({ task, s }: { task: Task; s: AppState }) {
+/** `hideWho`: la lista ya está agrupada por persona y repetir su inicial en cada fila solo añade ruido. */
+export function TaskRow({ task, s, hideWho }: { task: Task; s: AppState; hideWho?: boolean }) {
   const who = s.members.find((m) => m.id === task.assigneeId)
   const meta = [task.time, task.durationMin && `${task.durationMin} min`].filter(Boolean).join(' · ')
   const reassign = () => {
@@ -48,7 +49,7 @@ export function TaskRow({ task, s }: { task: Task; s: AppState }) {
       subtitle={meta || undefined}
       checked={task.done}
       onCheck={() => void toggleTask(task)}
-      trailing={who && <Avatar initial={who.initial} name={who.name} />}
+      trailing={who && !hideWho && <Avatar initial={who.initial} name={who.name} />}
       swipeActions={[
         { label: task.done ? 'Reabrir' : 'Hecho', tone: 'ok', onSelect: () => void toggleTask(task) },
         { label: 'Borrar', tone: 'del', onSelect: () => void deleteTask(task) },

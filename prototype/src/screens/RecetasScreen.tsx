@@ -113,6 +113,8 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
       />
       <RecipeEditorSheet open={editing} recipe={recipe} onClose={() => setEditing(false)} />
 
+      <div className="rdetail">
+      <div className="rdetail-side">
       <div className="rhero">
         {lastPhotoUrl
           ? <img src={lastPhotoUrl} alt={`Foto de ${recipe.name}`} />
@@ -121,11 +123,14 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
       </div>
 
       <StatRow>
-        <StatTile icon="cal" label="Tiempo">{recipe.minutes} min</StatTile>
+        <StatTile icon="clock" label="Tiempo">{recipe.minutes} min</StatTile>
         <StatTile icon="person" label="Raciones"><Stepper value={servings} min={1} max={20} onChange={setServings} label="Raciones" /></StatTile>
         <StatTile icon="fork" label="Tipo">{DISH_LABEL[dishKind(recipe)]}</StatTile>
       </StatRow>
+      <button type="button" className="abtn primary rcook" onClick={() => setCooking(true)}>Cocinar</button>
+      </div>
 
+      <div className="rdetail-main">
       <SegmentedControl label="Contenido de la receta" value={tab} onChange={setTab} options={[{ value: 'ing', label: 'Ingredientes' }, { value: 'pasos', label: 'Pasos' }]} />
 
       {tab === 'ing' && (
@@ -153,7 +158,9 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
         </GroupedSection>
       )}
 
-      <section>
+      </div>
+
+      <section className="rphotos">
         <h3 className="ghead">Fotos</h3>
         <div className="group">
           {photos.length > 0 && (
@@ -173,6 +180,7 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
         </div>
         {photos.some((a) => a.status === 'local') && <p className="hint">Las fotos con la nube tachada están guardadas en este dispositivo y se enviarán al conectar.</p>}
       </section>
+      </div>
 
       <BottomActions primary={{ label: 'Cocinar', onClick: () => setCooking(true) }} />
       {cooking && <CookMode recipe={recipe} servings={servings} onClose={() => setCooking(false)} />}

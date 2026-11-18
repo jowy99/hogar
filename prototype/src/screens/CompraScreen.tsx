@@ -61,13 +61,13 @@ export function CompraScreen() {
     <ListRow
       key={item.id}
       title={item.name}
-      subtitle={
+      subtitle={item.source === 'menu' || (item.review && !item.purchased) ? (
         <>
-          {amount(item)}
-          {item.source === 'menu' && ' · Del menú'}
-          {item.review && !item.purchased && <span className="review"> · Revisar: {item.review}</span>}
+          {item.source === 'menu' && 'Del menú'}
+          {item.review && !item.purchased && <span className="review">{item.source === 'menu' ? ' · ' : ''}Revisar: {item.review}</span>}
         </>
-      }
+      ) : undefined}
+      trailing={<span className="sub">{amount(item)}</span>}
       checked={item.purchased}
       onCheck={() => void togglePurchased(item)}
       swipeActions={[

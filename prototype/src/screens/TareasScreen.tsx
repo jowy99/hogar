@@ -67,7 +67,7 @@ export function TareasScreen() {
                 if (tasks.length === 0) return null
                 return (
                   <GroupedSection key={member.id} header={member.name} area="tareas">
-                    {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}
+                    {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} hideWho />)}
                   </GroupedSection>
                 )
               })}

@@ -45,7 +45,7 @@ export function AjustesScreen() {
 
   const mb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1)
   const storageRow = storage
-    ? `Persistente: ${storage.persistent ? 'Sí' : 'No'} · ${mb(storage.usage)} MB de ${mb(storage.quota)} MB`
+    ? `${mb(storage.usage)} MB usados · ${storage.persistent ? 'protegidos en este dispositivo' : 'el navegador podría borrarlos si le falta espacio'}`
     : 'Calculando…'
 
   const todayTask = s.tasks.find((t) => t.date === TODAY)
@@ -114,29 +114,30 @@ export function AjustesScreen() {
           ))}
         </GroupedSection>
 
-        <GroupedSection header="App" area="ajustes">
-          <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
-          {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
-        </GroupedSection>
-
-        <GroupedSection header="Almacenamiento" area="ajustes">
-          <ListRow title={storageRow} />
-        </GroupedSection>
-
         <GroupedSection header="Sincronización" area="ajustes">
-          <ListRow title="Conexión" trailing={<span className="sub">{s.sync.online ? 'En línea' : 'Sin conexión'}</span>} />
+          <ListRow title="Estado" trailing={<span className="sub">{s.sync.online ? 'En línea' : 'Sin conexión'}{s.sync.lastSyncAt ? ` · ${new Date(s.sync.lastSyncAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>} />
           <ListRow title="Cambios sin enviar" trailing={<span className="sub">{s.sync.pending || 'Ninguno'}</span>} />
-          <ListRow title="Conflictos" trailing={<span className="sub">{s.sync.conflicts.length || 'Ninguno'}</span>} />
-          <ListRow title="Última sincronización" trailing={<span className="sub">{s.sync.lastSyncAt ? new Date(s.sync.lastSyncAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : 'Nunca'}</span>} />
           <ListRow title={<span className="accent-text">Sincronizar ahora</span>} onClick={handleSyncNow} />
-          <ListRow title={<span className="accent-text">Simular conflicto en la próxima sincronización</span>} onClick={handleSimulateConflict} />
-        </GroupedSection>
-        {conflictMsg && <p className="hint" role="status">{conflictMsg}</p>}
-
-        <GroupedSection header="Datos" area="ajustes">
-          <ListRow title={<span className="danger-text">Borrar datos locales</span>} onClick={() => setShowReset(true)} />
         </GroupedSection>
       </div>
+
+      {/* Datos técnicos y acciones raras, fuera de la vista principal. */}
+      <details className="advanced">
+        <summary>Avanzado</summary>
+        <div className="cols-2">
+          <GroupedSection header="App" area="ajustes">
+            <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
+            {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
+            <ListRow title="Almacenamiento" subtitle={storageRow} />
+          </GroupedSection>
+          <GroupedSection header="Datos de este dispositivo" area="ajustes">
+            <ListRow title="Conflictos sin resolver" trailing={<span className="sub">{s.sync.conflicts.length || 'Ninguno'}</span>} />
+            <ListRow title={<span className="accent-text">Simular conflicto en la próxima sincronización</span>} onClick={handleSimulateConflict} />
+            <ListRow title={<span className="danger-text">Borrar datos locales</span>} onClick={() => setShowReset(true)} />
+          </GroupedSection>
+        </div>
+        {conflictMsg && <p className="hint" role="status">{conflictMsg}</p>}
+      </details>
 
       <Sheet
         open={showReset}

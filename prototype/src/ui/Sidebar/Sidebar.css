@@ -7,3 +7,4 @@
 .sitem:hover{background:var(--press)}
 .sitem[aria-current="page"]{background:var(--surface);font-weight:650;box-shadow:inset 3px 0 0 var(--c),0 0 0 1px var(--line)}
 .side-foot{margin-top:auto;padding-top:var(--sp-4)}
+.side .sh .abrand{font:700 15px/1.2 var(--text);letter-spacing:-.01em;white-space:nowrap}

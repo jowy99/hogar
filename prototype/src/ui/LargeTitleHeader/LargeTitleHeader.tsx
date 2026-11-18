@@ -17,9 +17,13 @@ export function LargeTitleHeader({ eyebrow, title, subtitle, actions, leading }:
         <div className="ios-nav"><span className="lead">{leading}</span><span className="ctitle" aria-hidden="true">{title}</span><span className="acts">{actions}<HomeButton /></span></div>
       </div>
       <header className="large">
-        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-        <h2>{title}</h2>
-        {subtitle && <span className="sub">{subtitle}</span>}
+        <div className="large-text">
+          {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+          <h2>{title}</h2>
+          {subtitle && <span className="sub">{subtitle}</span>}
+        </div>
+        {/* En escritorio las acciones van en la línea del título; en móvil, en la barra superior. */}
+        {actions && <div className="large-acts">{actions}</div>}
       </header>
     </>
   )
