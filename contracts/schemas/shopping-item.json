@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/shopping-item.json",
+  "title": "ShoppingItem",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "qty": {
+      "type": "number",
+      "minimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "maxLength": 30
+    },
+    "purchased": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["manual", "menu"]
+    },
+    "review": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    }
+  },
+  "required": ["name", "qty", "unit", "purchased", "source"],
+  "additionalProperties": false
+}

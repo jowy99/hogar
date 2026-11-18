@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { withValidPayload } from './fixtures.ts';
 import * as assert from 'node:assert/strict';
 import { openDb } from '../src/db.ts';
 import { seed } from '../src/seed.ts';
@@ -39,7 +40,7 @@ async function push(
     method: 'POST',
     url: '/sync/push',
     headers: { 'x-test-account': accountId, 'content-type': 'application/json' },
-    body: { deviceId, operations: ops },
+    body: { deviceId, operations: ops.map((o) => withValidPayload(o, accountId)) },
   });
   return JSON.parse(res.body);
 }
@@ -83,7 +84,7 @@ test('attachments-01 — Ana reserva y sube foto; GET devuelve bytes sin GPS-FIC
         entityId: recipeId,
         entityType: 'recipe',
         action: 'create',
-        payload: { title: 'Receta de Ana' },
+        payload: { name: 'Receta de Ana' },
       }),
     },
   ]);
@@ -147,7 +148,7 @@ test('attachments-02 — Nora puede descargar; Carla → 404', async () => {
         entityId: recipeId,
         entityType: 'recipe',
         action: 'create',
-        payload: { title: 'Receta de Nora' },
+        payload: { name: 'Receta de Nora' },
       }),
     },
   ]);
@@ -202,7 +203,7 @@ test('attachments-03 — Reintento: reservar de nuevo → 200; subir de nuevo �
         entityId: recipeId,
         entityType: 'recipe',
         action: 'create',
-        payload: { title: 'Receta para reintento' },
+        payload: { name: 'Receta para reintento' },
       }),
     },
   ]);
@@ -265,7 +266,7 @@ test('attachments-04 — Mismo id para otra receta → 409', async () => {
         entityId: recipeId1,
         entityType: 'recipe',
         action: 'create',
-        payload: { title: 'Receta 1' },
+        payload: { name: 'Receta 1' },
       }),
     },
     {
@@ -274,7 +275,7 @@ test('attachments-04 — Mismo id para otra receta → 409', async () => {
         entityId: recipeId2,
         entityType: 'recipe',
         action: 'create',
-        payload: { title: 'Receta 2' },
+        payload: { name: 'Receta 2' },
       }),
     },
   ]);
@@ -317,7 +318,7 @@ test('attachments-05 — Tamaño reservado de 6 MB → 400; firma PNG con mime j
         entityId: recipeId,
         entityType: 'recipe',
         action: 'create',
-        payload: { title: 'Receta para validación' },
+        payload: { name: 'Receta para validación' },
       }),
     },
   ]);
@@ -372,7 +373,7 @@ test('attachments-06 — Nora intenta reservar foto para receta → 403', async 
         entityId: recipeId,
         entityType: 'recipe',
         action: 'create',
-        payload: { title: 'Receta de Nora' },
+        payload: { name: 'Receta de Nora' },
       }),
     },
   ]);
@@ -433,7 +434,7 @@ test('attachments-09 — Carla no puede reservar una foto en una receta del Hoga
   const recipeId = '650e8400-e29b-41d4-a716-446655440900';
   await push(app, anaId, [makeOp({
     operationId: '550e8400-e29b-41d4-a716-446655440900',
-    entityId: recipeId, entityType: 'recipe', payload: { title: 'Receta' },
+    entityId: recipeId, entityType: 'recipe', payload: { name: 'Receta' },
   })]);
   const res = await app.inject({
     method: 'POST',

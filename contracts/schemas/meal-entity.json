@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://organizador.local/schemas/meal-entity.json",
+  "title": "MealEntity",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "slot": {
+      "type": "string",
+      "enum": ["comida", "cena"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "servings": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "recipeId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["cocinar", "sobras", "fuera"]
+    },
+    "dessertRecipeId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "attendees": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": ["date", "slot", "title", "servings"],
+  "additionalProperties": false
+}

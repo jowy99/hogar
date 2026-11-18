@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { withValidPayload } from './fixtures.ts';
 import * as assert from 'node:assert/strict';
 import { openDb } from '../src/db.ts';
 import { seed } from '../src/seed.ts';
@@ -32,7 +33,7 @@ async function push(app: ReturnType<typeof buildApp>, accountId: string, ops: Re
     method: 'POST',
     url: '/sync/push',
     headers: { 'x-test-account': accountId, 'content-type': 'application/json' },
-    body: { deviceId, operations: ops },
+    body: { deviceId, operations: ops.map((o) => withValidPayload(o, accountId)) },
   });
   return JSON.parse(res.body);
 }
@@ -112,6 +113,7 @@ test('P-06 — Nora update evento soloMe Ana,Leo → NOT_FOUND', async () => {
   const createOp = makeOp({
     operationId: '550e8400-e29b-41d4-a716-446655440200',
     entityId: '650e8400-e29b-41d4-a716-446655440200',
+    entityType: 'calendarEvent',
     payload: {
       title: 'Dentista de Nora',
       audience: { household: false, roles: [], accounts: [anaId, leoId], excluded: [], onlyMe: false },
@@ -125,9 +127,10 @@ test('P-06 — Nora update evento soloMe Ana,Leo → NOT_FOUND', async () => {
     ...makeOp({
       operationId: '550e8400-e29b-41d4-a716-446655440201',
       entityId: '650e8400-e29b-41d4-a716-446655440200',
+    entityType: 'calendarEvent',
       action: 'update',
       baseVersion: 1,
-      payload: { title: 'Cambiado por Nora' },
+      payload: { title: 'Cambiado por Nora', ownerId: anaId, audience: { household: false, roles: [], accounts: [anaId, leoId], excluded: [], onlyMe: false } },
     }),
   };
   const bodyNora = await push(app, noraId, [updNora]);
@@ -139,9 +142,10 @@ test('P-06 — Nora update evento soloMe Ana,Leo → NOT_FOUND', async () => {
     ...makeOp({
       operationId: '550e8400-e29b-41d4-a716-446655440202',
       entityId: '650e8400-e29b-41d4-a716-446655440200',
+    entityType: 'calendarEvent',
       action: 'update',
       baseVersion: 1,
-      payload: { title: 'Cambiado por Leo' },
+      payload: { title: 'Cambiado por Leo', ownerId: anaId, audience: { household: false, roles: [], accounts: [anaId, leoId], excluded: [], onlyMe: false } },
     }),
   };
   const bodyLeo = await push(app, leoId, [updLeo]);
@@ -163,6 +167,7 @@ test('P-02 — Leo update evento con excluded:[Leo] → NOT_FOUND', async () => 
   const createOp = makeOp({
     operationId: '550e8400-e29b-41d4-a716-446655440300',
     entityId: '650e8400-e29b-41d4-a716-446655440300',
+    entityType: 'calendarEvent',
     payload: {
       title: 'Evento familiar',
       audience: { household: true, roles: [], accounts: [], excluded: [leoId], onlyMe: false },
@@ -176,9 +181,10 @@ test('P-02 — Leo update evento con excluded:[Leo] → NOT_FOUND', async () => 
     ...makeOp({
       operationId: '550e8400-e29b-41d4-a716-446655440301',
       entityId: '650e8400-e29b-41d4-a716-446655440300',
+    entityType: 'calendarEvent',
       action: 'update',
       baseVersion: 1,
-      payload: { title: 'Cambiado por Leo' },
+      payload: { title: 'Cambiado por Leo', ownerId: anaId, audience: { household: true, roles: [], accounts: [], excluded: [leoId], onlyMe: false } },
     }),
   };
   const bodyLeo = await push(app, leoId, [updLeo]);
@@ -190,9 +196,10 @@ test('P-02 — Leo update evento con excluded:[Leo] → NOT_FOUND', async () => 
     ...makeOp({
       operationId: '550e8400-e29b-41d4-a716-446655440302',
       entityId: '650e8400-e29b-41d4-a716-446655440300',
+    entityType: 'calendarEvent',
       action: 'update',
       baseVersion: 1,
-      payload: { title: 'Cambiado por Bruno' },
+      payload: { title: 'Cambiado por Bruno', ownerId: anaId, audience: { household: true, roles: [], accounts: [], excluded: [leoId], onlyMe: false } },
     }),
   };
   const bodyBruno = await push(app, brunoId, [updBruno]);
@@ -361,6 +368,64 @@ test('Ana no puede modificar ni borrar una entidad del Hogar Carla usando su pro
   const rows = await db.query('SELECT data, deleted FROM entities WHERE id = $1', [tareaCarla]) as { data: { title: string }; deleted: boolean }[];
   assert.strictEqual(rows[0].data.title, 'Privada de Carla');
   assert.strictEqual(rows[0].deleted, false);
+  await app.close();
+  await db.close();
+});
+
+// ── S-03: forma del payload y referencias ──────────────────────────────
+
+test('S-03 — payload con campos de más o sin obligatorios → VALIDATION_FAILED', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+  const extra = makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409a1', entityId: '650e8400-e29b-41d4-a716-4466554409a1', payload: { hacked: true } });
+  const res = await push(app, anaId, [extra]);
+  assert.strictEqual(res.results['550e8400-e29b-41d4-a716-4466554409a1'].code, 'VALIDATION_FAILED');
+  // Sin pasar por el ayudante de pruebas: una tarea solo con título.
+  const raw = await app.inject({
+    method: 'POST', url: '/sync/push',
+    headers: { 'x-test-account': anaId, 'content-type': 'application/json' },
+    body: { deviceId, operations: [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409a2', entityId: '650e8400-e29b-41d4-a716-4466554409a2', payload: { title: 'Solo título' } })] },
+  });
+  assert.strictEqual(JSON.parse(raw.body).results['550e8400-e29b-41d4-a716-4466554409a2'].code, 'VALIDATION_FAILED');
+  await app.close();
+  await db.close();
+});
+
+test('S-03 — tarea asignada a alguien de otro hogar → VALIDATION_FAILED', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+  const res = await push(app, anaId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409b1', entityId: '650e8400-e29b-41d4-a716-4466554409b1', payload: { assigneeId: carlaId } })]);
+  assert.strictEqual(res.results['550e8400-e29b-41d4-a716-4466554409b1'].code, 'VALIDATION_FAILED');
+  await app.close();
+  await db.close();
+});
+
+test('S-03 — evento a nombre de otra persona → FORBIDDEN; cambiar el dueño → VALIDATION_FAILED', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+  const ajeno = await push(app, leoId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409c1', entityId: '650e8400-e29b-41d4-a716-4466554409c1', entityType: 'calendarEvent', payload: { ownerId: anaId } })]);
+  assert.strictEqual(ajeno.results['550e8400-e29b-41d4-a716-4466554409c1'].code, 'FORBIDDEN');
+
+  const mio = await push(app, anaId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409c2', entityId: '650e8400-e29b-41d4-a716-4466554409c2', entityType: 'calendarEvent' })]);
+  assert.strictEqual(mio.results['550e8400-e29b-41d4-a716-4466554409c2'].status, 'applied');
+  const robo = await push(app, leoId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409c3', entityId: '650e8400-e29b-41d4-a716-4466554409c2', entityType: 'calendarEvent', action: 'update', baseVersion: 1, payload: { ownerId: leoId } })]);
+  assert.strictEqual(robo.results['550e8400-e29b-41d4-a716-4466554409c3'].code, 'VALIDATION_FAILED');
+  await app.close();
+  await db.close();
+});
+
+test('S-03 — un menor no se quita su tarea pasándosela a otra persona', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+  await push(app, anaId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409d1', entityId: '650e8400-e29b-41d4-a716-4466554409d1', payload: { assigneeId: noraId } })]);
+  const pasa = await push(app, noraId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409d2', entityId: '650e8400-e29b-41d4-a716-4466554409d1', action: 'update', baseVersion: 1, payload: { assigneeId: leoId } })]);
+  assert.strictEqual(pasa.results['550e8400-e29b-41d4-a716-4466554409d2'].code, 'FORBIDDEN');
+  const hecha = await push(app, noraId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409d3', entityId: '650e8400-e29b-41d4-a716-4466554409d1', action: 'update', baseVersion: 1, payload: { assigneeId: noraId, done: true } })]);
+  assert.strictEqual(hecha.results['550e8400-e29b-41d4-a716-4466554409d3'].status, 'applied');
   await app.close();
   await db.close();
 });

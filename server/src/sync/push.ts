@@ -4,6 +4,32 @@ import { canSee, canWrite, isValidAudience } from '../access.ts';
 import { validator } from '../schemas.ts';
 import { occurrences, canConfirmSwap } from '../../../contracts/lib/routines.ts';
 
+/** Esquema del payload de cada entidad que no tiene validación propia más abajo (S-03). */
+const ENTITY_SCHEMAS: Record<string, string> = {
+  task: 'task.json',
+  calendarEvent: 'calendar-event.json',
+  recipe: 'recipe.json',
+  shoppingItem: 'shopping-item.json',
+  meal: 'meal-entity.json',
+};
+
+type Tx = { query: (text: string, params?: unknown[]) => Promise<unknown[]> };
+
+async function isMember(tx: Tx, accountId: string, householdId: string): Promise<boolean> {
+  const rows = await tx.query(`SELECT 1 FROM memberships WHERE account_id = $1 AND household_id = $2`, [accountId, householdId]);
+  return (rows as unknown[]).length > 0;
+}
+
+/** Forma y referencias del payload de las entidades simples. null si es válido. */
+async function checkEntityPayload(tx: Tx, entityType: string, payload: Record<string, unknown>, scopeId: string): Promise<'VALIDATION_FAILED' | null> {
+  const schema = ENTITY_SCHEMAS[entityType];
+  if (!schema) return null;
+  if (!validator(schema)(payload)) return 'VALIDATION_FAILED';
+  // Una tarea solo se asigna a alguien del hogar.
+  if (entityType === 'task' && !(await isMember(tx, payload.assigneeId as string, scopeId))) return 'VALIDATION_FAILED';
+  return null;
+}
+
 export interface Operation {
   operationId: string;
   scopeId: string;
@@ -185,6 +211,13 @@ async function processOperation(
         return { status: 'rejected', code: 'FORBIDDEN' };
       }
 
+      const invalid = await checkEntityPayload(tx, entityType, payload, scopeId);
+      if (invalid) return { status: 'rejected', code: invalid };
+      // Un evento se crea siempre a nombre de quien lo crea: nadie lo pone a nombre de otra persona.
+      if (entityType === 'calendarEvent' && payload.ownerId !== accountId) {
+        return { status: 'rejected', code: 'FORBIDDEN' };
+      }
+
       // memberProfile: schema validation, membership, uniqueness
       if (entityType === 'memberProfile') {
         const mpValidator = validator('member-profile.json');
@@ -349,6 +382,17 @@ async function handleUpdate(
     return { status: 'rejected', code: 'NOT_FOUND' };
   }
   if (!canWrite(viewer, entity, 'update')) {
+    return { status: 'rejected', code: 'FORBIDDEN' };
+  }
+
+  const invalid = await checkEntityPayload(tx, entityType, payload, scopeId);
+  if (invalid) return { status: 'rejected', code: invalid };
+  // El dueño de un evento no cambia.
+  if (entityType === 'calendarEvent' && payload.ownerId !== current.data.ownerId) {
+    return { status: 'rejected', code: 'VALIDATION_FAILED' };
+  }
+  // Un menor edita su tarea, pero no se la pasa a otra persona.
+  if (entityType === 'task' && viewerRole === 'minor' && payload.assigneeId !== current.data.assigneeId) {
     return { status: 'rejected', code: 'FORBIDDEN' };
   }
 

@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { withValidPayload } from './fixtures.ts';
 import * as assert from 'node:assert/strict';
 import { openDb } from '../src/db.ts';
 import { seed } from '../src/seed.ts';
@@ -30,7 +31,7 @@ async function push(app: ReturnType<typeof buildApp>, accountId: string, ops: Re
     method: 'POST',
     url: '/sync/push',
     headers: { 'x-test-account': accountId, 'content-type': 'application/json' },
-    body: { deviceId, operations: ops },
+    body: { deviceId, operations: ops.map((o) => withValidPayload(o, accountId)) },
   });
   return JSON.parse(res.body);
 }

@@ -4,6 +4,7 @@ import { openDb } from '../src/db.ts';
 import { seed } from '../src/seed.ts';
 import { buildApp } from '../src/app.ts';
 import { validatePushResponse } from '../src/schemas.ts';
+import { withValidPayload } from './fixtures.ts';
 
 const hogarAnaId = '1a1a1a1a-0000-0000-0000-000000000001';
 const hogarCarlaId = '1c1c1c1c-0000-0000-0000-000000000002';
@@ -12,7 +13,7 @@ const carlaId = 'c1c1c1c1-0000-0000-0000-000000000005';
 const deviceId = 'dev-001';
 
 function makeOperation(overrides: Record<string, unknown> = {}) {
-  return {
+  return withValidPayload({
     operationId: '550e8400-e29b-41d4-a716-446655440001',
     scopeId: hogarAnaId,
     entityId: '650e8400-e29b-41d4-a716-446655440001',
@@ -23,7 +24,7 @@ function makeOperation(overrides: Record<string, unknown> = {}) {
     payload: { title: 'Tarea de prueba' },
     createdAt: '2025-01-01T00:00:00.000Z',
     ...overrides,
-  };
+  });
 }
 
 test('POST /sync/push — crear tarea → applied v1', async () => {
@@ -281,6 +282,7 @@ test('POST /sync/push — markPurchased dos veces (segunda con baseVersion antig
     entityType: 'shoppingItem',
     entityId,
     action: 'create',
+    payload: { name: 'Leche' },
   });
   await app.inject({
     method: 'POST',
