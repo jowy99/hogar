@@ -57,7 +57,7 @@ describe('createHttpAdapter', () => {
   function makeAdapter(fetchMock: typeof fetch) {
     return createHttpAdapter({
       baseUrl: 'http://localhost:3000',
-      accountId: 'acc-uuid-1',
+      testAccount: 'acc-uuid-1',
       fetchFn: fetchMock,
     });
   }
@@ -89,7 +89,7 @@ describe('createHttpAdapter', () => {
     mock.mockImplementation(async () => mockResponse({ results: {} }));
     const adapter = createHttpAdapter({
       baseUrl: 'http://localhost:3000/',
-      accountId: 'acc-uuid-1',
+      testAccount: 'acc-uuid-1',
       fetchFn: mock,
     });
     await adapter.push('dev-1', []);
@@ -155,7 +155,7 @@ describe('createHttpAdapter.reserveAttachment', () => {
     );
     const adapter = createHttpAdapter({
       baseUrl: 'http://localhost:3000',
-      accountId: 'acc-uuid-1',
+      testAccount: 'acc-uuid-1',
       fetchFn: mock,
     });
 
@@ -185,7 +185,7 @@ describe('createHttpAdapter.reserveAttachment', () => {
     );
     const adapter = createHttpAdapter({
       baseUrl: 'http://localhost:3000',
-      accountId: 'acc-1',
+      testAccount: 'acc-1',
       fetchFn: mock,
     });
     const status = await adapter.reserveAttachment({
@@ -203,7 +203,7 @@ describe('createHttpAdapter.reserveAttachment', () => {
     mock.mockImplementation(async () => mockError(404, { code: 'NOT_FOUND' }));
     const adapter = createHttpAdapter({
       baseUrl: 'http://localhost:3000',
-      accountId: 'acc-1',
+      testAccount: 'acc-1',
       fetchFn: mock,
     });
     await expect(
@@ -226,7 +226,7 @@ describe('createHttpAdapter.uploadAttachment', () => {
     );
     const adapter = createHttpAdapter({
       baseUrl: 'http://localhost:3000',
-      accountId: 'acc-uuid-1',
+      testAccount: 'acc-uuid-1',
       fetchFn: mock,
     });
 
@@ -246,7 +246,7 @@ describe('createHttpAdapter.uploadAttachment', () => {
     mock.mockImplementation(async () => mockError(403, { code: 'FORBIDDEN' }));
     const adapter = createHttpAdapter({
       baseUrl: 'http://localhost:3000',
-      accountId: 'acc-1',
+      testAccount: 'acc-1',
       fetchFn: mock,
     });
     const blob = new Blob(['data'], { type: 'image/png' });
@@ -259,11 +259,11 @@ describe('createHttpAdapter.pull', () => {
 
   it('pide la copia inicial sin cursor y luego con cursor', async () => {
     const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(mockResponse(pullBody));
-    const adapter = createHttpAdapter({ baseUrl: 'http://api.test/', accountId: 'acc-1', fetchFn });
+    const adapter = createHttpAdapter({ baseUrl: 'http://api.test/', testAccount: 'acc-1', fetchFn });
 
     expect(await adapter.pull!('hogar-1', 'dev-1', null)).toEqual(pullBody);
     expect(fetchFn.mock.calls[0][0]).toBe('http://api.test/sync/pull?householdId=hogar-1&deviceId=dev-1');
-    expect(fetchFn.mock.calls[0][1]).toEqual({ headers: { 'x-test-account': 'acc-1' } });
+    expect(fetchFn.mock.calls[0][1]).toEqual({ headers: { 'x-test-account': 'acc-1' }, credentials: 'include' });
 
     fetchFn.mockResolvedValue(mockResponse(pullBody));
     await adapter.pull!('hogar-1', 'dev-1', 'abc');
@@ -272,7 +272,46 @@ describe('createHttpAdapter.pull', () => {
 
   it('404 (acceso retirado) lanza SyncHttpError con NOT_FOUND', async () => {
     const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(mockError(404, { code: 'NOT_FOUND' }));
-    const adapter = createHttpAdapter({ baseUrl: 'http://api.test', accountId: 'acc-1', fetchFn });
+    const adapter = createHttpAdapter({ baseUrl: 'http://api.test', testAccount: 'acc-1', fetchFn });
     await expect(adapter.pull!('hogar-1', 'dev-1', null)).rejects.toMatchObject({ status: 404, code: 'NOT_FOUND' });
+  });
+});
+
+describe('createHttpAdapter sin testAccount', () => {
+  it('push no envía x-test-account pero sí credentials: include', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () =>
+      mockResponse({ results: { 'op-1': { status: 'applied', version: 1 } } })
+    );
+    const adapter = createHttpAdapter({
+      baseUrl: 'http://localhost:3000',
+      fetchFn: mock,
+    });
+    await adapter.push('dev-1', [baseOp]);
+
+    const [_url, init] = mock.mock.calls[0];
+    expect((init!.headers as Record<string, string>)['x-test-account']).toBeUndefined();
+    expect(init!.credentials).toBe('include');
+  });
+});
+
+describe('createHttpAdapter sesion-caducada', () => {
+  it('con 401 emite sesion-caducada y rechaza la promesa', async () => {
+    const mock = vi.fn<typeof fetch>();
+    mock.mockImplementation(async () => mockError(401, { code: 'UNAUTHORIZED' }));
+    const adapter = createHttpAdapter({
+      baseUrl: 'http://localhost:3000',
+      testAccount: 'acc-1',
+      fetchFn: mock,
+    });
+
+    const target = new EventTarget();
+    const listener = vi.fn();
+    target.addEventListener('sesion-caducada', listener);
+    const orig = globalThis.dispatchEvent;
+    (globalThis as Record<string, unknown>).dispatchEvent = target.dispatchEvent.bind(target);
+    await expect(adapter.push('dev-1', [baseOp])).rejects.toBeInstanceOf(SyncHttpError);
+    expect(listener).toHaveBeenCalledTimes(1);
+    (globalThis as Record<string, unknown>).dispatchEvent = orig;
   });
 });

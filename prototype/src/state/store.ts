@@ -32,7 +32,7 @@ export const ME = import.meta.env.VITE_TEST_ACCOUNT ?? readSession()?.accountId 
 const SYNC_URL = import.meta.env.VITE_SYNC_URL
 export const REMOTE = !!SYNC_URL
 const http = SYNC_URL
-  ? createHttpAdapter({ baseUrl: SYNC_URL, accountId: ME })
+  ? createHttpAdapter({ baseUrl: SYNC_URL, testAccount: import.meta.env.VITE_TEST_ACCOUNT })
   : null
 const adapter: SyncAdapter = http ?? fakeAdapter
 const photoStore = { listPending: repo.pendingPhotos, getBlob: repo.getPhoto, setStatus: repo.setPhotoStatus }

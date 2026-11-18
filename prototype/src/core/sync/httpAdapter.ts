@@ -28,7 +28,7 @@ export class SyncHttpError extends Error {
 /** Crea un `SyncAdapter` que envía operaciones por HTTP. */
 export function createHttpAdapter(opts: {
   baseUrl: string;
-  accountId: string;
+  testAccount?: string;
   fetchFn?: typeof fetch;
 }): SyncAdapter & {
   reserveAttachment(input: {
@@ -43,6 +43,20 @@ export function createHttpAdapter(opts: {
   const baseUrl = opts.baseUrl.replace(/\/$/, '');
   const fetchFn: typeof fetch = opts.fetchFn ?? fetch;
 
+  function headers(extra: Record<string, string> = {}): Record<string, string> {
+    const base = { ...extra };
+    if (opts.testAccount) base['x-test-account'] = opts.testAccount;
+    return base;
+  }
+
+  async function checkResponse(res: Response): Promise<void> {
+    if (res.ok) return;
+    if (res.status === 401) {
+      globalThis.dispatchEvent?.(new Event('sesion-caducada'));
+    }
+    throw await httpError(res);
+  }
+
   return {
     async push(deviceId, ops) {
       const body = {
@@ -52,56 +66,47 @@ export function createHttpAdapter(opts: {
 
       const res = await fetchFn(`${baseUrl}/sync/push`, {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-test-account': opts.accountId,
-        },
+        headers: headers({ 'content-type': 'application/json' }),
+        credentials: 'include',
         body: JSON.stringify(body),
       });
 
-      if (res.ok) {
-        const json = (await res.json()) as { results: Record<string, OpResult> };
-        return json.results;
-      }
-
-      throw await httpError(res);
+      await checkResponse(res);
+      const json = (await res.json()) as { results: Record<string, OpResult> };
+      return json.results;
     },
 
     async pull(householdId, deviceId, cursor) {
       const q = new URLSearchParams({ householdId, deviceId });
       if (cursor) q.set('cursor', cursor);
-      const res = await fetchFn(`${baseUrl}/sync/pull?${q}`, { headers: { 'x-test-account': opts.accountId } });
-      if (res.ok) return (await res.json()) as PullResponse;
-      throw await httpError(res);
+      const res = await fetchFn(`${baseUrl}/sync/pull?${q}`, {
+        headers: headers(),
+        credentials: 'include',
+      });
+      await checkResponse(res);
+      return (await res.json()) as PullResponse;
     },
 
     async reserveAttachment(input) {
       const res = await fetchFn(`${baseUrl}/attachments`, {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'x-test-account': opts.accountId,
-        },
+        headers: headers({ 'content-type': 'application/json' }),
+        credentials: 'include',
         body: JSON.stringify(input),
       });
-      if (res.ok) {
-        const json = (await res.json()) as { attachmentId: string; status: 'uploading' | 'available' };
-        return json.status;
-      }
-      throw await httpError(res);
+      await checkResponse(res);
+      const json = (await res.json()) as { attachmentId: string; status: 'uploading' | 'available' };
+      return json.status;
     },
 
     async uploadAttachment(id, blob, mime) {
       const res = await fetchFn(`${baseUrl}/attachments/${id}/content`, {
         method: 'PUT',
-        headers: {
-          'content-type': mime,
-          'x-test-account': opts.accountId,
-        },
+        headers: headers({ 'content-type': mime }),
+        credentials: 'include',
         body: blob,
       });
-      if (res.ok) return;
-      throw await httpError(res);
+      await checkResponse(res);
     },
   };
 }
