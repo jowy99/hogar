@@ -62,3 +62,28 @@ Reglas:
 - Registro con contraseña: no existe cuenta hasta confirmar el código (R-0001 F-0001/F-0003). Solo vale el último código pedido, así que una contraseña registrada por un tercero nunca llega a activarse. Una cuenta antigua sin verificar que entra con código o con Google pierde la contraseña y las sesiones previas. Restablecer: solo vale el último enlace; una contraseña que no cumple no lo gasta.
 - La identidad de prueba `x-test-account` solo vale con `ALLOW_TEST_IDENTITY=1` (pruebas y desarrollo).
 - El resto de rutas toman la cuenta de la cookie `sid` (`HttpOnly`, `Secure`, `SameSite=Lax`, 30 días renovados con el uso). Las peticiones que cambian datos con un `Origin` desconocido reciben `403` `FORBIDDEN_ORIGIN`. CORS responde con `access-control-allow-credentials: true` a los orígenes admitidos; el cliente usa `credentials: 'include'`. La API y la PWA deben compartir sitio (mismo dominio o subdominio) para que la cookie viaje.
+
+## CON-07 · Hogar, invitaciones y miembros (propuesto el 18-11-2026, REQ-06)
+
+Todas las rutas exigen sesión (CON-06). `role` ∈ `admin` | `adult`. Las invitaciones de menores quedan fuera hasta resolver REQ-16 (flujo de edad y autorización).
+
+| Ruta | Quién | Cuerpo | Respuesta | Errores |
+|---|---|---|---|---|
+| `POST /households` | cualquier cuenta | `{ name }` (1-60) | `201` `{ household: { id, name }, role: 'admin' }` | `VALIDATION_FAILED`, `HOUSEHOLD_LIMIT` |
+| `GET /households/:id/members` | miembro | — | `200` `{ members: [{ accountId, name, role }] }` | `NOT_FOUND` |
+| `PATCH /households/:id` | admin | `{ name }` | `200` `{ household }` | `NOT_FOUND`, `FORBIDDEN`, `VALIDATION_FAILED` |
+| `POST /households/:id/invitations` | admin con correo verificado | `{ role }` | `201` `{ invitation: { id, role, expiresAt }, token }` | `NOT_FOUND`, `FORBIDDEN`, `EMAIL_NOT_VERIFIED`, `VALIDATION_FAILED` |
+| `GET /households/:id/invitations` | admin | — | `200` `{ invitations: [{ id, role, expiresAt, createdBy }] }` (solo vigentes) | `NOT_FOUND`, `FORBIDDEN` |
+| `DELETE /households/:id/invitations/:invId` | admin | — | `204` | `NOT_FOUND`, `FORBIDDEN` |
+| `POST /invitations/preview` | cuenta | `{ token }` | `200` `{ householdName, invitedBy, role }` | `INVALID_INVITATION` |
+| `POST /invitations/accept` | cuenta con correo verificado | `{ token }` | `200` `{ household: { id, name }, role }` | `INVALID_INVITATION`, `EMAIL_NOT_VERIFIED`, `ALREADY_MEMBER` |
+| `PATCH /households/:id/members/:accountId` | admin | `{ role }` | `200` `{ member }` | `NOT_FOUND`, `FORBIDDEN`, `LAST_ADMIN`, `VALIDATION_FAILED` |
+| `DELETE /households/:id/members/:accountId` | admin, o la propia cuenta (salir) | — | `204` | `NOT_FOUND`, `FORBIDDEN`, `LAST_ADMIN` |
+
+Reglas:
+- Crear un hogar hace admin a quien lo crea. Límite de hogares creados por cuenta: derecho simulado en la beta (CON-05), `HOUSEHOLDS_PER_ACCOUNT`, 3 por defecto; aceptar una invitación no cuenta.
+- Invitación: enlace `APP_URL/#invitacion=<token>`, token aleatorio de 32 bytes guardado como hash, caduca a los 7 días, un solo uso (consumo atómico). Vale para una persona; no está ligada a un correo concreto.
+- Un hogar nunca se queda sin admin: degradar o quitar al último devuelve `LAST_ADMIN`.
+- Quien no es miembro recibe `NOT_FOUND` (no se revela que el hogar existe); un miembro sin permiso recibe `FORBIDDEN` (CON-01).
+- Quitar a un miembro o que salga corta su acceso en la siguiente petición; sus datos personales «Solo yo» de ese hogar se borran (CON-01, revocación).
+- Límite: 20 invitaciones creadas por hogar y día; 10 intentos de `preview`/`accept` por cuenta cada 15 minutos (`RATE_LIMITED`).
