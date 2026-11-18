@@ -21,7 +21,7 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
 
   // Se publica una versión nueva en la misma URL
   await new Promise((r) => setTimeout(r, 1100)) // la versión lleva la hora al segundo
-  execSync('npx vite build --outDir dist-e2e', { stdio: 'ignore' })
+  execSync('npx vite build --outDir dist-e2e', { stdio: 'ignore', env: { ...process.env, VITE_FAKE_TODAY: '2026-11-11' } })
   await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r?.update() })
 
   // Aparece el aviso y se actualiza

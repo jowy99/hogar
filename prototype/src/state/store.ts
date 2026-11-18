@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Attachment, CalendarEvent, ConflictCurrent, DietaryRestriction, Entity, Meal, Member, MealSuggestion, MemberProfile, Recipe, Routine, Swap, ShoppingItem, Taste, Task } from '../core/model'
+import { shiftDates, daysBetween, mondayOf } from '../core/weeks'
+import { TODAY } from './dates'
 import { createOp, deleteOp, markPurchasedOp, updateOp } from '../core/operations'
 import { getAllEntities } from '../core/fixtures'
 import { HOGAR_ANA_ID, MEMBER_IDS } from '../core/ids'
@@ -14,6 +16,7 @@ import { uploadPendingPhotos } from '../core/sync/uploads'
 import { isCopyExpired, pullNow } from '../core/sync/pull'
 import { getLastVerifiedAt } from '../core/storage/pullStore'
 import { compressImage } from './image'
+import { readSession } from './auth'
 import { mergeShoppingList, planShopping } from '../core/shopping'
 import { canSeeEvent, type AudienceMember, type HouseholdRole } from '../core/audience'
 import { acceptOutcome, newSuggestion, respond } from '../core/suggestions'
@@ -22,8 +25,8 @@ import { canConfirmSwap, occurrences, type Occurrence } from '../core/routines'
 const SCOPE = HOGAR_ANA_ID
 const DEVICE_KEY = 'organizador-device-id'
 
-/** Cuenta que usa este dispositivo (ficticia hasta DEC-06). */
-export const ME = import.meta.env.VITE_TEST_ACCOUNT ?? MEMBER_IDS['member-ana']
+/** Cuenta de este dispositivo: la de prueba si se fija por entorno; si no, la de la sesión; si no, la ficticia de Ana. */
+export const ME = import.meta.env.VITE_TEST_ACCOUNT ?? readSession()?.accountId ?? MEMBER_IDS['member-ana']
 
 /** Con VITE_SYNC_URL se usa el servidor real; sin ella, el simulado en memoria (pruebas y demo). */
 const SYNC_URL = import.meta.env.VITE_SYNC_URL
@@ -35,7 +38,11 @@ const adapter: SyncAdapter = http ?? fakeAdapter
 const photoStore = { listPending: repo.pendingPhotos, getBlob: repo.getPhoto, setStatus: repo.setPhotoStatus }
 
 /** En modo real, solo los miembros son locales; el resto llega del servidor. */
-const seedEntities = () => (REMOTE ? getAllEntities().filter((e) => e.type === 'member') : getAllEntities())
+const DEMO_MONDAY = '2026-11-09'
+const seedEntities = () => {
+  const all = REMOTE ? getAllEntities().filter((e) => e.type === 'member') : getAllEntities()
+  return shiftDates(all, daysBetween(DEMO_MONDAY, mondayOf(TODAY)))
+}
 
 export interface AppState {
   ready: boolean

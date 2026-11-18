@@ -11,9 +11,10 @@ export default defineConfig({
     baseURL: 'http://localhost:4174',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    storageState: 'e2e/sesion.json',
   },
   webServer: {
-    command: 'npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4174 --strictPort',
+    command: 'VITE_FAKE_TODAY=2026-11-11 npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 4174 --strictPort',
     url: 'http://localhost:4174',
     reuseExistingServer: true,
     timeout: 120_000,

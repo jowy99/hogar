@@ -1,6 +1,9 @@
-/** El prototipo vive en la semana ficticia del 9 al 15 de noviembre de 2026; «hoy» es el miércoles 11. */
-export const TODAY = '2026-11-11'
-export const WEEK = ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15']
+import { isoFromLocal, mondayOf, weekDates } from '../core/weeks'
+
+/** Hoy en la zona del dispositivo. `VITE_FAKE_TODAY` lo fija (pruebas y demostraciones). */
+export const TODAY: string = import.meta.env.VITE_FAKE_TODAY ?? isoFromLocal(new Date())
+/** Semana actual (de lunes a domingo). Las pantallas que cambian de semana usan `useWeek()` de './week'. */
+export const WEEK: string[] = weekDates(mondayOf(TODAY))
 
 const parse = (d: string) => new Date(`${d}T12:00:00`)
 const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-ES', o).format(parse(d))
