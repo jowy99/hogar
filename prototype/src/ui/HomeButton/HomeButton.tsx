@@ -15,14 +15,14 @@ export function HomeButton({ full }: { full?: boolean }): ReactNode {
   const label = `${h.household}: ${h.status}. Abrir ajustes`
   if (!full) {
     return (
-      <button type="button" className="homebtn" aria-label={label} aria-current={h.current ? 'page' : undefined} onClick={h.onOpen}>
+      <button type="button" tabIndex={0} className="homebtn" aria-label={label} aria-current={h.current ? 'page' : undefined} onClick={h.onOpen}>
         <span className="home-av" aria-hidden="true">{h.initial}</span>
         {h.offline && <span className="home-dot off" aria-hidden="true" />}
       </button>
     )
   }
   return (
-    <button type="button" className={cx('homecard', h.current && 'current')} aria-label={label} aria-current={h.current ? 'page' : undefined} onClick={h.onOpen}>
+    <button type="button" tabIndex={0} className={cx('homecard', h.current && 'current')} aria-label={label} aria-current={h.current ? 'page' : undefined} onClick={h.onOpen}>
       <span className="home-av" aria-hidden="true">{h.initial}</span>
       <span className="home-txt">
         <b>{h.household}</b>
