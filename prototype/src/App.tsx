@@ -4,6 +4,8 @@ import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
 import './App.css'
 import { syncNow, useStore } from './state/store'
+import { readSession } from './state/auth'
+import { AuthScreen } from './screens/AuthScreen'
 import { LockedScreen } from './screens/LockedScreen'
 import { HoyScreen } from './screens/HoyScreen'
 import { TareasScreen } from './screens/TareasScreen'
@@ -29,6 +31,7 @@ const fromHash = (): Tab => {
 }
 
 export default function App() {
+  const [session] = useState(readSession)
   const s = useStore()
   const [tab, setTab] = useState<Tab>(fromHash)
   const update = useUpdateAvailable()
@@ -43,6 +46,9 @@ export default function App() {
     location.hash = t
     window.scrollTo({ top: 0 })
   }
+
+  const needsLogin = !session && !import.meta.env.VITE_TEST_ACCOUNT
+  if (needsLogin) return <AuthScreen onSignedIn={() => location.reload()} />
 
   if (!s.ready) return <div className="app" aria-busy="true" />
 

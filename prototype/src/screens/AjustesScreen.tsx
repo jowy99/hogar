@@ -5,6 +5,7 @@ import { useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLo
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
 import { TODAY } from '../state/dates'
+import { readSession, clearSession } from '../state/auth'
 import { PerfilScreen } from './PerfilScreen'
 
 const profileFromHash = () => {
@@ -13,6 +14,7 @@ const profileFromHash = () => {
 }
 
 export function AjustesScreen() {
+  const session = readSession()
   const s = useStore()
   const update = useUpdateAvailable()
   const [storage, setStorage] = useState<{ persistent: boolean; usage: number; quota: number } | null>(null)
@@ -84,6 +86,11 @@ export function AjustesScreen() {
         <h3 className="ghead">Apariencia</h3>
         <SegmentedControl label="Tema" value={theme} onChange={applyTheme} options={[{ value: 'system', label: 'Sistema' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Oscuro' }]} />
       </section>
+
+      <GroupedSection header="Cuenta" area="ajustes">
+        <ListRow title={session?.name ?? 'Cuenta de prueba'} subtitle={session?.email ?? 'Sin sesión'} />
+        <ListRow title={<span className="danger-text">Cerrar sesión</span>} onClick={() => { clearSession(); location.reload() }} />
+      </GroupedSection>
 
       <div className="cols-2">
         <GroupedSection header="Comensales" area="menu">
