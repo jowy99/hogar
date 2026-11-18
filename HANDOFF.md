@@ -68,3 +68,12 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - Versiones de receta (AC-07): se guardan revisiones para que las comidas pasadas conserven la suya.
 - IA (Q-15): irá en el servidor; proveedor por decidir (recomendación: API con cupo por hogar). Precio y cupo (Q-17): pendiente del usuario.
 - Alojamiento: admite Node.
+
+## Estado · 18 nov 2026 (tarde)
+- **Acceso real (TASK-011/012, CON-06):** servidor con registro en dos pasos (la cuenta nace al confirmar el código), contraseña, código por correo, Google/Apple (se activan con `GOOGLE_CLIENT_ID`/`APPLE_CLIENT_ID`), olvido y cambio de contraseña, sesión por cookie `sid`. La app usa el servidor si hay `VITE_SYNC_URL`; si no, el proveedor simulado (demo). Variables en `server/.env.example`.
+- **Auditoría R-0001** (`.claude/agent-memory-local/web-security-auditor/reports/R-0001-pre-deploy.md`): corregidos F-0001 (alta), F-0002, F-0003, F-0004, F-0006, F-0007, F-0008 y F-0009. **Pendiente F-0005** (nonce en Google/Apple) al conectar sus botones; falta pantalla para `#restablecer=`.
+- **Hogares (TASK-016, CON-07):** crear hogar, invitar por enlace (7 días, un uso), aceptar, roles, salir; nunca sin admin. Pantalla «Tu hogar» para cuentas sin hogar. Base local separada por cuenta y hogar; al cerrar sesión se borra. Menores fuera hasta REQ-16.
+- **Semanas reales (TASK-015):** «hoy» es la fecha del dispositivo (`VITE_FAKE_TODAY` en pruebas) y se puede cambiar de semana.
+- **Verificación:** servidor 208 pruebas; app 491 unitarias, 71/71 e2e simuladas y 10/10 contra el servidor real (Chromium). Safari sin pasar en esta tanda.
+- **Motor de claude-local:** los repasos automáticos son de solo lectura (`scripts/claude-local-repaso.sh`) tras reescribir uno código que no debía.
+- **Pendiente:** sección «Hogar» en Ajustes (H5, en curso), pantalla de restablecer contraseña, F-0005, despliegue HTTPS (TASK-010, con `TRUST_PROXY` si hay proxy), avisos, textos legales, Lighthouse y lector de pantalla.
