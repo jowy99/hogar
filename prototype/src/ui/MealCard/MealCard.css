@@ -5,7 +5,8 @@
 .meal4 .mt{font-family:var(--display);font-size:19px;font-weight:650;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
 .meal4:hover{border-color:color-mix(in srgb,var(--line),var(--accent) 30%)}
 .meal4:active{opacity:.85}
-@media (min-width:1100px){.meal4{grid-template-columns:1fr;padding:0;overflow:hidden}.meal4 .photo{width:100%;height:auto;aspect-ratio:4/3;border-radius:0}.meal4 .mbody{padding:12px 16px 14px}.meal4 .mt{font-size:22px}}
+/* La foto grande solo con foto real: sin ella, un dibujo a media tarjeta es un hueco gris. */
+@media (min-width:1100px){.meal4.has-photo{grid-template-columns:1fr;padding:0;overflow:hidden}.meal4.has-photo .photo{width:100%;height:auto;aspect-ratio:4/3;border-radius:0}.meal4.has-photo .mbody{padding:12px 16px 14px}.meal4.has-photo .mt{font-size:22px}}
 .meal4 .photo:has(.rart){background:none}
 .meal4 .photo .rart{width:100%;height:100%;aspect-ratio:auto;border-radius:inherit}
 .meal4 .photo .rart svg{width:46%;height:auto}

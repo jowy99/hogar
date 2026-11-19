@@ -4,7 +4,7 @@ import './MealCard.css'
 
 export function MealCard({ title, meta, photoUrl, art, pending, onClick }: { title: string; meta: string; photoUrl?: string; art?: { name: string; ingredients: { name: string }[] }; pending?: boolean; onClick?: () => void }) {
   return (
-    <button type="button" tabIndex={0} className="group meal4" onClick={onClick}>
+    <button type="button" tabIndex={0} className={photoUrl ? 'group meal4 has-photo' : 'group meal4'} onClick={onClick}>
       <div className="photo">
         {photoUrl ? <img src={photoUrl} alt="" /> : <RecipeArt recipe={art ?? { name: title, ingredients: [] }} size="lg" />}
       </div>

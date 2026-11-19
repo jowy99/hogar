@@ -7,7 +7,7 @@
 .sheet-h > :first-child{justify-self:start}
 .sheet-h > :last-child{justify-self:end}
 .sheet-h h3{margin:0;font-family:var(--display);font-size:18px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sheet-body{flex:1;min-height:0;overflow-y:auto;padding:4px 0 24px;overscroll-behavior:contain}
+.sheet-body{flex:1;min-height:0;overflow-y:auto;padding:16px 0 24px;overscroll-behavior:contain}
 .sheet .group{background:var(--surface)}
 .frow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;min-height:48px;position:relative}
 .frow:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--sep)}

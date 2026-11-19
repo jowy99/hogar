@@ -80,6 +80,12 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
             {days.map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
           </select>
         </FormRow>
+        {/* Junto al día: «cuándo» se elige de una vez, no al final de la hoja. */}
+        <FormRow label="Momento">
+          <select id={`${uid}-slot`} value={slot} onChange={(e) => { setSlot(e.target.value as typeof slot); setError('') }}>
+            {SLOTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </FormRow>
         {kind === 'cocinar' && (
           <>
             <FormRow label="Receta">
@@ -96,14 +102,14 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
             </FormRow>
             {recipeId === NO_RECIPE && (
               <FormRow label="Qué se come">
-                <input id={`${uid}-note`} value={note} autoComplete="off" aria-invalid={!!error && !note.trim()} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setNote(e.target.value); setError('') }} />
+                <input id={`${uid}-note`} value={note} placeholder="Por ejemplo, lentejas" autoComplete="off" aria-invalid={!!error && !note.trim()} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setNote(e.target.value); setError('') }} />
               </FormRow>
             )}
           </>
         )}
         {kind !== 'cocinar' && (
           <FormRow label="Nota">
-            <input id={`${uid}-note`} value={note} autoComplete="off" onChange={(e) => setNote(e.target.value)} />
+            <input id={`${uid}-note`} value={note} placeholder="Opcional" autoComplete="off" onChange={(e) => setNote(e.target.value)} />
           </FormRow>
         )}
         <div className="frow">
@@ -117,8 +123,6 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
           <Chip key={m.id} label={m.name} selected={attendees.includes(m.id)} onToggle={() => setAttendees((prev) => prev.includes(m.id) ? prev.filter((id) => id !== m.id) : [...prev, m.id])} />
         ))}
       </ChipBar>
-      <h4 className="ghead">Momento</h4>
-      <SegmentedControl label="Momento" value={slot} onChange={(v) => { setSlot(v); setError('') }} options={SLOTS} />
     </Sheet>
   )
 }

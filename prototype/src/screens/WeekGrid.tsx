@@ -32,7 +32,7 @@ export function WeekGrid({ meals, summary, issuesFor, onOpen, onAdd }: {
                   <small>{label}</small>
                   <b>{meal.title}</b>
                   <span className="wslot-sum">{summary(meal)}</span>
-                  {issues.map((i, k) => <span key={k} className={cx('wslot-issue', i.kind === 'allergen' && 'strong')}>{i.text}</span>)}
+                  {issues.map((i, k) => <span key={k} className={cx('issue', `issue-${i.kind}`)}>{i.text}</span>)}
                 </button>
               )
             })}

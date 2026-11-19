@@ -38,7 +38,9 @@ function groupIssues(list: MenuIssue[], members: { id: string; name: string }[])
 
   for (const i of list) {
     if (i.kind === 'repeat') {
-      repeats.push({ kind: 'repeat', text: i.message ?? '' })
+      // El título ya está en la tarjeta: basta con decir qué otro día se come.
+      const day = i.message?.match(/ya está el (.+)$/)?.[1]
+      repeats.push({ kind: 'repeat', text: day ? `También el ${day}` : i.message ?? '' })
       continue
     }
 
@@ -115,13 +117,9 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
     list.push(i)
   }
 
-  const totalGroups = (() => {
-    let count = 0
-    for (const mealIssues of byMeal.values()) {
-      count += groupIssues(mealIssues, s.members).length
-    }
-    return count
-  })()
+  // Las repeticiones se ven en cada comida, pero no son avisos: el banner solo cuenta lo que hay que comprobar.
+  const toCheck = [...byMeal.values()].filter((list) => list.some((i) => i.kind !== 'repeat'))
+  const withAllergen = toCheck.filter((list) => list.some((i) => i.kind === 'allergen')).length
 
   const [sheet, setSheet] = useState<{ meal?: Meal; target?: MealTarget } | null>(null)
   const [suggesting, setSuggesting] = useState<Meal | null>(null)
@@ -137,9 +135,11 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
         </>
       } />
       <WeekNav />
-      {totalGroups > 0 && (
-        <Banner tone={issues.every((i) => i.kind === 'review') ? 'info' : 'warn'}>
-          {`${totalGroups} ${totalGroups === 1 ? 'aviso' : 'avisos'} en el menú de esta semana: revisa las comidas marcadas.`}
+      {toCheck.length > 0 && (
+        <Banner tone={withAllergen > 0 ? 'warn' : 'info'}>
+          {withAllergen > 0
+            ? `${withAllergen} ${withAllergen === 1 ? 'comida lleva' : 'comidas llevan'} algo que alguien de casa no puede comer. Están marcadas con ⚠.`
+            : `${toCheck.length} ${toCheck.length === 1 ? 'comida tiene' : 'comidas tienen'} un ingrediente que conviene comprobar por las alergias de casa.`}
         </Banner>
       )}
       <div className="menu-list">
@@ -189,7 +189,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
                     <>
                       {textoActual}
                       {grouped.map((g, k) => (
-                        <span key={k} className={g.kind === 'allergen' ? 'issue issue-strong' : 'issue'}>{g.text}</span>
+                        <span key={k} className={`issue issue-${g.kind}`}>{g.text}</span>
                       ))}
                     </>
                   }

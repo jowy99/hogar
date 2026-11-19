@@ -64,8 +64,10 @@ test.describe('ampliaciones', () => {
     await page.goto('/#menu')
     await expect(page.getByRole('heading', { name: 'Menú', exact: true })).toBeVisible()
 
-    await expect(page.getByText(/aviso[s]? en el menú/)).toBeVisible()
-    await expect(page.getByText('ya está el lunes').first()).toBeVisible()
+    // En los datos de ejemplo no hay alérgenos, solo ingredientes dudosos (caldo) y repeticiones.
+    await expect(page.getByText(/conviene comprobar por las alergias de casa/)).toBeVisible()
+    await expect(page.getByText('También el lunes').first()).toBeVisible()
+    await expect(page.getByText(/Revisar caldo de pollo/).first()).toBeVisible()
   })
 
   // 4. Catálogo y detalle (V5, V7)
@@ -170,8 +172,9 @@ test.describe('ampliaciones', () => {
     await page.getByRole('button', { name: 'Comer fuera' }).click()
     await page.getByRole('button', { name: 'Guardar comida' }).click()
 
-    // Verificar en el menú
-    await expect(page.getByText('Comer fuera')).toBeVisible()
+    // Verificar en el menú, ya con la hoja cerrada (durante el cierre el texto está en los dos sitios)
+    await expect(añadir).toBeHidden()
+    await expect(page.locator('.menu-list').getByText('Comer fuera')).toBeVisible()
   })
 
 })

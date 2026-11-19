@@ -26,10 +26,10 @@ test('menú manual: añadir varias comidas, mover una y conservar el resto y los
   // Mover el cocido a un hueco ocupado avisa; al sábado (libre) se mueve.
   await domingo.getByText('Comida · Cocido madrileño').click()
   const mover = page.getByRole('dialog', { name: 'Cambiar comida' })
-  await mover.getByRole('button', { name: 'Cena', exact: true }).click()
+  await mover.getByLabel('Momento').selectOption({ label: 'Cena' })
   await mover.getByRole('button', { name: 'Guardar comida' }).click()
   await expect(mover.getByRole('alert')).toContainText('Ese hueco ya tiene «Tortilla de patatas»')
-  await mover.getByRole('button', { name: 'Comida', exact: true }).click()
+  await mover.getByLabel('Momento').selectOption({ label: 'Comida' })
   await mover.getByLabel('Día').selectOption({ label: 'Sábado 14' })
   await mover.getByRole('button', { name: 'Guardar comida' }).click()
 

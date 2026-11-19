@@ -1,3 +1,7 @@
-.issue { display: block; margin-top: 2px; font-size: 14px; color: var(--warn); }
-.issue::before { content: "⚠ "; speak: never; }
-.issue-strong { font-weight: 600; }
+/* Avisos del menú por gravedad: solo un alérgeno es una alarma (rojo); lo dudoso se lee normal y lo repetido, en gris. */
+.issue { display: block; margin-top: 3px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.issue::before { display: inline-block; width: 1.1em; content: "↻" / ""; }
+.issue-allergen { color: var(--danger); font-weight: 600; }
+.issue-allergen::before { content: "⚠" / ""; }
+.issue-review { color: var(--fg); }
+.issue-review::before { content: "?" / ""; font-weight: 700; color: var(--muted); }

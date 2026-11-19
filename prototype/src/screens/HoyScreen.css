@@ -17,6 +17,6 @@
 }
 @media (min-width:1280px){
   .today-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr);grid-template-areas:"main cena compra"}
-  .t-cena .meal4{grid-template-columns:1fr}
+  .t-cena .meal4.has-photo{grid-template-columns:1fr}
 }
-@media (min-width:1280px){.t-cena .meal4 .photo{aspect-ratio:16/10}}
+@media (min-width:1280px){.t-cena .meal4.has-photo .photo{aspect-ratio:16/10}}
