@@ -8,7 +8,7 @@
 .t-compra{grid-area:compra}
 .t-cena .meal4{margin:0 var(--gutter);width:auto}
 .t-pills{list-style:none;margin:0;padding:var(--sp-4);display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.t-pills li{padding:var(--sp-1) var(--sp-3);border-radius:999px;background:var(--sunk);font-size:15px;font-weight:500}
+.t-pills li{padding:var(--sp-1) var(--sp-3);border-radius:999px;background:var(--sunk);font-size:15px;font-weight:500;max-width:100%;overflow-wrap:anywhere}
 .t-pills li.more{background:none;color:var(--muted);font-weight:400}
 .t-none{margin:0;padding:var(--sp-4);color:var(--muted)}
 .t-pills + .row,.t-none + .row{border-top:1px solid var(--sep)}
