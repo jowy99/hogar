@@ -373,5 +373,8 @@ export const resetLocalData = () => run(async () => {
   await repo.resetAll()
   clearServer()
   await repo.seedIfEmpty(seedEntities())
-  for (const e of getAllEntities()) setEntity(e)
+  // El servidor simulado recibe lo mismo que la base local (ya llevado a la semana actual).
+  for (const type of ['member', 'task', 'calendarEvent', 'recipe', 'meal', 'shoppingItem', 'memberProfile', 'mealSuggestion', 'routine', 'swap'] as const) {
+    for (const e of await repo.list(type)) setEntity(e)
+  }
 })
