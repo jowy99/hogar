@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shoppingImpact } from './shoppingImpact';
+import { shoppingImpact, describeImpact } from './shoppingImpact';
 import type { Meal, Recipe } from './model';
 
 const lentejas: Recipe = {
@@ -128,4 +128,11 @@ describe('shoppingImpact', () => {
     const names = result.map((l) => l.name);
     expect(names).toEqual(['Cebolla', 'Lentejas', 'Zanahoria']);
   });
+});
+
+describe('describeImpact', () => {
+  const line = (before: number, after: number) => ({ key: 'k', name: 'Lentejas', unit: 'g', before, after });
+  it('cambio de cantidad', () => expect(describeImpact(line(300, 1200))).toBe('Lentejas: 300 g → 1200 g'));
+  it('ya no hace falta', () => expect(describeImpact(line(300, 0))).toBe('Lentejas: ya no hace falta'));
+  it('ingrediente nuevo', () => expect(describeImpact(line(0, 200))).toBe('Lentejas: 200 g más'));
 });

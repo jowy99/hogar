@@ -55,3 +55,12 @@ export function shoppingImpact(
   lines.sort((x, y) => x.name.localeCompare(y.name, 'es'));
   return lines;
 }
+
+const qtyText = (qty: number, unit: string) => `${qty.toLocaleString('es-ES')} ${unit}`;
+
+/** Una línea legible: «Lentejas: 300 g → 400 g», «Zanahoria: ya no hace falta», «Cebolla: 1 unidad más». */
+export function describeImpact(line: ImpactLine): string {
+  if (line.after === 0) return `${line.name}: ya no hace falta`;
+  if (line.before === 0) return `${line.name}: ${qtyText(line.after, line.unit)} más`;
+  return `${line.name}: ${qtyText(line.before, line.unit)} → ${qtyText(line.after, line.unit)}`;
+}
