@@ -187,7 +187,7 @@ function NewItemSheet({ open, onClose }: { open: boolean; onClose: () => void })
           </select>
         </FormRow>
       </div>
-      {error && <p id="ni-err" className="hint" role="alert">{error.text}</p>}
+      {error && <p id="ni-err" className="hint form-error" role="alert">{error.text}</p>}
     </Sheet>
   )
 }

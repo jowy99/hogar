@@ -30,8 +30,8 @@ export function NewTaskSheet({ open, onClose, defaultDate }: { open: boolean; on
           <input id="nt-title" value={title} required autoComplete="off" enterKeyHint="done" aria-invalid={!!error} aria-describedby={error ? 'nt-err' : undefined} onChange={(e) => { setTitle(e.target.value); setError('') }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); confirm() } }} />
         </FormRow>
       </div>
-      {error && <p id="nt-err" className="hint" role="alert">{error}</p>}
-      <div className="group" style={{ marginTop: 24 }}>
+      {error && <p id="nt-err" className="hint form-error" role="alert">{error}</p>}
+      <div className="group" style={{ marginTop: 'var(--sp-6)' }}>
         <FormRow label="Día">
           <select id="nt-date" value={date} onChange={(e) => setDate(e.target.value)}>
             {days.map((d) => <option key={d} value={d}>{shortDate(d)}</option>)}

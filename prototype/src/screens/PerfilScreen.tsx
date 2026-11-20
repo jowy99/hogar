@@ -151,7 +151,7 @@ function LabelInput({ id, label, field, onSubmit }: { id: string; label: string;
           />
         </FormRow>
       </div>
-      {field.error && <p id={`${id}-err`} className="hint" role="alert">{field.error}</p>}
+      {field.error && <p id={`${id}-err`} className="hint form-error" role="alert">{field.error}</p>}
     </>
   )
 }
