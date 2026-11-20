@@ -143,7 +143,7 @@ function Week({ s }: { s: AppState }) {
       <WeekNav />
       {week.dates.map((d) => {
         const events = visibleEvents(s).filter((e) => e.date === d).sort((a, b) => a.start.localeCompare(b.start))
-        const meals = s.meals.filter((m) => m.date === d)
+        const meals = s.meals.filter((m) => m.date === d).sort((a, b) => (a.slot === b.slot ? 0 : a.slot === 'comida' ? -1 : 1))
         const tasks = s.tasks.filter((t) => t.date === d).sort(byTime)
         const isToday = d === TODAY
         return (
@@ -152,7 +152,7 @@ function Week({ s }: { s: AppState }) {
               <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} leading={<span className="evbar" aria-hidden="true" />} />
             ))}
             {meals.map((m) => (
-              <ListRow key={m.id} title={`${m.slot === 'cena' ? 'Cena' : 'Comida'} · ${m.title}`} leading={<span className="kic"><Icon name="fork" /></span>} link={!!m.recipeId} onClick={m.recipeId ? () => { location.hash = `recetas/${m.recipeId}` } : undefined} />
+              <ListRow key={m.id} title={`${m.slot === 'cena' ? 'Cena' : 'Comida'} · ${m.title}`} leading={<span className="kic"><Icon name="fork" /></span>} link={!!m.recipeId} onClick={m.recipeId ? () => { location.hash = `recetas/${m.recipeId}@${m.date}` } : undefined} />
             ))}
             {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} />)}
             {events.length + meals.length + tasks.length === 0 && <ListRow title="Día libre" subtitle="Sin eventos, tareas ni comidas" />}
