@@ -25,7 +25,7 @@
 .afield-error{margin:0;font-size:14px;color:var(--danger);font-weight:500;line-height:1.4}
 .apw{position:relative}
 .apw input{padding-right:96px}
-.apw-show{position:absolute;right:var(--sp-1);top:50%;transform:translateY(-50%);min-height:40px;min-width:44px;padding:0 var(--sp-3);border:0;border-radius:8px;background:none;color:var(--accent);font-weight:600;font-size:14px}
+.apw-show{position:absolute;right:var(--sp-1);top:50%;transform:translateY(-50%);min-height:44px;min-width:44px;padding:0 var(--sp-3);border:0;border-radius:8px;background:none;color:var(--accent);font-weight:600;font-size:14px}
 .acode{letter-spacing:.4em;font-variant-numeric:tabular-nums;font-size:22px!important;text-align:center}
 .abtn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3);width:100%;min-height:50px;padding:0 var(--sp-5);border-radius:999px;font-weight:650;font-size:16px;border:0}
 .abtn.primary{background:var(--accent);color:var(--accent-fg)}
