@@ -80,4 +80,10 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Semanas reales (TASK-015):** «hoy» es la fecha del dispositivo (`VITE_FAKE_TODAY` en pruebas) y se puede cambiar de semana.
 - **Verificación:** servidor 208 pruebas; app 491 unitarias, 71/71 e2e simuladas y 10/10 contra el servidor real (Chromium). Safari sin pasar en esta tanda.
 - **Motor de claude-local:** los repasos automáticos son de solo lectura (`scripts/claude-local-repaso.sh`) tras reescribir uno código que no debía.
-- **Pendiente:** sección «Hogar» en Ajustes (H5, en curso), pantalla de restablecer contraseña, F-0005, despliegue HTTPS (TASK-010, con `TRUST_PROXY` si hay proxy), avisos, textos legales, Lighthouse y lector de pantalla.
+- **Pendiente:** sección «Hogar» en Ajustes (H5, en curso)
+
+## Estado · 19 nov 2026
+- **Hecho:** repaso de UI de Hoy, Menú y hojas (commit 84405f1): avisos del menú por gravedad (⚠ alérgeno, ? revisar, ↻ repetición), banner que solo cuenta lo que hay que comprobar, cena compacta sin foto en escritorio, «Momento» junto a «Día». 493 unitarias y e2e en verde.
+- **claude-pc** (modelo del PC con Windows): descartado para el proyecto; un encargo de un archivo tardó 3 h 27 min y acabó con «Autocompact is thrashing».
+- **Pendiente del usuario:** limitar el contexto de claude-local a 65 536 (`CLAUDE_CODE_MAX_CONTEXT_TOKENS`); si un menor puede editar su tarea o solo marcarla hecha; `GOOGLE_CLIENT_ID`.
+- **Siguiente:** S-10, despliegue HTTPS, textos legales, versiones de receta, conflictos de edición y menores (REQ-16)., pantalla de restablecer contraseña, F-0005, despliegue HTTPS (TASK-010, con `TRUST_PROXY` si hay proxy), avisos, textos legales, Lighthouse y lector de pantalla.
