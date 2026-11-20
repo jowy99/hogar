@@ -65,7 +65,7 @@ export function SuggestionSheet({ open, meal, onClose }: { open: boolean; meal?:
         {meal.slot === 'comida' ? 'Comida' : 'Cena'} del {dayLabel(meal.date)} · ahora: {meal.title}
       </p>
       <GroupedSection header="Propuestas">
-        {pending.length === 0 && <ListRow title={<span className="sub">Nadie ha sugerido nada para esta comida.</span>} />}
+        {pending.length === 0 && <ListRow title={<span className="sub">{`Nadie ha sugerido nada para esta ${meal.slot}.`}</span>} />}
         {pending.map((sug) => (
           <ListRow
             key={sug.id}
