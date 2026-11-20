@@ -98,6 +98,14 @@ async function fullCopy(
   minRetainedSeq: number,
   cursorExpired = false,
 ): Promise<PullResponse> {
+  // El cursor se fija ANTES de leer las entidades: un cambio que llegue durante la lectura
+  // se reenvía en el siguiente pull (inocuo) en vez de quedar detrás del cursor y perderse.
+  const maxSeqRows = await db.query(
+    `SELECT MAX(seq) as max_seq FROM changes WHERE household_id = $1`,
+    [householdId],
+  );
+  const maxSeq = (maxSeqRows as { max_seq: number | null }[])[0].max_seq ?? 0;
+
   const entityRows = await db.query(
     `SELECT id, type, version, data FROM entities WHERE household_id = $1 AND deleted = FALSE`,
     [householdId],
@@ -121,12 +129,6 @@ async function fullCopy(
       });
     }
   }
-
-  const maxSeqRows = await db.query(
-    `SELECT MAX(seq) as max_seq FROM changes WHERE household_id = $1`,
-    [householdId],
-  );
-  const maxSeq = (maxSeqRows as { max_seq: number | null }[])[0].max_seq ?? 0;
 
   return {
     changes,
@@ -194,11 +196,9 @@ async function incrementalPull(
     }
   }
 
-  const maxSeqRows = await db.query(
-    `SELECT MAX(seq) as max_seq FROM changes WHERE household_id = $1`,
-    [householdId],
-  );
-  const maxSeq = (maxSeqRows as { max_seq: number | null }[])[0].max_seq ?? 0;
+  // El cursor es el último cambio leído, no un MAX(seq) posterior: un cambio insertado
+  // entre ambas consultas quedaría detrás del cursor y este dispositivo no lo recibiría.
+  const maxSeq = rows.reduce((m, r) => Math.max(m, Number(r.seq)), cursor.s);
 
   return {
     changes: resultChanges,
