@@ -9,8 +9,8 @@ const acceso = (page: Page) => page.getByRole('heading', { name: 'Entra en tu ho
 
 async function entrarComoAna(page: Page) {
   await page.goto('/')
-  await page.getByLabel('Correo').fill('ana@ejemplo.es')
-  await page.getByLabel('Contraseña').fill('una casa tranquila')
+  await page.getByLabel('Correo').fill('prueba@ejemplo.es')
+  await page.getByLabel('Contraseña').fill('probando la casa 2026')
   await entrar(page).click()
   await expect(hoy(page)).toBeVisible()
 }
@@ -26,7 +26,7 @@ test('entra con correo y contraseña', async ({ page }) => {
 
 test('una contraseña incorrecta no deja entrar y no revela si la cuenta existe', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('Correo').fill('ana@ejemplo.es')
+  await page.getByLabel('Correo').fill('prueba@ejemplo.es')
   await page.getByLabel('Contraseña').fill('contraseña mala de verdad')
   await entrar(page).click()
   await expect(page.getByText('Correo o contraseña incorrectos.')).toBeVisible()
@@ -36,7 +36,7 @@ test('una contraseña incorrecta no deja entrar y no revela si la cuenta existe'
 test('entra con un código por correo', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Entrar con un código por correo' }).click()
-  await page.getByLabel('Correo').fill('ana@ejemplo.es')
+  await page.getByLabel('Correo').fill('prueba@ejemplo.es')
   await page.getByRole('button', { name: 'Enviar el código' }).click()
   const aviso = page.getByText(/Modo de prueba: el código es/)
   await expect(aviso).toBeVisible()

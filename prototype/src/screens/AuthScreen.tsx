@@ -133,8 +133,8 @@ function Login({ auth, email, setEmail, notice, done, go }: Common & { notice: s
       <header className="ahead"><h1>Entra en tu hogar</h1></header>
       {DEMO && (
         <div className="ademo">
-          <p><b>Demo:</b> ana@ejemplo.es<br />una casa tranquila</p>
-          <button type="button" className="alink" onClick={() => { setEmail('ana@ejemplo.es'); setPassword('una casa tranquila'); setError(null) }}>Rellenar</button>
+          <p><b>Demo:</b> prueba@ejemplo.es<br />probando la casa 2026</p>
+          <button type="button" className="alink" onClick={() => { setEmail('prueba@ejemplo.es'); setPassword('probando la casa 2026'); setError(null) }}>Rellenar</button>
         </div>
       )}
       {notice && <p className="anotice" role="status">{notice}</p>}

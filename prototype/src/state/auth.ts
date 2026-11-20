@@ -90,8 +90,7 @@ export function createMockAuth(opts?: { now?: () => number; random?: () => numbe
 
   const cuentas = new Map<string, { name: string; password: string; accountId: string }>()
   const pendientes = new Map<string, { name: string; password: string }>()
-  cuentas.set('ana@ejemplo.es', { name: 'Ana', password: 'una casa tranquila', accountId: MEMBER_IDS['member-ana'] })
-  cuentas.set('leo@ejemplo.es', { name: 'Leo', password: 'una casa tranquila', accountId: MEMBER_IDS['member-leo'] })
+  cuentas.set('prueba@ejemplo.es', { name: 'Ana', password: 'probando la casa 2026', accountId: MEMBER_IDS['member-ana'] })
 
   const codigos = new Map<string, Codigo>() // key: email
   const fallos = new Map<string, number>()  // key: email
@@ -218,7 +217,7 @@ export function createMockAuth(opts?: { now?: () => number; random?: () => numbe
 
     async withProvider(p) {
       if (p === 'google') {
-        return { ok: true, session: creaSesion(MEMBER_IDS['member-ana'], 'Ana', 'ana@ejemplo.es', 'google') }
+        return { ok: true, session: creaSesion(MEMBER_IDS['member-ana'], 'Ana', 'prueba@ejemplo.es', 'google') }
       }
       return { ok: false, error: 'Iniciar sesión con Apple estará disponible más adelante.' }
     },
