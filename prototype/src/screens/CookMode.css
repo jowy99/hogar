@@ -126,6 +126,12 @@
   margin: 0 0 4px;
 }
 
+.cook-ingredient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 /* Focus visible */
 .cook-timer button:focus-visible,
 .cook-timer-btn:focus-visible {

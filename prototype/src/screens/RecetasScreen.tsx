@@ -80,6 +80,7 @@ export function RecetasScreen() {
 }
 
 function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<typeof useStore>; oldDate?: string }) {
+  const hasSteps = recipe.steps.length > 0
   const [servings, setServings] = useState(recipe.servings)
   const [editing, setEditing] = useState(false)
   const [impact, setImpact] = useState<ImpactLine[]>([])
@@ -148,7 +149,7 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
         <StatTile icon="person" label="Raciones"><Stepper value={servings} min={1} max={20} onChange={setServings} label="Raciones" /></StatTile>
         <StatTile icon="fork" label="Tipo">{DISH_LABEL[dishKind(recipe)]}</StatTile>
       </StatRow>
-      <button type="button" className="abtn primary rcook" onClick={() => setCooking(true)}>Cocinar</button>
+      {hasSteps && <button type="button" className="abtn primary rcook" onClick={() => setCooking(true)}>Cocinar</button>}
       </div>
 
       <div className="rdetail-main">
@@ -171,11 +172,15 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
 
       {tab === 'pasos' && (
         <GroupedSection header="Pasos">
-          <ol className="steps">
-            {recipe.steps.map((step, i) => (
-              <li key={i}><span className="rstep-n" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
-            ))}
-          </ol>
+          {!hasSteps ? (
+            <p className="hint">Esta receta aún no tiene pasos. Añádelos con «Editar».</p>
+          ) : (
+            <ol className="steps">
+              {recipe.steps.map((step, i) => (
+                <li key={i}><span className="rstep-n" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
+              ))}
+            </ol>
+          )}
         </GroupedSection>
       )}
 
@@ -203,7 +208,7 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
       </section>
       </div>
 
-      <BottomActions primary={{ label: 'Cocinar', onClick: () => setCooking(true) }} />
+      {hasSteps && <BottomActions primary={{ label: 'Cocinar', onClick: () => setCooking(true) }} />}
       {cooking && <CookMode recipe={recipe} servings={servings} onClose={() => setCooking(false)} />}
     </>
   )

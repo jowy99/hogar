@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { IconButton, BottomActions } from '../ui'
 import { stepTimers, formatClock, scaleQty } from '../core/cookTimers'
+import { formatAmount } from '../core/amount'
 import type { Recipe } from '../core/model'
 import './CookMode.css'
 
@@ -129,11 +130,11 @@ export function CookMode({ recipe, servings, onClose }: { recipe: Recipe; servin
         {stepIngredients.length > 0 && (
           <div className="cook-ingredients">
             <h4>Ingredientes del paso</h4>
-            {stepIngredients.map((ing: { name: string; qty: number; unit: string }, idx: number) => (
-              <p key={idx} className="cook-ingredient">
-                {scaleQty(ing.qty, recipe.servings, servings).toLocaleString('es-ES')} {ing.unit} {ing.name}
-              </p>
-            ))}
+            <ul className="cook-ingredient-list">
+              {stepIngredients.map((ing: { name: string; qty: number; unit: string }, idx: number) => (
+                <li key={`${ing.name}-${idx}`} className="cook-ingredient">{formatAmount({ qty: scaleQty(ing.qty, recipe.servings, servings), unit: ing.unit })} {ing.name}</li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
