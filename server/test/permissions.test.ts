@@ -417,6 +417,21 @@ test('S-03 — evento a nombre de otra persona → FORBIDDEN; cambiar el dueño 
   await db.close();
 });
 
+test('AC-07 — receta con versiones anteriores: se acepta bien formada y se rechaza mal formada', async () => {
+  const db = await openDb();
+  await seed(db);
+  const app = buildApp({ db });
+  const rev = { version: 1, until: '2026-11-11', name: 'Lentejas', servings: 4, minutes: 40, ingredients: [{ name: 'lentejas', qty: 300, unit: 'g' }], steps: ['Cocer'] };
+  const ok = await push(app, anaId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409e1', entityId: '650e8400-e29b-41d4-a716-4466554409e1', entityType: 'recipe', payload: { revisions: [rev] } })]);
+  assert.strictEqual(ok.results['550e8400-e29b-41d4-a716-4466554409e1'].status, 'applied');
+  const sinFecha = await push(app, anaId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409e2', entityId: '650e8400-e29b-41d4-a716-4466554409e2', entityType: 'recipe', payload: { revisions: [{ ...rev, until: 'ayer' }] } })]);
+  assert.strictEqual(sinFecha.results['550e8400-e29b-41d4-a716-4466554409e2'].code, 'VALIDATION_FAILED');
+  const demasiadas = await push(app, anaId, [makeOp({ operationId: '550e8400-e29b-41d4-a716-4466554409e3', entityId: '650e8400-e29b-41d4-a716-4466554409e3', entityType: 'recipe', payload: { revisions: Array.from({ length: 21 }, () => rev) } })]);
+  assert.strictEqual(demasiadas.results['550e8400-e29b-41d4-a716-4466554409e3'].code, 'VALIDATION_FAILED');
+  await app.close();
+  await db.close();
+});
+
 test('S-03 — un menor no se quita su tarea pasándosela a otra persona', async () => {
   const db = await openDb();
   await seed(db);

@@ -60,6 +60,25 @@
         "format": "uuid"
       },
       "uniqueItems": true
+    },
+    "revisions": {
+      "description": "Versiones anteriores (AC-07). Cada una vale para las comidas con fecha anterior a «until». La más antigua primero.",
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "properties": {
+          "version": { "type": "integer", "minimum": 1 },
+          "until": { "type": "string", "format": "date" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "servings": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "minutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+          "ingredients": { "$ref": "#/properties/ingredients" },
+          "steps": { "$ref": "#/properties/steps" }
+        },
+        "required": ["version", "until", "name", "servings", "minutes", "ingredients", "steps"],
+        "additionalProperties": false
+      }
     }
   },
   "required": ["name", "servings", "minutes", "ingredients", "steps", "photoIds"],

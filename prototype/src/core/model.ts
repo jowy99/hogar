@@ -51,6 +51,20 @@ export interface Recipe {
   steps: string[];
   photoIds: string[];
   version: number;
+  /** Versiones anteriores, la más antigua primero (AC-07). Ver core/recipeRevisions.ts. */
+  revisions?: RecipeRevision[];
+}
+
+/** Contenido de una receta tal como era. Vale para las comidas con fecha anterior a `until`. */
+export interface RecipeRevision {
+  version: number;
+  /** Fecha (AAAA-MM-DD) del cambio que la sustituyó. */
+  until: string;
+  name: string;
+  servings: number;
+  minutes: number;
+  ingredients: RecipeIngredient[];
+  steps: string[];
 }
 
 export interface Meal {
