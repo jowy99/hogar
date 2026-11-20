@@ -93,3 +93,11 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Método:** cuatro encargos de claude-local (R1-R4, de 1 a 3 minutos cada uno), revisados; corregida una prueba floja y el texto del aviso tras las capturas.
 - **Pruebas:** 521 unitarias, 250 del servidor, 45 de contratos; e2e `versiones-receta` y `compra` en Chromium y WebKit.
 - **Sin hacer:** las comidas de hoy usan ya la versión nueva aunque estén cocinadas; si hace falta, marcar «cocinada» para fijar la versión.
+
+## Estado · 20 nov 2026 (tarde)
+- **Repaso con claude-local** (motor pausado con `encargos/PARAR`; quedan 52 de 137 archivos: `core/`, algunas pantallas cambiadas y `state/auth*`). Para seguir: borrar `encargos/PARAR` y lanzar `scripts/motor.sh`.
+- **Corregido hoy:** cursor de pull que podía saltarse cambios (`server/src/sync/pull.ts`), migraciones en transacción, OIDC (correo vacío y `azp`), registro simultáneo de fotos, duplicados de menú en la compra, «Restablecer datos» en otra semana, hojas a 320 px, añadir tarea desde Tareas, Recetas en tablet, Compra en escritorio, recetas sin pasos, plantillas con confirmación, errores con estilo de error, salida al perder el acceso, descripción de audiencia.
+- **Cuenta de pruebas (demo):** `prueba@ejemplo.es` / `probando la casa 2026`.
+- **Pruebas:** app 528, servidor 252, e2e 144/144 y 24/24 contra servidor.
+- **Aprendido:** los repasos de claude-local dan muchos falsos positivos (sobre todo en seguridad); cada hallazgo se verifica antes de arreglarlo.
+- **Pendiente del usuario:** limitar el contexto de claude-local a 65 536; si un menor puede editar su tarea o solo marcarla hecha.
