@@ -39,10 +39,18 @@ export async function openDb({ dataDir }: { dataDir?: string } = {}): Promise<{
       .split(';')
       .map(s => s.trim())
       .filter(s => s.length > 0);
-    for (const stmt of statements) {
-      await client.query(stmt);
+    // Cada migración entera o nada: si falla a mitad, no queda el esquema a medias.
+    await client.query('BEGIN');
+    try {
+      for (const stmt of statements) {
+        await client.query(stmt);
+      }
+      await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
+      await client.query('COMMIT');
+    } catch (e) {
+      await client.query('ROLLBACK');
+      throw new Error(`Migración ${file} fallida: ${e instanceof Error ? e.message : String(e)}`);
     }
-    await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
   }
 
   return {
@@ -71,6 +79,3 @@ export async function openDb({ dataDir }: { dataDir?: string } = {}): Promise<{
   };
 }
 
-export async function closeDb(): Promise<void> {
-  await openDb().then(({ close }) => close()).catch(() => { /* already closed */ });
-}
