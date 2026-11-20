@@ -394,11 +394,21 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     }
 
     // Reserve the attachment
-    await db.query(
+    // Dos registros simultáneos del mismo id: el segundo recibe la respuesta idempotente, no un 500.
+    const inserted = (await db.query(
       `INSERT INTO attachments (id, household_id, recipe_id, mime, size, status, created_by)
-       VALUES ($1, $2, $3, $4, $5, 'uploading', $6)`,
+       VALUES ($1, $2, $3, $4, $5, 'uploading', $6)
+       ON CONFLICT (id) DO NOTHING RETURNING id`,
       [attachmentId, householdId, recipeId, mime, size, account.id]
-    );
+    )) as unknown[];
+    if (inserted.length === 0) {
+      const [row] = (await db.query(`SELECT recipe_id, status FROM attachments WHERE id = $1`, [attachmentId])) as { recipe_id: string; status: string }[];
+      if (row?.recipe_id !== recipeId) {
+        await reply.status(409).send({ code: 'INVALID_OPERATION_REUSE' });
+        return;
+      }
+      return { attachmentId, status: row.status };
+    }
 
     return { attachmentId, status: 'uploading' };
   });
