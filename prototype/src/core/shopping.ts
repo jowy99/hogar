@@ -57,7 +57,6 @@ export function planShopping(meals: Meal[], recipes: Recipe[]): PlannedNeed[] {
     qty: number;
     review: string | null;
     hasNonMeasurable: boolean;
-    baseUnits: Set<string>;
     hasZeroQty: boolean;
   };
 
@@ -76,7 +75,6 @@ export function planShopping(meals: Meal[], recipes: Recipe[]): PlannedNeed[] {
       const existing = map.get(key);
       if (existing) {
         existing.qty += qty;
-        existing.baseUnits.add(baseUnit);
         if (!norm) existing.hasNonMeasurable = true;
         if (ing.qty <= 0) existing.hasZeroQty = true;
       } else {
@@ -86,7 +84,6 @@ export function planShopping(meals: Meal[], recipes: Recipe[]): PlannedNeed[] {
           qty,
           review: null,
           hasNonMeasurable: !norm,
-          baseUnits: new Set([baseUnit]),
           hasZeroQty: ing.qty <= 0,
         });
       }
@@ -125,7 +122,7 @@ export function planShopping(meals: Meal[], recipes: Recipe[]): PlannedNeed[] {
     const normalizedName = acc.name.trim().toLowerCase();
     const multiUnit = nameBaseUnits.get(normalizedName);
 
-    if (acc.hasNonMeasurable && acc.baseUnits.size === 1 && (!multiUnit || multiUnit.size === 1)) {
+    if (acc.hasNonMeasurable && (!multiUnit || multiUnit.size === 1)) {
       review = 'Cantidad orientativa';
     }
     if (multiUnit && multiUnit.size > 1) {
@@ -162,23 +159,25 @@ export function mergeShoppingList(
 
   // Classify current items
   const menuItems: { key: string; item: ShoppingItem }[] = [];
-  const manualKeys = new Set<string>();
 
   for (const item of current) {
-    if (item.source === 'manual') {
-      manualKeys.add(item.id);
-    } else {
-      const norm = normalizeUnit(item.unit);
-      const baseUnit = norm ? norm.unit : item.unit.trim().toLowerCase();
-      const normalizedName = item.name.trim().toLowerCase();
-      const key = `${normalizedName}|${baseUnit}`;
-      menuItems.push({ key, item });
-    }
+    if (item.source === 'manual') continue;
+    const norm = normalizeUnit(item.unit);
+    const baseUnit = norm ? norm.unit : item.unit.trim().toLowerCase();
+    const normalizedName = item.name.trim().toLowerCase();
+    const key = `${normalizedName}|${baseUnit}`;
+    menuItems.push({ key, item });
   }
 
   const itemByKey = new Map<string, ShoppingItem>();
+  const duplicates: ShoppingItem[] = [];
   for (const { key, item } of menuItems) {
-    itemByKey.set(key, item);
+    const kept = itemByKey.get(key);
+    if (!kept) { itemByKey.set(key, item); continue; }
+    // Se queda uno sin comprar si lo hay; el otro sobra si no está comprado.
+    const [keep, extra] = kept.purchased && !item.purchased ? [item, kept] : [kept, item];
+    itemByKey.set(key, keep);
+    if (!extra.purchased) duplicates.push(extra);
   }
 
   const create: Omit<ShoppingItem, 'id' | 'version'>[] = [];
@@ -234,6 +233,8 @@ export function mergeShoppingList(
       // If purchased, keep it
     }
   }
+
+  remove.push(...duplicates);
 
   return { create, update, remove };
 }

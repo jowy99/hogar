@@ -361,3 +361,32 @@ describe('planShopping: versiones de receta (AC-07)', () => {
     expect(planShopping([meal('m2', '2026-11-12')], [recipe])[0].qty).toBe(400);
   });
 });
+
+describe('mergeShoppingList: duplicados', () => {
+  const item = (id: string, purchased: boolean): ShoppingItem => ({
+    id, name: 'Sal', qty: 10, unit: 'g', purchased, source: 'menu', version: 1,
+  });
+  const need: PlannedNeed = { key: 'sal|g', name: 'Sal', qty: 10, unit: 'g', review: null };
+
+  it('dos sin comprar → remove contiene uno, create vacío', () => {
+    const current = [item('a', false), item('b', false)];
+    const res = mergeShoppingList(current, [need]);
+    expect(res.create).toEqual([]);
+    expect(res.remove.length).toBe(1);
+    expect(res.remove[0].id).toBe('b');
+  });
+
+  it('a comprado y b sin comprar → remove vacío', () => {
+    const current = [item('a', true), item('b', false)];
+    const res = mergeShoppingList(current, [need]);
+    expect(res.create).toEqual([]);
+    expect(res.remove).toEqual([]);
+  });
+
+  it('dos sin comprar y ninguna necesidad → remove tiene los dos', () => {
+    const current = [item('a', false), item('b', false)];
+    const res = mergeShoppingList(current, []);
+    expect(res.remove.length).toBe(2);
+    expect(res.remove.map(i => i.id)).toEqual(['a', 'b']);
+  });
+});
