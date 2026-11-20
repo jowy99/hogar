@@ -151,9 +151,11 @@ test.describe('ampliaciones', () => {
 
     // Reparto es un tab en SegmentedControl, no un diálogo
     await page.getByRole('button', { name: 'Reparto' }).click()
-    await expect(page.getByText('Ana', { exact: true })).toBeVisible()
-    await expect(page.getByText('Leo')).toBeVisible()
-    await expect(page.getByText('Nora')).toBeVisible()
+    // Solo en la pantalla: la hoja de nueva tarea (cerrada) también lista a las personas.
+    const main = page.getByRole('main')
+    await expect(main.getByText('Ana', { exact: true })).toBeVisible()
+    await expect(main.getByText('Leo')).toBeVisible()
+    await expect(main.getByText('Nora')).toBeVisible()
     // Coincide con el formato de tiempo «X h Y min» o «X min», no con los hints ni share-sub
     await expect(page.getByText(/^\d+ (h \d+ )?min$/).first()).toBeVisible()
   })

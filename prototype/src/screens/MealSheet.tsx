@@ -102,7 +102,7 @@ export function MealSheet({ open, meal, target, onClose }: { open: boolean; meal
             </FormRow>
             {recipeId === NO_RECIPE && (
               <FormRow label="Qué se come">
-                <input id={`${uid}-note`} value={note} placeholder="Por ejemplo, lentejas" autoComplete="off" aria-invalid={!!error && !note.trim()} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setNote(e.target.value); setError('') }} />
+                <input id={`${uid}-note`} value={note} placeholder="Ej.: lentejas" autoComplete="off" aria-invalid={!!error && !note.trim()} aria-describedby={error ? `${uid}-err` : undefined} onChange={(e) => { setNote(e.target.value); setError('') }} />
               </FormRow>
             )}
           </>

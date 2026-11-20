@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, SegmentedControl } from '../ui'
+import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, SegmentedControl } from '../ui'
 import './columns.css'
 import { useStore } from '../state/store'
+import { NewTaskSheet } from './NewTaskSheet'
+import { TODAY } from '../state/dates'
 import { TaskRow } from './HoyScreen'
 import { RutinasView } from './RutinasView'
 import { FairSharePanel } from './FairSharePanel'
@@ -12,6 +14,7 @@ type View = 'pendientes' | 'hechas' | 'rutinas' | 'reparto'
 export function TareasScreen() {
   const s = useStore()
   const [view, setView] = useState<View>('pendientes')
+  const [sheet, setSheet] = useState(false)
 
   const count = s.tasks.filter((t) => (view === 'pendientes' ? !t.done : t.done)).length
 
@@ -40,7 +43,9 @@ export function TareasScreen() {
                 ? `${count} hechas`
                 : `${count} pendientes`
         }
+        actions={<HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
       />
+      <NewTaskSheet open={sheet} onClose={() => setSheet(false)} defaultDate={TODAY} />
       <SegmentedControl
         label="Vista"
         value={view}

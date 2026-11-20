@@ -14,6 +14,8 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
     document.documentElement.classList.add('sheet-open')
     return () => { window.clearTimeout(t); document.documentElement.classList.remove('sheet-open'); prev?.focus?.({ preventScroll: true }) }
   }, [open])
+  const [first, ...rest] = confirmLabel.split(' ')
+  const confirm = first === 'Guardar' && rest.length > 0 ? { label: first, hidden: { after: rest.join(' ') } } : { label: confirmLabel }
   return createPortal(
     <>
       <div className={cx('sheet-bg', open && 'open')} onClick={onCancel} />
@@ -22,7 +24,7 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
         <div className="sheet-h">
           <HeaderButton label="Cancelar" onClick={onCancel} />
           <h3 id={id}>{title}</h3>
-          {onConfirm ? <HeaderButton label={confirmLabel} onClick={onConfirm} strong /> : <span />}
+          {onConfirm ? <HeaderButton label={confirm.label} hidden={confirm.hidden} onClick={onConfirm} strong /> : <span />}
         </div>
         <div className="sheet-body">{children}</div>
       </div>
