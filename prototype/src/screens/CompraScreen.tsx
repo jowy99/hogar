@@ -98,14 +98,14 @@ export function CompraScreen() {
           )}
           {byAisle
             ? <div className="cols">{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra">{g.items.map(itemRow)}</GroupedSection>)}</div>
-            : <GroupedSection header="Por comprar" area="compra">{porComprar.map(itemRow)}</GroupedSection>}
+            : <div className="compra-list"><GroupedSection header="Por comprar" area="compra">{porComprar.map(itemRow)}</GroupedSection></div>}
         </>
       )}
       {porComprar.length === 0 && (
         <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />
       )}
 
-      {showPurchased && comprado.length > 0 && <GroupedSection header="Comprado" area="compra">{comprado.map(itemRow)}</GroupedSection>}
+      {showPurchased && comprado.length > 0 && <div className="compra-list"><GroupedSection header="Comprado" area="compra">{comprado.map(itemRow)}</GroupedSection></div>}
 
       {comprado.length > 0 && (
         <TextButton onClick={() => setShowPurchased((v) => !v)}>
