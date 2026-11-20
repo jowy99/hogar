@@ -119,6 +119,9 @@ export function describeAudience(
     return 'Todo el hogar menos ' + fmt.format(names);
   }
 
+  // Cuentas incluidas (sin excluidos)
+  const included = audience.accounts.filter((id) => !audience.excluded.includes(id));
+
   // ── roles ──
   if (audience.roles.length > 0) {
     const roles = [...audience.roles].sort();
@@ -133,12 +136,11 @@ export function describeAudience(
     }
 
     // ── accounts también presentes ──
-    if (audience.accounts.length > 0) {
-      const accNames = audience.accounts.map(findName);
-      let accPart = fmt.format(accNames);
-      if (audience.excluded.length > 0) {
-        const exclNames = audience.excluded.map(findName);
-        accPart += ' menos ' + fmt.format(exclNames);
+    if (included.length > 0) {
+      let accPart = fmt.format(included.map(findName));
+      const exclSolo = audience.excluded.filter((id) => !audience.accounts.includes(id));
+      if (exclSolo.length > 0) {
+        accPart += ' menos ' + fmt.format(exclSolo.map(findName));
       }
       return label + ', ' + accPart;
     }
@@ -152,11 +154,11 @@ export function describeAudience(
 
   // ── accounts ── (la persona propietaria siempre lo ve: se nombra la primera)
   if (audience.accounts.length > 0) {
-    const names = [ownerId, ...audience.accounts.filter((id) => id !== ownerId)].map(findName);
+    const names = [ownerId, ...included.filter((id) => id !== ownerId)].map(findName);
     let base = fmt.format(names);
-    if (audience.excluded.length > 0) {
-      const exclNames = audience.excluded.map(findName);
-      base += ' menos ' + fmt.format(exclNames);
+    const exclSolo = audience.excluded.filter((id) => !audience.accounts.includes(id));
+    if (exclSolo.length > 0) {
+      base += ' menos ' + fmt.format(exclSolo.map(findName));
     }
     return base;
   }

@@ -18,6 +18,8 @@ const members: AudienceMember[] = [
   { id: 'a1', name: 'Ana', role: 'admin' },
   { id: 'e3', name: 'Leo', role: 'adult' },
   { id: 'e4', name: 'Nora', role: 'minor' },
+  { id: 'c1', name: 'Carmen', role: 'adult' },
+  { id: 'd1', name: 'Diego', role: 'adult' },
 ];
 
 // ── canSeeEvent ───────────────────────────────────────────────────────────────
@@ -203,5 +205,45 @@ describe('describeAudience', () => {
       household: false, roles: ['adult'], accounts: ['e4'], excluded: [], onlyMe: false,
     };
     expect(describeAudience(audience, 'a1', members, 'a1')).toBe('Adultos, Nora');
+  });
+});
+
+// ── describeAudience: sin contradicciones ──────────────────────────────────────
+
+describe('describeAudience: sin contradicciones', () => {
+  it('solo cuentas [A, B], excluidos [B], propietario A → A una vez, sin " menos "', () => {
+    const audience: Audience = {
+      household: false, roles: [], accounts: ['a1', 'b1'], excluded: ['b1'], onlyMe: false,
+    };
+    const desc = describeAudience(audience, 'a1', members, 'a1');
+    expect(desc).not.toContain(' menos ');
+    expect(desc).toContain('Ana');
+    expect(desc.split('Ana').length - 1).toBe(1);
+  });
+
+  it('roles adultos + cuentas [propietario, C] → propietario una sola vez', () => {
+    const audience: Audience = {
+      household: false, roles: ['adult', 'admin'], accounts: ['a1', 'c1'], excluded: [], onlyMe: false,
+    };
+    const desc = describeAudience(audience, 'a1', members, 'a1');
+    expect(desc.split('Ana').length - 1).toBe(1);
+    expect(desc).toContain('Carmen');
+  });
+
+  it('roles adultos + cuentas [C] + excluidos [D] (D no en cuentas) → contiene " menos D"', () => {
+    const audience: Audience = {
+      household: false, roles: ['adult', 'admin'], accounts: ['c1'], excluded: ['d1'], onlyMe: false,
+    };
+    const desc = describeAudience(audience, 'a1', members, 'a1');
+    expect(desc).toContain(' menos ');
+    expect(desc).toContain('Diego');
+  });
+
+  it('roles adultos + cuentas [C] + excluidos [C] → «Adultos menos Carmen», sin coma colgando', () => {
+    const audience: Audience = {
+      household: false, roles: ['adult', 'admin'], accounts: ['c1'], excluded: ['c1'], onlyMe: false,
+    };
+    const desc = describeAudience(audience, 'a1', members, 'a1');
+    expect(desc).toBe('Adultos menos Carmen');
   });
 });
