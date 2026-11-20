@@ -49,6 +49,7 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
 
   const handleDelete = () => {
     if (chosen) {
+      if (!confirm(`¿Borrar la plantilla «${chosen.name}»? No se puede deshacer.`)) return
       deleteTemplate(chosen.id);
       setList(loadTemplates());
       setChosen(null);
@@ -86,7 +87,7 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
           />
         </FormRow>
         <TextButton onClick={handleSave}>Guardar esta semana como plantilla</TextButton>
-        {message && <p className="hint">{message}</p>}
+        {message && <p className="hint" role="status">{message}</p>}
         <GroupedSection header="Tus plantillas">
           {list.length === 0 ? (
             <p className="hint">Aún no has guardado ninguna.</p>
@@ -150,7 +151,7 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
         </GroupedSection>
       )}
 
-      <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-3)', marginTop: 'var(--sp-3)' }}>
         <TextButton onClick={() => setChosen(null)}>Volver</TextButton>
         <TextButton onClick={handleDelete} danger>
           Borrar plantilla
