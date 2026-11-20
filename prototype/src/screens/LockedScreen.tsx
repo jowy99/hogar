@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { clearActiveHousehold } from '../state/household'
 import { LargeTitleHeader, TextButton } from '../ui'
 import './LockedScreen.css'
 
@@ -28,6 +29,11 @@ export function LockedScreen({ reason, online, onRetry }: { reason: keyof typeof
           {online
             ? <TextButton onClick={onRetry}>Comprobar ahora</TextButton>
             : <p className="hint" role="status">Sin conexión. Lo intentaremos en cuanto vuelva la red.</p>}
+        </div>
+      )}
+      {reason === 'revoked' && (
+        <div className="locked-actions">
+          <TextButton onClick={() => { clearActiveHousehold(); location.reload() }}>Crear o unirme a otro hogar</TextButton>
         </div>
       )}
     </section>
