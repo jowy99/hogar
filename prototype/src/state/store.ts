@@ -21,6 +21,7 @@ import { getLastVerifiedAt } from '../core/storage/pullStore'
 import { compressImage } from './image'
 import { readSession } from './auth'
 import { mergeShoppingList, planShopping } from '../core/shopping'
+import { withRevision } from '../core/recipeRevisions'
 import { canSeeEvent, type AudienceMember, type HouseholdRole } from '../core/audience'
 import { acceptOutcome, newSuggestion, respond } from '../core/suggestions'
 import { canConfirmSwap, occurrences, type Occurrence } from '../core/routines'
@@ -304,7 +305,8 @@ export const updateMeal = (m: Meal, patch: Partial<Meal>) => run(() => saveUpdat
 export const addMeal = (input: Omit<Meal, 'id' | 'version'>) =>
   run(() => saveCreate('meal', { ...input, id: crypto.randomUUID(), version: 1 }))
 export const deleteMeal = (m: Meal) => run(() => saveDelete('meal', m))
-export const updateRecipe = (r: Recipe, patch: Partial<Recipe>) => run(() => saveUpdate('recipe', r, patch))
+export const updateRecipe = (r: Recipe, patch: Partial<Recipe>) =>
+  run(() => { const { revisions } = withRevision(r, { ...r, ...patch }, TODAY); return saveUpdate('recipe', r, revisions ? { ...patch, revisions } : patch) })
 export const addRecipe = (input: Omit<Recipe, 'id' | 'version' | 'photoIds'>) => {
   const id = crypto.randomUUID()
   return run(() => saveCreate('recipe', { ...input, id, photoIds: [], version: 1 })).then(() => id)

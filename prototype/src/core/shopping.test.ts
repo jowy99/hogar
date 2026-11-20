@@ -349,3 +349,15 @@ describe('planShopping: kind y postre', () => {
     expect(leche?.qty).toBe(1000);
   });
 });
+
+describe('planShopping: versiones de receta (AC-07)', () => {
+  it('cada comida suma la versión de la receta que valía en su fecha', () => {
+    const recipe: Recipe = {
+      id: 'r1', name: 'Lentejas', servings: 4, minutes: 40, ingredients: [{ name: 'Lentejas', qty: 400, unit: 'g' }], steps: ['Cocer'], photoIds: [], version: 2,
+      revisions: [{ version: 1, until: '2026-11-11', name: 'Lentejas', servings: 4, minutes: 40, ingredients: [{ name: 'Lentejas', qty: 300, unit: 'g' }], steps: ['Cocer'] }],
+    };
+    const meal = (id: string, date: string): Meal => ({ id, date, slot: 'comida', recipeId: 'r1', title: 'Lentejas', servings: 4, version: 1 });
+    expect(planShopping([meal('m1', '2026-11-10')], [recipe])[0].qty).toBe(300);
+    expect(planShopping([meal('m2', '2026-11-12')], [recipe])[0].qty).toBe(400);
+  });
+});

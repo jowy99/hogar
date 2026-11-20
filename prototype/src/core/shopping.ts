@@ -1,5 +1,6 @@
 import type { Meal, Recipe, ShoppingItem } from './model';
 import { cookedRecipeIds } from './mealParts';
+import { recipeAt } from './recipeRevisions';
 
 export interface PlannedNeed {
   key: string;
@@ -95,8 +96,9 @@ export function planShopping(meals: Meal[], recipes: Recipe[]): PlannedNeed[] {
   for (const meal of meals) {
     const recipeIds = cookedRecipeIds(meal);
     for (const recipeId of recipeIds) {
-      const recipe = recipeMap.get(recipeId);
-      if (!recipe) continue;
+      const current = recipeMap.get(recipeId);
+      if (!current) continue;
+      const recipe = recipeAt(current, meal.date);
       const scale = meal.servings / recipe.servings;
       addRecipe(recipe, scale);
     }
