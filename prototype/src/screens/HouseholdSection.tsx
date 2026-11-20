@@ -23,7 +23,7 @@ export function HouseholdSection() {
       setMembers(r.data)
       if (HOUSEHOLD.role === 'admin') {
         api.invitations(HOUSEHOLD.id).then((ir) => {
-          if (!ir.ok) return
+          if (!ir.ok) { setError(ir.error); return }
           setInvitations(ir.data)
         })
       }

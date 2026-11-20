@@ -94,7 +94,7 @@ export function CompraScreen() {
             <Chip label="Por pasillos" selected={byAisle} onToggle={() => setByAisle((v) => !v)} />
           </ChipBar>
           {byAisle && 'wakeLock' in navigator && (
-            <p className="hint">La pantalla se mantiene encendida mientras compras.</p>
+            <p className="hint" role="status">La pantalla se mantiene encendida mientras compras.</p>
           )}
           {byAisle
             ? <div className="cols">{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra">{g.items.map(itemRow)}</GroupedSection>)}</div>
