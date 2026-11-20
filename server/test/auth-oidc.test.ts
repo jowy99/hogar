@@ -152,3 +152,30 @@ test('appleVerifier: usa el issuer correcto', async () => {
   const verifier = appleVerifier('my-app');
   assert.ok(typeof verifier === 'function');
 });
+
+/* ── email vacío y azp (repaso 20-11) ─────────────────────────────── */
+
+async function tokenWith(claims: Record<string, unknown>, audience: string | string[] = 'my-app') {
+  const pair = await generateKeyPair('RS256');
+  const publicJwk = await exportJWK(pair.publicKey) as unknown as Record<string, unknown>;
+  publicJwk.kid = 'test-key';
+  publicJwk.alg = 'RS256';
+  const verifier = createVerifier({ issuer: 'https://accounts.example.com', audience: 'my-app', jwks: createLocalJWKSet({ keys: [publicJwk as any] }) as any });
+  const token = await new SignJWT({ sub: 'user-1', email: 'a@b.com', email_verified: true, ...claims })
+    .setProtectedHeader({ alg: 'RS256', kid: 'test-key' })
+    .setIssuedAt().setIssuer('https://accounts.example.com').setAudience(audience).setExpirationTime('1h')
+    .sign(pair.privateKey);
+  return { verifier, token };
+}
+
+test('oidc: email vacío lanza INVALID_TOKEN', async () => {
+  const { verifier, token } = await tokenWith({ email: '' });
+  await assert.rejects(verifier(token), /INVALID_TOKEN/);
+});
+
+test('oidc: azp de otra app lanza INVALID_TOKEN; azp propio se acepta', async () => {
+  const otra = await tokenWith({ azp: 'other-app' }, ['my-app', 'other-app']);
+  await assert.rejects(otra.verifier(otra.token), /INVALID_TOKEN/);
+  const propia = await tokenWith({ azp: 'my-app' }, ['my-app', 'other-app']);
+  assert.equal((await propia.verifier(propia.token)).subject, 'user-1');
+});

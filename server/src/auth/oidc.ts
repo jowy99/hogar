@@ -33,7 +33,11 @@ export function createVerifier(
       if (typeof sub !== 'string' || sub.length === 0) {
         throw new Error('INVALID_TOKEN');
       }
-      if (typeof email !== 'string') {
+      if (typeof email !== 'string' || email.length === 0) {
+        throw new Error('INVALID_TOKEN');
+      }
+      // Con varios destinatarios, el token debe haberse emitido para esta app (OIDC Core 3.1.3.7).
+      if (payload.azp !== undefined && payload.azp !== opts.audience) {
         throw new Error('INVALID_TOKEN');
       }
 
