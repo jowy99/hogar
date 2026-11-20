@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, StatRow, StatTile, Stepper, SegmentedControl, BottomActions } from '../ui'
+import { shoppingImpact, describeImpact, type ImpactLine } from '../core/shoppingImpact'
+import { TODAY } from '../state/dates'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, StatRow, StatTile, Stepper, SegmentedControl, BottomActions, Banner } from '../ui'
+import { recipeAt } from '../core/recipeRevisions'
+import { dayLabel } from '../state/dates'
 import { CookMode } from './CookMode'
 import { dishKind, DISH_LABEL } from '../core/dishKind'
 import { RecipeEditorSheet } from './RecipeEditorSheet'
@@ -10,11 +14,13 @@ import { filterRecipes, FILTER_LABEL } from '../core/recipeFilter'
 import type { RecipeFilter } from '../core/recipeFilter'
 import { checkRecipe } from '../core/menuCheck'
 
-function parseHash(): { view: 'list'; recipeId?: undefined } | { view: 'detail'; recipeId: string } {
+function parseHash(): { view: 'list'; recipeId?: undefined; date?: undefined } | { view: 'detail'; recipeId: string; date?: string } {
   const hash = location.hash.slice(1)
   if (hash.startsWith('recetas/')) {
-    const id = hash.slice('recetas/'.length)
-    if (id) return { view: 'detail', recipeId: id }
+    const parts = hash.slice('recetas/'.length).split('@')
+    const id = parts[0]
+    const date = parts[1] || undefined
+    if (id) return { view: 'detail', recipeId: id, date }
   }
   return { view: 'list' }
 }
@@ -35,7 +41,8 @@ export function RecetasScreen() {
   if (hashState.view === 'detail') {
     const recipe = s.recipes.find((r) => r.id === hashState.recipeId)
     if (!recipe) return <EmptyState text="Receta no encontrada." />
-    return <RecipeDetail recipe={recipe} s={s} />
+    const shown = hashState.date ? recipeAt(recipe, hashState.date) : recipe
+    return <RecipeDetail key={`${recipe.id}@${shown === recipe ? '' : shown.version}`} recipe={shown} s={s} oldDate={shown !== recipe ? hashState.date : undefined} />
   }
 
   const restrictions = s.profiles.map((p) => p.restrictions).filter((r) => r.length > 0)
@@ -72,9 +79,10 @@ export function RecetasScreen() {
   )
 }
 
-function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useStore> }) {
+function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<typeof useStore>; oldDate?: string }) {
   const [servings, setServings] = useState(recipe.servings)
   const [editing, setEditing] = useState(false)
+  const [impact, setImpact] = useState<ImpactLine[]>([])
   const [tab, setTab] = useState<'ing' | 'pasos'>('ing')
   const [checked, setChecked] = useState<Set<number>>(new Set())
   const [cooking, setCooking] = useState(false)
@@ -109,9 +117,22 @@ function RecipeDetail({ recipe, s }: { recipe: Recipe; s: ReturnType<typeof useS
       <LargeTitleHeader
         title={recipe.name}
         leading={<HeaderButton label="Recetas" hidden={{ before: 'Volver a' }} onClick={handleBack} back />}
-        actions={<HeaderButton label="Editar" hidden={{ after: 'receta' }} onClick={() => setEditing(true)} strong />}
+        actions={oldDate ? undefined : <HeaderButton label="Editar" hidden={{ after: 'receta' }} onClick={() => setEditing(true)} strong />}
       />
-      <RecipeEditorSheet open={editing} recipe={recipe} onClose={() => setEditing(false)} />
+      <RecipeEditorSheet open={editing} recipe={recipe} onClose={() => setEditing(false)} onSaved={(before, after) => setImpact(shoppingImpact(s.meals, before, after, TODAY))} />
+
+      {impact.length > 0 && (
+        <Banner tone="info" actions={<><TextButton onClick={() => { location.hash = 'compra' }}>Ver la compra</TextButton><TextButton onClick={() => setImpact([])}>Entendido</TextButton></>}>
+          <strong>La compra de las próximas comidas cambia</strong>
+          <ul className="rimpact">{impact.map((line) => <li key={line.key}>{describeImpact(line)}</li>)}</ul>
+        </Banner>
+      )}
+
+      {oldDate && (
+        <Banner tone="info" actions={<TextButton onClick={() => { location.hash = `recetas/${recipe.id}` }}>Ver la versión actual</TextButton>}>
+          Así era la receta el {dayLabel(oldDate).toLowerCase()}. Después se cambió.
+        </Banner>
+      )}
 
       <div className="rdetail">
       <div className="rdetail-side">

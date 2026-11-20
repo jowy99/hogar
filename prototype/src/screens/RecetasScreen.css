@@ -45,3 +45,6 @@
 }
 .rcook{display:none}
 @media (min-width:900px){.rcook{display:inline-flex}}
+.rimpact{margin:var(--sp-1) 0 0;padding-left:1.2em}
+.rimpact li::first-letter{text-transform:uppercase}
+.banner + .rdetail{margin-top:var(--sp-3)}

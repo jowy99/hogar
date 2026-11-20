@@ -47,7 +47,7 @@ function validate(d: Draft): { error: { field: Field; text: string } } | { recip
 }
 
 /** Crear o editar una receta. Al guardar una edición, las comidas que la usan siguen apuntando a ella. */
-export function RecipeEditorSheet({ open, recipe, onClose, onCreated }: { open: boolean; recipe?: Recipe; onClose: () => void; onCreated?: (id: string) => void }) {
+export function RecipeEditorSheet({ open, recipe, onClose, onCreated, onSaved }: { open: boolean; recipe?: Recipe; onClose: () => void; onCreated?: (id: string) => void; onSaved?: (before: Recipe, after: Recipe) => void }) {
   const uid = useId()
   const [d, setD] = useState<Draft>(() => toDraft(recipe))
   const [error, setError] = useState<{ field: Field; text: string } | null>(null)
@@ -72,7 +72,7 @@ export function RecipeEditorSheet({ open, recipe, onClose, onCreated }: { open: 
       document.getElementById(target)?.focus()
       return
     }
-    if (recipe) await updateRecipe(recipe, result.recipe)
+    if (recipe) { await updateRecipe(recipe, result.recipe); onSaved?.(recipe, { ...recipe, ...result.recipe }) }
     else onCreated?.(await addRecipe(result.recipe))
     onClose()
   }

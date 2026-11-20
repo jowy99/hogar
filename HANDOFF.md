@@ -87,3 +87,9 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **claude-pc** (modelo del PC con Windows): descartado para el proyecto; un encargo de un archivo tardó 3 h 27 min y acabó con «Autocompact is thrashing».
 - **Pendiente del usuario:** limitar el contexto de claude-local a 65 536 (`CLAUDE_CODE_MAX_CONTEXT_TOKENS`); si un menor puede editar su tarea o solo marcarla hecha; `GOOGLE_CLIENT_ID`.
 - **Siguiente:** S-10, despliegue HTTPS, textos legales, versiones de receta, conflictos de edición y menores (REQ-16)., pantalla de restablecer contraseña, F-0005, despliegue HTTPS (TASK-010, con `TRUST_PROXY` si hay proxy), avisos, textos legales, Lighthouse y lector de pantalla.
+
+## Estado · 20 nov 2026
+- **Hecho AC-07 (versiones de receta):** campo opcional `revisions` en `recipe.json` (máx. 20). Al editar se guarda la versión sustituida (una por día, `core/recipeRevisions.ts`); la compra y la receta abierta desde una comida pasada usan la versión de su fecha, con aviso «Así era la receta el lunes 9» y sin editar. Al guardar una receta, aviso con el cambio en la compra de las próximas comidas (`core/shoppingImpact.ts`). Cantidades con `core/amount.ts` (compartido con Compra).
+- **Método:** cuatro encargos de claude-local (R1-R4, de 1 a 3 minutos cada uno), revisados; corregida una prueba floja y el texto del aviso tras las capturas.
+- **Pruebas:** 521 unitarias, 250 del servidor, 45 de contratos; e2e `versiones-receta` y `compra` en Chromium y WebKit.
+- **Sin hacer:** las comidas de hoy usan ya la versión nueva aunque estén cocinadas; si hace falta, marcar «cocinada» para fijar la versión.

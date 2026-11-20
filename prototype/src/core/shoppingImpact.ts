@@ -1,4 +1,5 @@
 import type { Meal, Recipe } from './model';
+import { formatAmount } from './amount';
 import { planShopping, type PlannedNeed } from './shopping';
 
 export interface ImpactLine {
@@ -56,7 +57,7 @@ export function shoppingImpact(
   return lines;
 }
 
-const qtyText = (qty: number, unit: string) => `${qty.toLocaleString('es-ES')} ${unit}`;
+const qtyText = (qty: number, unit: string) => formatAmount({ qty, unit });
 
 /** Una línea legible: «Lentejas: 300 g → 400 g», «Zanahoria: ya no hace falta», «Cebolla: 1 unidad más». */
 export function describeImpact(line: ImpactLine): string {

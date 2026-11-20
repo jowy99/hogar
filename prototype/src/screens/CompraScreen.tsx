@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Banner, Chip, ChipBar, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton, HeaderButton } from '../ui'
 import './columns.css'
+import { formatAmount } from '../core/amount'
 import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased } from '../state/store'
 import { groupByAisle } from '../core/aisles'
 import type { ShoppingItem } from '../core/model'
@@ -8,17 +9,6 @@ import './CompraScreen.css'
 
 type Unit = 'ud' | 'g' | 'kg' | 'ml' | 'l'
 const UNITS: Unit[] = ['ud', 'g', 'kg', 'ml', 'l']
-
-const PLURAL: Record<string, string> = { unidad: 'unidades', cucharada: 'cucharadas', diente: 'dientes', pizca: 'pizcas', barra: 'barras', botella: 'botellas' }
-const fmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 })
-
-/** Cantidad legible: 2000 g → 2 kg, 1500 ml → 1,5 l, 2 unidad → 2 unidades. */
-function amount(i: { qty: number; unit: string }): string {
-  if (i.unit === 'g' && i.qty >= 1000) return `${fmt.format(i.qty / 1000)} kg`
-  if (i.unit === 'ml' && i.qty >= 1000) return `${fmt.format(i.qty / 1000)} l`
-  const unit = i.qty !== 1 && PLURAL[i.unit] ? PLURAL[i.unit] : i.unit
-  return `${fmt.format(i.qty)} ${unit}`
-}
 
 export function CompraScreen() {
   const s = useStore()
@@ -67,7 +57,7 @@ export function CompraScreen() {
           {item.review && !item.purchased && <span className="review">{item.source === 'menu' ? ' · ' : ''}Revisar: {item.review}</span>}
         </>
       ) : undefined}
-      trailing={<span className="sub">{amount(item)}</span>}
+      trailing={<span className="sub">{formatAmount(item)}</span>}
       checked={item.purchased}
       onCheck={() => void togglePurchased(item)}
       swipeActions={[
@@ -142,19 +132,19 @@ function PlanSheet({ open, plan, onClose }: { open: boolean; plan: ReturnType<ty
       {empty && <p className="hint">La compra ya está al día con el menú.</p>}
       {plan.create.length > 0 && (
         <GroupedSection header="Se añade">
-          {plan.create.map((i) => <ListRow key={`c-${i.name}-${i.unit}`} title={i.name.charAt(0).toLocaleUpperCase('es-ES') + i.name.slice(1)} subtitle={i.review ? `${amount(i)} · Revisar: ${i.review}` : amount(i)} />)}
+          {plan.create.map((i) => <ListRow key={`c-${i.name}-${i.unit}`} title={i.name.charAt(0).toLocaleUpperCase('es-ES') + i.name.slice(1)} subtitle={i.review ? `${formatAmount(i)} · Revisar: ${i.review}` : formatAmount(i)} />)}
         </GroupedSection>
       )}
       {plan.update.length > 0 && (
         <GroupedSection header="Cambia la cantidad">
           {plan.update.map(({ item, patch }) => (
-            <ListRow key={`u-${item.id}`} title={item.name} subtitle={`${amount(item)} → ${amount({ qty: patch.qty ?? item.qty, unit: patch.unit ?? item.unit })}${patch.review ? ` · Revisar: ${patch.review}` : ''}`} />
+            <ListRow key={`u-${item.id}`} title={item.name} subtitle={`${formatAmount(item)} → ${formatAmount({ qty: patch.qty ?? item.qty, unit: patch.unit ?? item.unit })}${patch.review ? ` · Revisar: ${patch.review}` : ''}`} />
           ))}
         </GroupedSection>
       )}
       {plan.remove.length > 0 && (
         <GroupedSection header="Ya no hace falta">
-          {plan.remove.map((i) => <ListRow key={`r-${i.id}`} title={i.name} subtitle={amount(i)} />)}
+          {plan.remove.map((i) => <ListRow key={`r-${i.id}`} title={i.name} subtitle={formatAmount(i)} />)}
         </GroupedSection>
       )}
       {!empty && <p className="hint">Lo que añadiste a mano y lo ya comprado no cambia.</p>}

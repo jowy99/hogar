@@ -132,7 +132,7 @@ describe('shoppingImpact', () => {
 
 describe('describeImpact', () => {
   const line = (before: number, after: number) => ({ key: 'k', name: 'Lentejas', unit: 'g', before, after });
-  it('cambio de cantidad', () => expect(describeImpact(line(300, 1200))).toBe('Lentejas: 300 g → 1200 g'));
+  it('cambio de cantidad', () => expect(describeImpact(line(300, 1200))).toBe('Lentejas: 300 g → 1,2 kg'));
   it('ya no hace falta', () => expect(describeImpact(line(300, 0))).toBe('Lentejas: ya no hace falta'));
   it('ingrediente nuevo', () => expect(describeImpact(line(0, 200))).toBe('Lentejas: 200 g más'));
 });

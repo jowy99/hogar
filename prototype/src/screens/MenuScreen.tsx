@@ -195,7 +195,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
                   }
                   link={!!recipe}
                   leading={<span className="kic"><Icon name="fork" /></span>}
-                  onClick={recipe ? () => onOpenRecipe(recipe.id) : edit}
+                  onClick={recipe ? () => onOpenRecipe(`${recipe.id}@${meal.date}`) : edit}
                   swipeActions={[
                     { label: 'Sugerir', tone: 'ok', onSelect: () => setSuggesting(meal) },
                     { label: 'Mover', tone: 'ok', onSelect: edit },
@@ -218,7 +218,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
         meals={s.meals}
         summary={(meal) => summaryOf(meal, s)}
         issuesFor={(meal) => groupIssues(byMeal.get(meal.id) ?? [], s.members)}
-        onOpen={(meal) => { const r = meal.recipeId ? s.recipes.find((x) => x.id === meal.recipeId) : undefined; if (r) onOpenRecipe(r.id); else setSheet({ meal }) }}
+        onOpen={(meal) => { const r = meal.recipeId ? s.recipes.find((x) => x.id === meal.recipeId) : undefined; if (r) onOpenRecipe(`${r.id}@${meal.date}`); else setSheet({ meal }) }}
         onAdd={(date, slot) => setSheet({ target: { date, slot } })}
       />
       <MealSheet open={!!sheet} meal={sheet?.meal} target={sheet?.target} onClose={() => setSheet(null)} />
