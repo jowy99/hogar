@@ -29,8 +29,8 @@ export function QuickAdd({ placeholder, what, onAdd, onDetails }: {
       <label className="vh" htmlFor={id}>{placeholder}</label>
       <input ref={input} id={id} value={text} placeholder={placeholder} maxLength={120} autoComplete="off" enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
       {text.trim()
-        ? <button type="submit" className="qadd-go" aria-label={`Añadir ${what} rápido`}><Icon name="plus" /></button>
-        : <button type="button" className="qadd-more" aria-label={`Añadir ${what} con detalles`} onClick={onDetails}>Detalles</button>}
+        ? <button tabIndex={0} type="submit" className="qadd-go" aria-label={`Añadir ${what} rápido`}><Icon name="plus" /></button>
+        : <button tabIndex={0} type="button" className="qadd-more" aria-label={`Añadir ${what} con detalles`} onClick={onDetails}>Detalles</button>}
       <span className="vh" role="status">{said}</span>
     </form>
   )
@@ -38,5 +38,5 @@ export function QuickAdd({ placeholder, what, onAdd, onDetails }: {
 
 /** Acción única en el mismo sitio, para pantallas donde no se escribe (Menú, Recetas). */
 export function QuickAction({ label, onClick }: { label: string; onClick: () => void }) {
-  return <div className="qadd qadd-one"><button type="button" className="qadd-full" onClick={onClick}><Icon name="plus" />{label}</button></div>
+  return <div className="qadd qadd-one"><button tabIndex={0} type="button" className="qadd-full" onClick={onClick}><Icon name="plus" />{label}</button></div>
 }

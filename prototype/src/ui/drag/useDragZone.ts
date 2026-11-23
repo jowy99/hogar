@@ -85,6 +85,8 @@ export function useDragZone<T extends HTMLElement>(onDrop: (d: DropInfo) => void
     }
     const up = () => {
       const dragged = !!ghost
+      // El destino se busca también al soltar: puede no haber pasado un fotograma desde el último movimiento.
+      if (dragged) locate()
       if (dragged && item && over) {
         const [type, ...id] = item.dataset.drag!.split(':')
         handler.current({ type, id: id.join(':'), target: over.dataset.drop!, before: over.dataset.over === 'before' })

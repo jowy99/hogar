@@ -37,7 +37,7 @@ export function RepeatFields({ d, set, members, startDate, allowNone }: { d: Rep
         <fieldset className="rep-days">
           <legend>Días</legend>
           {WEEKDAYS.map((name, w) => (
-            <button key={w} type="button" className="rep-day" aria-pressed={d.weekdays.includes(w)} aria-label={name} onClick={() => toggleDay(w)}>{'LMXJVSD'[w]}</button>
+            <button tabIndex={0} key={w} type="button" className="rep-day" aria-pressed={d.weekdays.includes(w)} aria-label={name} onClick={() => toggleDay(w)}>{'LMXJVSD'[w]}</button>
           ))}
         </fieldset>
       )}
@@ -70,7 +70,7 @@ export function RepeatFields({ d, set, members, startDate, allowNone }: { d: Rep
               {members.map((m) => {
                 const i = d.people.indexOf(m.id)
                 return (
-                  <button key={m.id} type="button" className="chip" aria-pressed={i >= 0} onClick={() => togglePerson(m.id)}>
+                  <button tabIndex={0} key={m.id} type="button" className="chip" aria-pressed={i >= 0} onClick={() => togglePerson(m.id)}>
                     {d.who === 'rotating' && i >= 0 && <><span aria-hidden="true">{i + 1}.&nbsp;</span><span className="vh">turno {i + 1}: </span></>}{m.name}
                   </button>
                 )

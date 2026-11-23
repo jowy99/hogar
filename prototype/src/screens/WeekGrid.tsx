@@ -33,10 +33,10 @@ export function WeekGrid({ meals, summary, issuesFor, onOpen, onAdd, onMove, col
             {(['comida', 'cena'] as const).map((slot) => {
               const meal = meals.find((m) => m.date === d && m.slot === slot)
               const label = slot === 'comida' ? 'Comida' : 'Cena'
-              if (!meal) return <button key={slot} type="button" className="wslot empty" onClick={() => onAdd(d, slot)} data-drop={`${d}|${slot}`} data-accept="meal" aria-label={`Añadir ${label.toLowerCase()} del ${dayLabel(d)}`}>+ {label}</button>
+              if (!meal) return <button tabIndex={0} key={slot} type="button" className="wslot empty" onClick={() => onAdd(d, slot)} data-drop={`${d}|${slot}`} data-accept="meal" aria-label={`Añadir ${label.toLowerCase()} del ${dayLabel(d)}`}>+ {label}</button>
               const issues = issuesFor(meal)
               return (
-                <button key={slot} type="button" className="wslot" style={{ '--rc': colorOf(meal) } as CSSProperties} onClick={() => onOpen(meal)} data-drag={`meal:${meal.id}`} data-drop={`${d}|${slot}`} data-accept="meal">
+                <button tabIndex={0} key={slot} type="button" className="wslot" style={{ '--rc': colorOf(meal) } as CSSProperties} onClick={() => onOpen(meal)} data-drag={`meal:${meal.id}`} data-drop={`${d}|${slot}`} data-accept="meal">
                   <small>{label}</small>
                   <b>{meal.title}</b>
                   <span className="wslot-sum">{summary(meal)}</span>

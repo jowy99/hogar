@@ -57,10 +57,10 @@ export function TurnSheet({ turn, onClose }: { turn: RoutineTurn | null; onClose
         <>
           <p className="hint">{dayLabel(o.date)}{o.time ? `, ${o.time}` : ''}. {describeRoutine(routine, name)}.</p>
           <div className="turn-opts" style={{ marginTop: 'var(--sp-5)' }}>
-            <button type="button" onClick={() => setMode('one')}>Cambiar solo este turno<small>Hora, persona o nombre de este día</small></button>
-            <button type="button" onClick={() => { setTitle(routine.title); setDuration(routine.durationMin); setMode('following') }}>Cambiar este y los siguientes<small>Repetición, horarios y quién la hace</small></button>
-            <button type="button" className="danger" onClick={() => { void skipTurn(routine, o.date); onClose() }}>Quitar solo este turno</button>
-            <button type="button" className="danger" onClick={() => { if (confirm(`«${routine.title}» dejará de repetirse desde el ${dayLabel(o.date).toLowerCase()}. ¿Terminarla?`)) { void endRoutine(routine as Routine, o.date); onClose() } }}>Terminar la rutina aquí<small>Este turno y los siguientes desaparecen</small></button>
+            <button tabIndex={0} type="button" onClick={() => setMode('one')}>Cambiar solo este turno<small>Hora, persona o nombre de este día</small></button>
+            <button tabIndex={0} type="button" onClick={() => { setTitle(routine.title); setDuration(routine.durationMin); setMode('following') }}>Cambiar este y los siguientes<small>Repetición, horarios y quién la hace</small></button>
+            <button tabIndex={0} type="button" className="danger" onClick={() => { void skipTurn(routine, o.date); onClose() }}>Quitar solo este turno</button>
+            <button tabIndex={0} type="button" className="danger" onClick={() => { if (confirm(`«${routine.title}» dejará de repetirse desde el ${dayLabel(o.date).toLowerCase()}. ¿Terminarla?`)) { void endRoutine(routine as Routine, o.date); onClose() } }}>Terminar la rutina aquí<small>Este turno y los siguientes desaparecen</small></button>
           </div>
         </>
       ) : (

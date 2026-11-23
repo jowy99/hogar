@@ -16,15 +16,15 @@ export function HouseholdChooser({ households, onPick, onAnother, onSignOut }: {
       <ul className="hpick">
         {households.map((h) => (
           <li key={h.id}>
-            <button type="button" className="hpick-b" onClick={() => onPick(h)}>
+            <button tabIndex={0} type="button" className="hpick-b" onClick={() => onPick(h)}>
               <span className="home-av" aria-hidden="true">{h.name.charAt(0).toUpperCase()}</span>
               <span><b>{h.name}</b><small>{roleLabel(h)}</small></span>
             </button>
           </li>
         ))}
       </ul>
-      <button type="button" className="abtn ghost" onClick={onAnother}>Crear o unirme a otro hogar</button>
-      <p className="afoot"><button type="button" className="alink" onClick={onSignOut}>Cerrar sesión</button></p>
+      <button tabIndex={0} type="button" className="abtn ghost" onClick={onAnother}>Crear o unirme a otro hogar</button>
+      <p className="afoot"><button tabIndex={0} type="button" className="alink" onClick={onSignOut}>Cerrar sesión</button></p>
     </AuthLayout>
   )
 }

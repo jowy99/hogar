@@ -124,7 +124,7 @@ export function RecipeEditorSheet({ open, recipe, onClose, onCreated, onSaved }:
         {d.ingredients.map((ing, n) => (
           <fieldset key={ing.key} className="ing-row" data-drag={`ing:${ing.key}`} data-handle-only="" data-drop={ing.key} data-accept="ing" data-sort="" {...(n === 0 ? errorProps('ingredients') : {})}>
             <legend className="vh">Ingrediente {n + 1}</legend>
-            <button type="button" className="drag-handle ing-handle" data-handle="" aria-label={`Mover ingrediente ${n + 1}: flechas arriba y abajo`} onKeyDown={(e) => {
+            <button tabIndex={0} type="button" className="drag-handle ing-handle" data-handle="" aria-label={`Mover ingrediente ${n + 1}: flechas arriba y abajo`} onKeyDown={(e) => {
               const dir = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
               if (dir === 0) return
               e.preventDefault()
@@ -153,7 +153,7 @@ export function RecipeEditorSheet({ open, recipe, onClose, onCreated, onSaved }:
       <div ref={stepZone} className="group">
         {d.steps.map((step, n) => (
           <div key={step.key} className="step-row" data-drag={`step:${step.key}`} data-handle-only="" data-drop={step.key} data-accept="step" data-sort="">
-            <button type="button" className="drag-handle" data-handle="" aria-label={`Mover paso ${n + 1}: flechas arriba y abajo`} onKeyDown={(e) => {
+            <button tabIndex={0} type="button" className="drag-handle" data-handle="" aria-label={`Mover paso ${n + 1}: flechas arriba y abajo`} onKeyDown={(e) => {
               const dir = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
               if (dir === 0) return
               e.preventDefault()

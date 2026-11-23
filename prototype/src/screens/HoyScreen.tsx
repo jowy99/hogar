@@ -106,13 +106,13 @@ function TodayMeal({ s, slot }: { s: AppState; slot: 'comida' | 'cena' }) {
     <section className={cx('td-meal', 'td-tile', `td-${slot}`)} style={areaStyle(slot === 'cena' ? 'recetas' : 'menu')} aria-labelledby={`h-${slot}`}>
       <h3 className="td-h" id={`h-${slot}`}>{label}</h3>
       {meal ? (
-        <button type="button" className="td-meal-b" disabled={!recipe} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy') }}>
+        <button tabIndex={0} type="button" className="td-meal-b" disabled={!recipe} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy') }}>
           <span className="td-name">{meal.title}</span>
           <small>{meta}{photo?.status === 'local' && <span role="img" aria-label=", foto pendiente de enviar"><Icon name="cloud" className="tiny" /></span>}</small>
           <span className={cx('td-dish', photoUrl && 'photo-dish')}>{photoUrl ? <img src={photoUrl} alt="" /> : <Plate kind={dishKind(recipe ?? { name: meal.title, ingredients: [] })} />}</span>
         </button>
       ) : (
-        <button type="button" className="td-meal-b td-free" onClick={() => { location.hash = 'menu' }}>
+        <button tabIndex={0} type="button" className="td-meal-b td-free" onClick={() => { location.hash = 'menu' }}>
           <span className="td-name">Sin {label.toLowerCase()}</span><small>Elegir en el menú</small>
         </button>
       )}
@@ -127,7 +127,7 @@ function WeekMeals({ s }: { s: AppState }) {
     const recipe = meal?.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
     return (
       <td key={d} className={d === TODAY ? 'on' : undefined}>
-        <button type="button" className="wk-b" aria-label={`${dayLabel(d)}, ${slot}: ${meal?.title ?? 'sin elegir, abrir el menú'}`} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy', d); else location.hash = 'menu' }}>
+        <button tabIndex={0} type="button" className="wk-b" aria-label={`${dayLabel(d)}, ${slot}: ${meal?.title ?? 'sin elegir, abrir el menú'}`} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy', d); else location.hash = 'menu' }}>
           {meal ? <><Plate kind={dishKind(recipe ?? { name: meal.title, ingredients: [] })} /><span className="wk-n" aria-hidden="true">{meal.title}</span></> : <i aria-hidden="true">+</i>}
         </button>
       </td>

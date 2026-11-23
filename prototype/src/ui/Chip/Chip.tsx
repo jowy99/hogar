@@ -3,7 +3,7 @@ import './Chip.css'
 
 export function Chip({ label, selected, onToggle }: { label: string; selected: boolean; onToggle: () => void }) {
   return (
-    <button
+    <button tabIndex={0}
       type="button"
       className="chip"
       aria-pressed={selected}
