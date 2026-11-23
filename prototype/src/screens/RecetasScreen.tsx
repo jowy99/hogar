@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
 import { shoppingImpact, describeImpact, type ImpactLine } from '../core/shoppingImpact'
 import { TODAY } from '../state/dates'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, StatRow, StatTile, Stepper, SegmentedControl, BottomActions, Banner, QuickAction } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, Stepper, SegmentedControl, BottomActions, Banner, QuickAction } from '../ui'
 import { recipeAt } from '../core/recipeRevisions'
 import { dayLabel } from '../state/dates'
 import { CookMode } from './CookMode'
@@ -118,11 +118,6 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
 
   return (
     <>
-      <LargeTitleHeader
-        title={recipe.name}
-        leading={<HeaderButton label={ORIGIN_LABEL[origin]} hidden={{ before: 'Volver a' }} onClick={handleBack} back />}
-        actions={oldDate ? undefined : <HeaderButton label="Editar" hidden={{ after: 'receta' }} onClick={() => setEditing(true)} strong />}
-      />
       <RecipeEditorSheet open={editing} recipe={recipe} onClose={() => setEditing(false)} onSaved={(before, after) => setImpact(shoppingImpact(s.meals, before, after, TODAY))} />
 
       {impact.length > 0 && (
@@ -145,14 +140,22 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
           ? <img src={lastPhotoUrl} alt={`Foto de ${recipe.name}`} />
           : <RecipeArt recipe={recipe} size="lg" />
         }
+        <span className="rhero-buttons">
+          <button type="button" className="rhero-btn rhero-back" aria-label={`Volver a ${ORIGIN_LABEL[origin]}`} onClick={handleBack}><Icon name="chev" className="rhero-chevron" /></button>
+          {oldDate ? null : <button type="button" className="rhero-btn rhero-edit" aria-label="Editar receta" onClick={() => setEditing(true)}><Icon name="pencil" /></button>}
+        </span>
       </div>
 
-      <StatRow>
-        <StatTile icon="clock" label="Tiempo">{recipe.minutes} min</StatTile>
-        <StatTile icon="person" label="Raciones"><Stepper value={servings} min={1} max={20} onChange={setServings} label="Raciones" /></StatTile>
-        <StatTile icon="fork" label="Tipo">{DISH_LABEL[dishKind(recipe)]}</StatTile>
-      </StatRow>
-      {hasSteps && <button type="button" className="abtn primary rcook" onClick={() => setCooking(true)}>Cocinar</button>}
+      <div className="rmeta">
+        <div className="large"><h2 className="rname">{recipe.name}</h2></div>
+        <div className="rmeta-row">
+          <span className="rmeta-item"><Icon name="clock" className="rmeta-ic" />{recipe.minutes} min</span>
+          <span className="rmeta-sep" aria-hidden="true"></span>
+          <span className="rmeta-item"><Icon name="person" className="rmeta-ic" /><span className="rmeta-stp"><span>Raciones</span><Stepper value={servings} min={1} max={20} onChange={setServings} label="Raciones" /></span></span>
+          <span className="rmeta-sep" aria-hidden="true"></span>
+          <span className="rmeta-item"><Icon name="fork" className="rmeta-ic" />{DISH_LABEL[dishKind(recipe)]}</span>
+        </div>
+      </div>
       </div>
 
       <div className="rdetail-main">
@@ -167,6 +170,7 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
               trailing={<span className="sub">{`${scaleQty(ing.qty).toLocaleString('es-ES')} ${ing.unit}`}</span>}
               checked={checked.has(i)}
               onCheck={() => toggleCheck(i)}
+              squareCheck
             />
           ))}
           {nChecked > 0 && <p className="hint">{nChecked} de {totalIngs} preparados.</p>}
@@ -195,14 +199,14 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
           {photos.length > 0 && (
             <div className="gallery">
               {photos.map((a) => (
-                <div key={a.id} className="photo">
+                <div key={a.id} className="rphoto">
                   {s.photoUrls[a.id] && <img src={s.photoUrls[a.id]} alt={`Foto de ${recipe.name}`} />}
-                  {a.status === 'local' && <span role="img" aria-label="Pendiente de enviar"><Icon name="cloud" className="tiny" /></span>}
+                  {a.status === 'local' && <span role="img" aria-label="Pendiente de enviar"><Icon name="cloud" className="rphoto-cloud" /></span>}
                 </div>
               ))}
             </div>
           )}
-          <label className="frow add-photo">
+          <label className="radd-photo">
             <span><Icon name="camera" className="kic-inline" /> Añadir foto</span>
             <input type="file" accept="image/*" className="vh" tabIndex={0} onChange={handlePhoto} />
           </label>

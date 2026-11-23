@@ -1,15 +1,5 @@
+/* ── List and search (from antes) ── */
 .stepper{display:inline-flex;align-items:center;gap:10px}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:12px 16px}
-.gallery .photo{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative}
-.gallery .photo .tiny{position:absolute;right:6px;bottom:6px;color:#fff;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .6))}
-.steps{margin:0;padding:12px 16px 12px 36px;display:grid;gap:8px;line-height:1.45}
-.kv{display:flex;justify-content:space-between;gap:12px}
-.kv span:last-child{color:var(--muted);text-align:right}
-.servings{margin-top:24px}
-.add-photo{color:var(--accent);cursor:pointer}
-.add-photo span{display:inline-flex;align-items:center;gap:8px}
-.add-photo svg{width:22px;height:22px}
-.photo.thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none}
 .rsearch{margin:4px var(--gutter) 4px}
 .rsearch input{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--fill);color:var(--fg);font:17px var(--text)}
 .rsearch input::placeholder{color:var(--muted)}
@@ -18,34 +8,74 @@
 .rlist .rcard + .rcard{margin-top:0}
 @media (min-width:600px){.rlist{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp-3);padding-inline:var(--gutter)}.rlist .rcard{margin:0}}
 @media (min-width:900px){.rlist{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--sp-4)}}
-.rhero{margin:4px var(--gutter) 0;border-radius:18px;overflow:hidden;aspect-ratio:16/10;background:var(--fill)}
-.rhero img{width:100%;height:100%;object-fit:cover;display:block}
-.rhero .rart-lg{height:100%}
+.photo.thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none}
+.kv{display:flex;justify-content:space-between;gap:12px}
+.kv span:last-child{color:var(--muted);text-align:right}
+.servings{margin-top:24px}
+.add-photo{color:var(--accent);cursor:pointer}
+.add-photo span{display:inline-flex;align-items:center;gap:8px}
+.add-photo svg{width:22px;height:22px}
+.steps{margin:0;padding:12px 16px 12px 36px;display:grid;gap:8px;line-height:1.45}
 .steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;line-height:1.45}
 .steps{list-style:none;padding-left:16px}
 .rstep-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint-bg);color:var(--accent);font-weight:700;font-size:14px;line-height:1;margin-top:2px}
-@media (min-width:900px){.rhero{max-width:720px}}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:12px 16px}
+.gallery .photo{aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative}
+.gallery .photo .tiny{position:absolute;right:6px;bottom:6px;color:#fff;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .6))}
+.rhero:has(.rart){aspect-ratio:5/2}
 .statrow .stat:has(.stp){grid-column:1/-1;order:1;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic l v";align-items:center;column-gap:10px}
 .statrow .stat:has(.stp) .stat-ic{grid-area:ic}
 .statrow .stat:has(.stp) .stat-l{grid-area:l;font-size:15px;color:var(--fg)}
 .statrow .stat:has(.stp) .stat-v{grid-area:v}
-.rhero:has(.rart){aspect-ratio:5/2}
 .statrow:has(.stp){grid-template-columns:repeat(2,minmax(0,1fr))}
 
-/* Ficha de receta. Móvil: una columna (foto, datos, ingredientes o pasos, fotos).
-   Escritorio: foto y datos a la izquierda, fijos al desplazar; ingredientes y pasos a la derecha; fotos debajo a la izquierda. */
-.rdetail{display:grid;gap:var(--section-gap)}
-.rdetail-side,.rdetail-main{display:grid;gap:var(--sp-4);align-content:start;min-width:0}
-@media (min-width:900px){
-  .rdetail{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:var(--sp-10);align-items:start}
-  .rdetail-side{position:sticky;top:var(--sp-6)}
-  .rphotos{grid-column:1}
-  .rhero{aspect-ratio:4/3}
-  /* En escritorio «Cocinar» va en la columna de la foto, no en una barra fija a todo lo ancho. */
+/* ── Recipe detail ── */
+.rdetail{display:block}
+.rdetail-side{padding:0 var(--gutter)}
+.rdetail-main{padding:0 var(--gutter)}
+
+/* Hero cover: full-width, 240 px on mobile */
+.rhero{position:relative;width:100%;height:240px;overflow:hidden;background:var(--tint-bg)}
+.rhero img,.rhero svg{width:100%;height:100%;object-fit:cover;display:block}
+.rhero-buttons{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;padding:12px}
+.rhero-btn{width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:background-color .15s;flex:none}
+.rhero-btn:active{background:color-mix(in srgb,var(--bg),var(--fg) 10%)}
+.rhero-btn svg{width:20px;height:20px}
+.rhero-chevron{transform:rotate(-90deg)}
+
+/* Recipe name + meta row */
+.rmeta{padding:16px 0 12px;overflow:hidden}
+.rdetail .large{display:block}
+.rdetail .large h2{margin:0;font-size:22px;font-weight:700;line-height:1.2;color:var(--fg)}
+.rmeta-row{display:flex;align-items:center;gap:0;padding:8px 0 0}
+.rmeta-item{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:14px;color:var(--fg);white-space:nowrap}
+.rmeta-ic{width:16px;height:16px;color:var(--muted);flex:none}
+.rmeta-sep{width:1px;height:20px;background:var(--sep);flex:none;margin:0 4px}
+.rmeta-stp{display:inline-flex;align-items:center;gap:4px}
+.rmeta-stp span{font-size:14px;font-weight:500;color:var(--fg)}
+
+/* Photo gallery */
+.rphotos{padding:16px var(--gutter)}
+.ghead{margin:0 0 8px;font-size:16px;font-weight:600;color:var(--fg)}
+.group{display:flex;flex-direction:column;gap:8px}
+.rdetail-main .group{margin-bottom:var(--sp-4)}
+.rdetail .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.rphoto{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--tint-bg);position:relative}
+.rphoto img{width:100%;height:100%;object-fit:cover}
+.rphoto-cloud{position:absolute;top:4px;right:4px;width:16px;height:16px;color:var(--muted)}
+.radd-photo{display:flex;align-items:center;justify-content:center;gap:6px;height:88px;border:2px dashed var(--line);border-radius:8px;color:var(--accent);font-size:14px;cursor:pointer;background:var(--tint-bg)}
+.radd-photo:active{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.rdetail .hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
+
+/* Impact list */
+.rimpact{margin:4px 0 0;padding-left:20px}
+
+/* ── Desktop: cover left 5/12, content right ── */
+@media(min-width:768px){
+  .rdetail{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;align-items:start}
+  .rdetail-side{position:sticky;top:0;padding:0 var(--gutter) 0 0;max-height:100vh;overflow:visible}
+  .rdetail-main{padding:0 var(--gutter)}
+  .rhero{height:320px;border-radius:0}
+  .rphotos{padding:16px 0}
   body:has(.rdetail) .bactions{display:none}
 }
-.rcook{display:none}
-@media (min-width:900px){.rcook{display:inline-flex}}
-.rimpact{margin:var(--sp-1) 0 0;padding-left:1.2em}
-.rimpact li::first-letter{text-transform:uppercase}
-.banner + .rdetail{margin-top:var(--sp-3)}
