@@ -1,0 +1,459 @@
+diff --git a/prototype/src/screens/CompraScreen.css b/prototype/src/screens/CompraScreen.css
+index 817b5bb..850c806 100644
+--- a/prototype/src/screens/CompraScreen.css
++++ b/prototype/src/screens/CompraScreen.css
+@@ -1,4 +1,239 @@
+-/* Aviso de cantidad dudosa: texto, no solo color (WCAG 1.4.1). */
+-.review{color:var(--warn);font-weight:500}
++/* ── Header ─────────────────────────────────────── */
++.compra-header {
++  display: flex;
++  flex-direction: column;
++  gap: var(--sp-1);
++}
+ 
+-@media (min-width:900px){.compra-list{max-width:760px}}
++.compra-count {
++  display: flex;
++  align-items: baseline;
++  gap: var(--sp-1);
++}
++
++.compra-count .count-num {
++  font-size: 2.25rem;
++  font-weight: 700;
++  line-height: 1;
++  letter-spacing: -0.02em;
++}
++
++.compra-count .count-label {
++  font-size: 1rem;
++  font-weight: 400;
++  color: var(--muted);
++}
++
++.compra-progress {
++  width: 100%;
++  height: 4px;
++  background: var(--line);
++  border-radius: 2px;
++  overflow: hidden;
++}
++
++.compra-progress-fill {
++  height: 100%;
++  background: var(--accent);
++  transition: width 0.3s ease;
++}
++
++.toggle-aisle {
++  display: inline-flex;
++  align-items: center;
++  gap: var(--sp-1);
++  padding: var(--sp-1) var(--sp-2);
++  border: 1px solid var(--line);
++  border-radius: var(--radius-sm);
++  background: transparent;
++  color: var(--fg);
++  font-size: 0.85rem;
++  font-weight: 500;
++  cursor: pointer;
++  transition: background 0.15s ease, border-color 0.15s ease;
++  min-height: 32px;
++}
++
++.toggle-aisle:hover {
++  background: var(--tint-bg);
++}
++
++.toggle-aisle.on {
++  background: var(--tint-bg);
++  border-color: var(--accent);
++  color: var(--accent);
++}
++
++.toggle-aisle svg {
++  width: 16px;
++  height: 16px;
++}
++
++/* ── Menu notice card ───────────────────────────── */
++.plan-notice {
++  display: flex;
++  align-items: center;
++  gap: var(--sp-2);
++  padding: var(--sp-3) var(--sp-4);
++  margin-bottom: var(--sp-3);
++  border: 1px solid var(--line);
++  border-radius: var(--radius);
++  background: var(--surface);
++  font-size: 0.875rem;
++  line-height: 1.4;
++  color: var(--fg);
++}
++
++.plan-notice-icon {
++  width: 20px;
++  height: 20px;
++  flex-shrink: 0;
++  color: var(--accent);
++}
++
++.plan-notice > span {
++  flex: 1;
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.plan-notice-btn {
++  flex-shrink: 0;
++  padding: var(--sp-1) var(--sp-3);
++  border: 1px solid var(--line);
++  border-radius: var(--radius-sm);
++  background: transparent;
++  color: var(--fg);
++  font-size: 0.8rem;
++  font-weight: 500;
++  cursor: pointer;
++  transition: background 0.15s ease, border-color 0.15s ease;
++  min-height: 32px;
++  min-width: 44px;
++}
++
++.plan-notice-btn:hover {
++  background: var(--tint-bg);
++  border-color: var(--accent);
++}
++
++/* ── List rows ──────────────────────────────────── */
++.compra-list {
++  display: flex;
++  flex-direction: column;
++}
++
++.compra-list .list-row {
++  min-height: 60px;
++}
++
++.compra-list .list-row .title {
++  font-size: 17px;
++  font-weight: 500;
++}
++
++.compra-list .list-row .checked-circle {
++  width: 28px !important;
++  height: 28px !important;
++  min-width: 28px !important;
++  min-height: 28px !important;
++}
++
++.compra-list .list-row .checked-circle .check-svg {
++  width: 16px !important;
++  height: 16px !important;
++}
++
++.compra-list .list-row .trailing {
++  font-size: 0.95rem;
++  color: var(--muted);
++}
++
++.product-circle {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 32px;
++  height: 32px;
++  border-radius: 50%;
++  background: var(--tint-bg);
++  color: var(--fg);
++  font-size: 0.9rem;
++  font-weight: 600;
++  flex-shrink: 0;
++}
++
++.compra-list .list-row .done {
++  color: var(--muted);
++  text-decoration: line-through;
++}
++
++.compra-list .list-row .done .product-circle {
++  opacity: 0.5;
++}
++
++/* ── Menu badge ─────────────────────────────────── */
++.badge-menu {
++  display: inline-flex;
++  align-items: center;
++  padding: 1px var(--sp-2);
++  border-radius: var(--radius-sm);
++  background: var(--tint-bg);
++  color: var(--accent);
++  font-size: 0.75rem;
++  font-weight: 500;
++  line-height: 1.4;
++  white-space: nowrap;
++}
++
++.review {
++  color: var(--warn);
++  font-weight: 500;
++  font-size: 0.8rem;
++}
++
++.sub {
++  color: var(--muted);
++}
++
++/* ── Purchased section ──────────────────────────── */
++.compra-list .grouped-section-header {
++  font-size: 1rem;
++  font-weight: 600;
++  color: var(--muted);
++  padding: var(--sp-3) var(--sp-4) var(--sp-1);
++}
++
++/* ── Aisle columns ──────────────────────────────── */
++.cols {
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
++  gap: var(--sp-4);
++}
++
++/* ── Hint ───────────────────────────────────────── */
++.hint {
++  margin: var(--sp-2) var(--sp-4);
++  font-size: 0.8rem;
++  color: var(--muted);
++}
++
++.form-error {
++  color: var(--danger);
++}
++
++/* ── Desktop: two-column layout ─────────────────── */
++@media (min-width: 900px) {
++  .compra-body {
++    display: grid;
++    grid-template-columns: 1fr 320px;
++    gap: var(--sp-6);
++    align-items: start;
++  }
++
++  .compra-list {
++    max-width: none;
++  }
++}
+diff --git a/prototype/src/screens/CompraScreen.tsx b/prototype/src/screens/CompraScreen.tsx
+index 6781cac..ee15b13 100644
+--- a/prototype/src/screens/CompraScreen.tsx
++++ b/prototype/src/screens/CompraScreen.tsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useState } from 'react'
+-import { Banner, Chip, ChipBar, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAdd, Sheet, TextButton, HeaderButton } from '../ui'
++import { EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAdd, Sheet, TextButton, HeaderButton } from '../ui'
+ import './columns.css'
+ import { formatAmount } from '../core/amount'
+ import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased, updateShoppingItem, updateShoppingItems } from '../state/store'
+@@ -7,6 +7,7 @@ import { parseItem } from '../core/quickAdd'
+ import { aisleOf, groupByAisle } from '../core/aisles'
+ import { sortShopping, reorder } from '../core/shoppingOrder'
+ import { useDragZone } from '../ui/drag/useDragZone'
++import { Icon } from '../ui/Icon/Icon'
+ import type { ShoppingItem } from '../core/model'
+ import './CompraScreen.css'
+ 
+@@ -29,15 +30,20 @@ function planSummary(plan: ReturnType<typeof shoppingPlanOf>): string {
+   return `Según el menú: ${new Intl.ListFormat('es', { type: 'conjunction' }).format(parts as string[])}.`
+ }
+ 
++function productInitial(item: ShoppingItem): string {
++  return item.name.trim().charAt(0).toLocaleUpperCase('es-ES')
++}
++
+ export function CompraScreen() {
+   const s = useStore()
+   const [sheet, setSheet] = useState(false)
+   const [planOpen, setPlanOpen] = useState(false)
+-  const [showPurchased, setShowPurchased] = useState(false)
+   const [byAisle, setByAisle] = useState(() => { try { return localStorage.getItem('compra-pasillos') === '1' } catch { return false } })
+ 
+   const porComprar = sortShopping(s.shopping.filter((i) => !i.purchased))
+   const comprado = s.shopping.filter((i) => i.purchased)
++  const total = porComprar.length + comprado.length
++  const comprados = comprado.length
+ 
+   useEffect(() => {
+     try { localStorage.setItem('compra-pasillos', byAisle ? '1' : '0') } catch { /* noop */ }
+@@ -88,6 +94,11 @@ export function CompraScreen() {
+     void updateShoppingItems(changes.map((c) => ({ item: c.item, patch: { position: c.position, ...(targetAisle && c.item.id === id ? { aisle: targetAisle } : {}) } })))
+   }, porComprar.length > 1)
+ 
++  const menuBadge = (item: ShoppingItem): React.ReactNode => {
++    if (item.source === 'menu') return <span className="badge-menu">Del menú</span>
++    return null
++  }
++
+   const itemRow = (item: ShoppingItem, index: number) => {
+     const menu: { label: string; icon: 'check' | 'trash' | 'chev'; danger?: boolean; onSelect: () => void }[] = []
+     if (item.purchased) {
+@@ -102,12 +113,19 @@ export function CompraScreen() {
+       <ListRow
+         key={item.id}
+         title={item.name}
+-        subtitle={item.source === 'menu' || (item.review && !item.purchased) ? (
+-          <>
+-            {item.source === 'menu' && 'Del menú'}
+-            {item.review && !item.purchased && <span className="review">{item.source === 'menu' ? ' · ' : ''}Revisar: {item.review}</span>}
+-          </>
+-        ) : undefined}
++        leading={
++          item.purchased
++            ? <span className="product-circle" aria-hidden="true">{productInitial(item)}</span>
++            : <span className="product-circle" aria-hidden="true">{productInitial(item)}</span>
++        }
++        subtitle={
++          item.source === 'menu' || (item.review && !item.purchased) ? (
++            <>
++              {menuBadge(item)}
++              {item.review && !item.purchased && <span className="review">{item.source === 'menu' ? ' · ' : ''}Revisar: {item.review}</span>}
++            </>
++          ) : undefined
++        }
+         trailing={<span className="sub">{formatAmount(item)}</span>}
+         checked={item.purchased}
+         onCheck={() => void togglePurchased(item)}
+@@ -116,7 +134,7 @@ export function CompraScreen() {
+         accept={item.purchased ? undefined : 'item'}
+         swipeActions={[
+           ...(item.purchased ? [{ label: 'Deshacer', tone: 'ok' as const, onSelect: () => void togglePurchased(item) }] : []),
+-          { label: 'Borrar', tone: 'del', onSelect: () => void deleteShoppingItem(item) },
++          { label: 'Borrar', tone: 'del' as const, onSelect: () => void deleteShoppingItem(item) },
+         ]}
+         menuItems={menu}
+       />
+@@ -127,7 +145,29 @@ export function CompraScreen() {
+     <>
+       <LargeTitleHeader
+         title="Compra"
+-        subtitle={`${porComprar.length} por comprar`}
++        leading={
++          <div className="compra-header">
++            <div className="compra-count">
++              <span className="count-num">{porComprar.length}</span>
++              <span className="count-label">por comprar</span>
++            </div>
++            {total > 0 && (
++              <div className="compra-progress" role="progressbar" aria-valuenow={comprados} aria-valuemin={0} aria-valuemax={total} aria-label={`${comprados} de ${total} comprados`}>
++                <div className="compra-progress-fill" style={{ width: `${total > 0 ? (comprados / total) * 100 : 0}%` }} />
++              </div>
++            )}
++            <button
++              type="button"
++              className={`toggle-aisle ${byAisle ? 'on' : ''}`}
++              onClick={() => setByAisle((v) => !v)}
++              aria-pressed={byAisle}
++              aria-label="Mostrar por pasillos"
++            >
++              <Icon name="fork" />
++              <span>Pasillos</span>
++            </button>
++          </div>
++        }
+         actions={<>
+           <HeaderButton label="Desde el menú" hidden={{ before: 'Actualizar' }} onClick={() => setPlanOpen(true)} />
+           <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} strong />
+@@ -135,16 +175,15 @@ export function CompraScreen() {
+       />
+ 
+       {planChanges > 0 && (
+-        <Banner actions={<TextButton onClick={() => setPlanOpen(true)}>Revisar la compra prevista</TextButton>}>
++        <div className="plan-notice" role="note">
++          <Icon name="fork" className="plan-notice-icon" aria-hidden="true" />
+           <span>{planSummary(plan)}</span>
+-        </Banner>
++          <button type="button" className="plan-notice-btn" onClick={() => setPlanOpen(true)}>Revisar la compra prevista</button>
++        </div>
+       )}
+ 
+       {porComprar.length > 0 && (
+         <>
+-          <ChipBar label="Modo de lista">
+-            <Chip label="Por pasillos" selected={byAisle} onToggle={() => setByAisle((v) => !v)} />
+-          </ChipBar>
+           {byAisle && 'wakeLock' in navigator && (
+             <p className="hint" role="status">La pantalla se mantiene encendida mientras compras.</p>
+           )}
+@@ -157,12 +196,12 @@ export function CompraScreen() {
+         <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />
+       )}
+ 
+-      {showPurchased && comprado.length > 0 && <div className="compra-list"><GroupedSection header="Comprado" area="compra">{comprado.map(itemRow)}</GroupedSection></div>}
+-
+       {comprado.length > 0 && (
+-        <TextButton onClick={() => setShowPurchased((v) => !v)}>
+-          {showPurchased ? `Ocultar comprado (${comprado.length})` : `Mostrar comprado (${comprado.length})`}
+-        </TextButton>
++        <div className="compra-list">
++          <GroupedSection header="Comprado" area="compra">
++            {comprado.map(itemRow)}
++          </GroupedSection>
++        </div>
+       )}
+ 
+       <PlanSheet open={planOpen} plan={plan} onClose={() => setPlanOpen(false)} />
+diff --git a/prototype/src/ui/ListRow/ListRow.css b/prototype/src/ui/ListRow/ListRow.css
+index f422df6..6bf39bb 100644
+--- a/prototype/src/ui/ListRow/ListRow.css
++++ b/prototype/src/ui/ListRow/ListRow.css
+@@ -15,6 +15,10 @@
+ .circle{position:relative;width:44px;height:44px;margin:-10px;border:0;border-radius:50%;display:grid;place-items:center;flex:none;background:none;padding:0;color:inherit;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .circle::before{content:"";position:absolute;inset:10px;border-radius:50%;border:1.5px solid var(--control);transition:background-color .2s,border-color .2s}
+ .circle:active{transform:scale(.85)}
++.circle-square{width:28px;height:28px;margin:0;border-radius:0;flex:none;position:relative}
++.circle-square::before{inset:3px;border-radius:4px}
++.circle-square svg{width:12px;height:12px}
++.circle-square::after{content:"";position:absolute;inset:-8px;pointer-events:none}
+ .circle:focus-visible{outline:none}.circle:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
+ .circle svg{position:relative;width:14px;height:14px;stroke-width:3;opacity:0}
+ .done .circle{color:var(--accent-fg)}
+diff --git a/prototype/src/ui/ListRow/ListRow.tsx b/prototype/src/ui/ListRow/ListRow.tsx
+index cd02795..be32262 100644
+--- a/prototype/src/ui/ListRow/ListRow.tsx
++++ b/prototype/src/ui/ListRow/ListRow.tsx
+@@ -24,9 +24,11 @@ interface ListRowProps {
+   /** Destino ordenable: clave y tipos que admite. */
+   drop?: string
+   accept?: string
++  /** Casilla cuadrada de 28 px en vez de círculo de 44 px. */
++  squareCheck?: boolean
+ }
+ 
+-export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, swipeActions, menuItems, onClick, link, drag, drop, accept }: ListRowProps) {
++export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, swipeActions, menuItems, onClick, link, drag, drop, accept, squareCheck }: ListRowProps) {
+   const rowRef = useRef<HTMLDivElement>(null)
+   const [dx, setDx] = useState(0)
+   const [dragging, setDragging] = useState(false)
+@@ -82,7 +84,7 @@ export function ListRow({ title, subtitle, leading, trailing, checked, onCheck,
+       tabIndex={focusableRow ? 0 : undefined}
+       role={focusableRow && onClick ? 'button' : undefined}
+     >
+-      {onCheck && <CheckCircle checked={!!checked} onChange={onCheck} label={typeof title === 'string' ? title : 'tarea'} />}
++      {onCheck && <CheckCircle checked={!!checked} onChange={onCheck} label={typeof title === 'string' ? title : 'tarea'} square={squareCheck} />}
+       {leading}
+       <span
+         className={cx('t', !!onCheck && !!onClick && 't-open')}
+@@ -113,10 +115,10 @@ export function ListRow({ title, subtitle, leading, trailing, checked, onCheck,
+   )
+ }
+ 
+-export function CheckCircle({ checked, onChange, label }: { checked: boolean; onChange: (c: boolean) => void; label: string }) {
++export function CheckCircle({ checked, onChange, label, square }: { checked: boolean; onChange: (c: boolean) => void; label: string; square?: boolean }) {
+   return (
+     // tabIndex explícito: Safari omite los botones al tabular salvo que lo tengan.
+-    <button type="button" className="circle" tabIndex={0} aria-pressed={checked} aria-label={`Marcar ${label} como hecho`} onClick={() => onChange(!checked)}>
++    <button type="button" className={cx('circle', square && 'circle-square')} tabIndex={0} aria-pressed={checked} aria-label={`Marcar ${label} como hecho`} onClick={() => onChange(!checked)}>
+       <Icon name="check" />
+     </button>
+   )

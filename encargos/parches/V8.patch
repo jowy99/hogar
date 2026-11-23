@@ -1,0 +1,38 @@
+diff --git a/prototype/src/screens/AuthScreen.css b/prototype/src/screens/AuthScreen.css
+index c9733c6..013e005 100644
+--- a/prototype/src/screens/AuthScreen.css
++++ b/prototype/src/screens/AuthScreen.css
+@@ -82,8 +82,19 @@
+ :root[data-skin="postal"] :is(.abrand,.auth-tag,.auth-sub){color:var(--skyfg)}
+ @media (max-width:899px){
+   .auth{align-items:start;padding-top:calc(var(--sp-6) + env(safe-area-inset-top,0px))}
+-  :root[data-skin="postal"] .auth-main{gap:190px}
+-  .auth-card{padding:var(--sp-6) var(--sp-5);border-radius:26px;background:var(--surface);box-shadow:0 18px 44px -18px var(--sh),0 0 0 1px var(--line)}
++  .auth-main{position:relative;display:block}
++  .alandscape{position:absolute;inset:0;height:220px;background:linear-gradient(to bottom,var(--c1),var(--c2));display:grid;place-items:center}
++  .alandscape .amark{width:32px;height:32px;grid-template-columns:repeat(2,14px)}
++  .alandscape .amark i{width:14px;height:14px}
++  .auth-brand-m{margin-top:calc(220px + var(--sp-5));display:flex;justify-content:center}
++  .auth-card{width:100%;max-width:none;margin-top:-24px;height:calc(100dvh - 24px);padding:var(--sp-6) 0;border-radius:32px 32px 0 0;background:var(--surface);box-shadow:0 18px 44px -18px var(--sh),0 0 0 1px var(--line)}
++  .aform{gap:20px}
++  .afield input,.afield select{min-height:56px}
++  .abtn{min-height:56px}
++  .ahead h1{font-size:28px}
++  .ademo{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-4);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
++  .ademo p{margin:0;font-size:13px;color:var(--muted)}
++  .ademo .alink{flex:none;padding:0 var(--sp-3);font-size:14px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--fg);font-weight:600}
+ }
+ @media (min-width:900px){:root[data-skin="postal"] .auth-wrap{padding-top:40px}:root[data-skin="postal"] .auth-side{align-content:start;gap:var(--sp-4);align-self:start}:root[data-skin="postal"] .apreview{margin-top:150px}.auth-card{border:0}}
+ .hpick-b > span:last-child{display:grid}
+diff --git a/prototype/src/screens/AuthScreen.tsx b/prototype/src/screens/AuthScreen.tsx
+index 44906ad..dd342b5 100644
+--- a/prototype/src/screens/AuthScreen.tsx
++++ b/prototype/src/screens/AuthScreen.tsx
+@@ -72,6 +72,7 @@ export function AuthLayout({ children, tagline = 'Comidas, compra, tareas y agen
+           </div>
+         </aside>
+         <main className="auth-main">
++          <div className="alandscape" aria-hidden="true"><BrandMark /></div>
+           <p className="abrand auth-brand-m"><BrandMark /><span>Organizador del hogar</span></p>
+           <div className="auth-card">{children}</div>
+         </main>

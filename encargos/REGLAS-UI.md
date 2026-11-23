@@ -5,8 +5,15 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 ## Método (no te lo saltes)
 1. `npm --prefix prototype run capturas -- <vista> movil costa claro` y **abre el PNG con Read: puedes ver imágenes**. Escribe en 3 líneas qué está mal.
 2. Cambia el código. Solo los archivos del encargo.
-3. Repite la captura en: `movil costa claro`, `movil oceano oscuro`, `mini azafran claro`, `pc bosque oscuro`. Abre las cuatro imágenes. Corrige todo aviso CONTRASTE, DESBORDE, PEGADOS o TÁCTIL que sea de tu vista y lo que se vea mal. Máximo 3 vueltas.
+3. Repite la captura en: `movil costa claro`, `movil oceano oscuro`, `mini azafran claro`, `pc bosque oscuro`. Abre como máximo dos imágenes por vuelta (`mini` y `pc` primero). Corrige todo aviso CONTRASTE, DESBORDE, PEGADOS o TÁCTIL que sea de tu vista y lo que se vea mal. Máximo 2 vueltas.
 4. `npm --prefix prototype run check`. Si una prueba falla, corrige el código, nunca la aserción. No cambies nombres accesibles (`aria-label`, textos de botones): hay pruebas E2E.
+
+## Prohibido
+- Arrancar servidores (`npm run dev`, `preview`): la demo YA está en 5173. Crear scripts, pruebas o documentos. Tocar archivos que no estén en la lista «Archivos» del encargo (se descartan solos).
+- Preguntar o pedir permiso: nadie responde. Decide tú y acaba.
+- Leer archivos enteros de más de 250 líneas: usa Grep y Read con offset/limit.
+- Regla `vh` de clase global: oculta el elemento ENTERO. Solo en el `<span>` de la etiqueta, nunca en la fila.
+- Objetivos táctiles de menos de 44x44 (con Stepper y casillas incluidos): las E2E lo rechazan. `pointer-events:none` en un `::after` no amplía nada.
 
 ## Diseño
 - Espacio: solo `--sp-1`…`--sp-12`. Dentro de un grupo 8-12, entre grupos 24-32, relleno de tarjeta 16-20, nunca dos bloques a menos de 8 px. El texto de una cabecera se alinea con el contenido de su tarjeta.
@@ -18,3 +25,4 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 - Objetivos de 44 px. Foco visible. `prefers-reduced-motion`.
 - El CSS es global: busca la clase con grep antes de crearla y usa un prefijo.
 - Al terminar resume en 4 líneas: qué estaba mal, qué has cambiado, avisos que quedan y qué capturas has mirado.
+- Tu última línea debe ser exactamente `ESTADO: HECHO` (o `ESTADO: INCOMPLETO` y el motivo). Sin ella el encargo no vale.
