@@ -109,6 +109,7 @@ function summaryOf(meal: Meal, s: ReturnType<typeof useStore>): string {
 export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => void }) {
   const s = useStore()
   const week = useWeek()
+  const colorOf = (m: Meal) => { const c = s.recipes.find((r) => r.id === m.recipeId)?.color; return c ? `var(--rc-${c})` : undefined }
   const issues = checkWeek({ meals: s.meals.filter((m) => mealKind(m) === 'cocinar' && week.dates.includes(m.date)), recipes: s.recipes, profiles: s.profiles, diners: (meal) => mealAttendees(meal, s.members.map((m) => m.id)) })
   const byMeal = new Map<string, MenuIssue[]>()
   for (const i of issues) {
@@ -194,7 +195,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
                     </>
                   }
                   link={!!recipe}
-                  leading={<span className="kic"><Icon name="fork" /></span>}
+                  leading={<span className="rc-bar" style={{ background: colorOf(meal) ?? 'var(--c-menu)' }} aria-hidden="true" />}
                   onClick={recipe ? () => onOpenRecipe(`${recipe.id}@${meal.date}`) : edit}
                   swipeActions={[
                     { label: 'Sugerir', tone: 'ok', onSelect: () => setSuggesting(meal) },
@@ -220,6 +221,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
         issuesFor={(meal) => groupIssues(byMeal.get(meal.id) ?? [], s.members)}
         onOpen={(meal) => { const r = meal.recipeId ? s.recipes.find((x) => x.id === meal.recipeId) : undefined; if (r) onOpenRecipe(`${r.id}@${meal.date}`); else setSheet({ meal }) }}
         onAdd={(date, slot) => setSheet({ target: { date, slot } })}
+        colorOf={colorOf}
       />
       <MealSheet open={!!sheet} meal={sheet?.meal} target={sheet?.target} onClose={() => setSheet(null)} />
       <SuggestionSheet open={!!suggesting} meal={suggesting ?? undefined} onClose={() => setSuggesting(null)} />

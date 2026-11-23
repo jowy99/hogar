@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { FormRow, IconButton, Sheet, TextButton } from '../ui'
 import type { Recipe, RecipeIngredient } from '../core/model'
+import { RECIPE_COLORS } from '../themes/temas'
 import { addRecipe, updateRecipe } from '../state/store'
 import './RecipeEditorSheet.css'
 
@@ -12,21 +13,23 @@ interface Draft {
   minutes: string
   ingredients: { key: string; name: string; qty: string; unit: string }[]
   steps: { key: string; text: string }[]
+  color: Recipe['color']
 }
 
-type Field = 'name' | 'servings' | 'minutes' | 'ingredients'
+type Field = 'name' | 'servings' | 'minutes' | 'ingredients' | 'color'
 
 const key = () => crypto.randomUUID()
 const blankIngredient = () => ({ key: key(), name: '', qty: '', unit: 'g' })
 
 function toDraft(r?: Recipe): Draft {
-  if (!r) return { name: '', servings: '4', minutes: '30', ingredients: [blankIngredient()], steps: [{ key: key(), text: '' }] }
+  if (!r) return { name: '', servings: '4', minutes: '30', ingredients: [blankIngredient()], steps: [{ key: key(), text: '' }], color: undefined }
   return {
     name: r.name,
     servings: String(r.servings),
     minutes: String(r.minutes),
     ingredients: r.ingredients.map((i) => ({ key: key(), name: i.name, qty: String(i.qty).replace('.', ','), unit: i.unit })),
     steps: r.steps.map((text) => ({ key: key(), text })),
+    color: r.color,
   }
 }
 
@@ -43,7 +46,7 @@ function validate(d: Draft): { error: { field: Field; text: string } } | { recip
     .filter((i) => i.name.trim())
     .map((i) => ({ name: i.name.trim(), qty: num(i.qty) > 0 ? num(i.qty) : 0, unit: i.unit }))
   if (ingredients.length === 0) return { error: { field: 'ingredients', text: 'Añade al menos un ingrediente.' } }
-  return { recipe: { name: d.name.trim(), servings, minutes, ingredients, steps: d.steps.map((s) => s.text.trim()).filter(Boolean) } }
+  return { recipe: { name: d.name.trim(), servings, minutes, ingredients, steps: d.steps.map((s) => s.text.trim()).filter(Boolean), color: d.color } }
 }
 
 /** Crear o editar una receta. Al guardar una edición, las comidas que la usan siguen apuntando a ella. */
@@ -96,6 +99,13 @@ export function RecipeEditorSheet({ open, recipe, onClose, onCreated, onSaved }:
         <FormRow label="Minutos">
           <input id={`${uid}-minutes`} value={d.minutes} inputMode="numeric" required {...errorProps('minutes')} onChange={(e) => set({ minutes: e.target.value })} />
         </FormRow>
+        <fieldset className="rc-pick">
+          <legend>Color en el menú</legend>
+          <label className="rc-item"><input type="radio" name="rc" checked={!d.color} onChange={() => set({ color: undefined })} /><span className="rc-dot rc-auto" aria-hidden="true" /><span className="vh">El del tema</span></label>
+          {RECIPE_COLORS.map((c) => (
+            <label key={c} className="rc-item"><input type="radio" name="rc" checked={d.color === c} onChange={() => set({ color: c })} /><span className="rc-dot" style={{ background: `var(--rc-${c})` }} aria-hidden="true" /><span className="vh">{c === 'ambar' ? 'ámbar' : c}</span></label>
+          ))}
+        </fieldset>
       </div>
 
       <h4 className="ghead">Ingredientes</h4>

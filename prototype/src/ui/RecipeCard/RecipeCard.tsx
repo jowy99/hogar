@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Icon } from '../Icon/Icon'
 import { RecipeArt } from '../RecipeArt/RecipeArt'
 import './RecipeCard.css'
@@ -10,7 +11,7 @@ export function RecipeCard({
   onAdd,
   addLabel = 'Añadir',
 }: {
-  recipe: { id: string; name: string; minutes: number; servings: number; ingredients: { name: string }[] }
+  recipe: { id: string; name: string; minutes: number; servings: number; ingredients: { name: string }[]; color?: string }
   photoUrl?: string
   warning?: string
   onOpen: () => void
@@ -18,7 +19,7 @@ export function RecipeCard({
   addLabel?: string
 }) {
   return (
-    <article className="rcard">
+    <article className="rcard" style={recipe.color ? ({ '--rc': `var(--rc-${recipe.color})` } as CSSProperties) : undefined}>
       <button type="button" className="rcard-main" onClick={onOpen}>
         <span className="rcard-t">{recipe.name}</span>
         <span className="rcard-meta">

@@ -2,6 +2,7 @@
 
 import type { Aisle } from './aisles';
 import type { Audience } from './audience';
+import type { RecipeColor } from '../themes/temas';
 import type { Routine as RoutineRule, Swap as SwapRule } from './routines';
 
 export type MemberRole = 'admin' | 'adulto' | 'menor';
@@ -56,6 +57,7 @@ export interface Recipe {
   version: number;
   /** Versiones anteriores, la más antigua primero (AC-07). Ver core/recipeRevisions.ts. */
   revisions?: RecipeRevision[];
+  color?: RecipeColor;
 }
 
 /** Contenido de una receta tal como era. Vale para las comidas con fecha anterior a `until`. */

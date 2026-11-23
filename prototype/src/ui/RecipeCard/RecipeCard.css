@@ -8,7 +8,12 @@
   border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
+  position:relative;
 }
+
+.rcard[style]{padding-left:22px}
+
+.rcard[style]::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:4px;border-radius:2px;background:var(--rc)}
 
 .rcard + .rcard {
   margin-top: 10px;
