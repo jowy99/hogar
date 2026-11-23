@@ -13,7 +13,9 @@
 .frow:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--sep)}
 .frow input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:max(1rem,17px);color:var(--fg);padding:12px 0;outline:none}
 .frow input::placeholder{color:var(--muted)}
-.frow:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+/* El anillo lleva el radio de la tarjeta: sin él, la esquina redondeada lo recortaba y se oscurecía. */
+.frow:has(:focus-visible){box-shadow:inset 0 0 0 2px var(--accent);border-radius:calc(var(--radius) - 1px)}
+.frow :is(input:not([type="checkbox"]),select):focus-visible{outline:2px solid transparent;outline-offset:0}
 .frow .val{color:var(--muted)}
 .frow > span:first-child{flex:none}
 .frow select{min-width:0;max-width:65%;text-overflow:ellipsis}
@@ -23,7 +25,9 @@
 @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{transition:none!important;animation:none!important}}
 /* Escritorio: hoja centrada con altura máxima y desplazamiento interno. */
 @media (min-width:900px){
-  .sheet{left:calc(50% - min(240px,50vw - 16px));right:auto;top:10vh;bottom:auto;width:min(480px,100vw - 32px);max-height:80vh;border-radius:20px;box-shadow:0 24px 60px rgb(40 25 10 / .25)}
+  .sheet-bg{background:rgb(12 16 14 / .55);transition-duration:.2s}
+  .sheet{inset:0;margin:auto;width:min(520px,100vw - 48px);height:fit-content;max-height:min(760px,100dvh - 96px);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 64px rgb(0 0 0 / .3);opacity:0;transform:translateY(8px) scale(.98);transition:opacity .15s ease-in,transform .15s ease-in,visibility 0s .15s}
+  .sheet.open{opacity:1;transform:none;transition:opacity .2s ease-out,transform .2s ease-out}
   .grab{display:none}
   .sheet-h{padding-top:10px}
 }

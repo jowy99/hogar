@@ -12,7 +12,17 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
     const prev = document.activeElement as HTMLElement | null
     const t = window.setTimeout(() => (ref.current?.querySelector<HTMLElement>('.sheet-body :is(input,select,textarea)') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }), 350)
     document.documentElement.classList.add('sheet-open')
-    return () => { window.clearTimeout(t); document.documentElement.classList.remove('sheet-open'); prev?.focus?.({ preventScroll: true }) }
+    const root = document.getElementById('root')
+    root?.setAttribute('inert', '')
+    return () => {
+      window.clearTimeout(t)
+      // Con otra hoja aún abierta, el fondo sigue bloqueado.
+      if (!document.querySelector('.sheet.open')) {
+        document.documentElement.classList.remove('sheet-open')
+        root?.removeAttribute('inert')
+      }
+      prev?.focus?.({ preventScroll: true })
+    }
   }, [open])
   const [first, ...rest] = confirmLabel.split(' ')
   const confirm = first === 'Guardar' && rest.length > 0 ? { label: first, hidden: { after: rest.join(' ') } } : { label: confirmLabel }
