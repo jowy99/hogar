@@ -13,6 +13,7 @@ import { addRecipePhoto, photosOf, useStore } from '../state/store'
 import { filterRecipes, FILTER_LABEL } from '../core/recipeFilter'
 import type { RecipeFilter } from '../core/recipeFilter'
 import { checkRecipe } from '../core/menuCheck'
+import { openRecipe, recipeOrigin, ORIGIN_LABEL } from '../state/recipeOrigin'
 
 function parseHash(): { view: 'list'; recipeId?: undefined; date?: undefined } | { view: 'detail'; recipeId: string; date?: string } {
   const hash = location.hash.slice(1)
@@ -51,7 +52,7 @@ export function RecetasScreen() {
   return (
     <>
       <LargeTitleHeader title="Recetas" actions={<HeaderButton label="Añadir" hidden={{ after: 'receta' }} onClick={() => setCreating(true)} strong />} />
-      <RecipeEditorSheet open={creating} onClose={() => setCreating(false)} onCreated={(id) => { location.hash = `recetas/${id}` }} />
+      <RecipeEditorSheet open={creating} onClose={() => setCreating(false)} onCreated={(id) => openRecipe(id, 'recetas')} />
       {s.recipes.length === 0 ? (
         <EmptyState text="Aún no hay recetas." action={<TextButton onClick={() => setCreating(true)}>Crear la primera</TextButton>} />
       ) : (
@@ -69,7 +70,7 @@ export function RecetasScreen() {
               const photo = photos[photos.length - 1]
               const photoUrl = photo ? s.photoUrls[photo.id] : undefined
               const hit = restrictions.flatMap((r) => checkRecipe(recipe, r)).find((f) => f.kind === 'contains')
-              return <RecipeCard key={recipe.id} recipe={recipe} photoUrl={photoUrl} warning={hit ? `Contiene ${hit.restriction.toLowerCase()}` : undefined} onOpen={() => { location.hash = `recetas/${recipe.id}` }} />
+              return <RecipeCard key={recipe.id} recipe={recipe} photoUrl={photoUrl} warning={hit ? `Contiene ${hit.restriction.toLowerCase()}` : undefined} onOpen={() => openRecipe(recipe.id, 'recetas')} />
             })}
           </div>
           {shown.length === 0 && <EmptyState text="Ninguna receta coincide." action={<TextButton onClick={() => { setQuery(''); setFilter('todas') }}>Quitar filtros</TextButton>} />}
@@ -87,6 +88,7 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
   const [tab, setTab] = useState<'ing' | 'pasos'>('ing')
   const [checked, setChecked] = useState<Set<number>>(new Set())
   const [cooking, setCooking] = useState(false)
+  const origin = recipeOrigin()
   useEffect(() => { setServings(recipe.servings) }, [recipe.servings])
   const photos = photosOf(s, recipe.id)
 
@@ -106,7 +108,7 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
     if (file) await addRecipePhoto(recipe, file)
   }
 
-  const handleBack = () => { location.hash = 'recetas' }
+  const handleBack = () => { location.hash = origin }
 
   const lastPhoto = photos[photos.length - 1]
   const lastPhotoUrl = lastPhoto ? s.photoUrls[lastPhoto.id] : undefined
@@ -117,7 +119,7 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
     <>
       <LargeTitleHeader
         title={recipe.name}
-        leading={<HeaderButton label="Recetas" hidden={{ before: 'Volver a' }} onClick={handleBack} back />}
+        leading={<HeaderButton label={ORIGIN_LABEL[origin]} hidden={{ before: 'Volver a' }} onClick={handleBack} back />}
         actions={oldDate ? undefined : <HeaderButton label="Editar" hidden={{ after: 'receta' }} onClick={() => setEditing(true)} strong />}
       />
       <RecipeEditorSheet open={editing} recipe={recipe} onClose={() => setEditing(false)} onSaved={(before, after) => setImpact(shoppingImpact(s.meals, before, after, TODAY))} />

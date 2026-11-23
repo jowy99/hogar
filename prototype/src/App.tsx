@@ -15,6 +15,7 @@ import { TareasScreen } from './screens/TareasScreen'
 import { MenuScreen } from './screens/MenuScreen'
 import { CompraScreen } from './screens/CompraScreen'
 import { RecetasScreen } from './screens/RecetasScreen'
+import { openRecipe } from './state/recipeOrigin'
 import { AjustesScreen } from './screens/AjustesScreen'
 
 export type Tab = 'hoy' | 'tareas' | 'menu' | 'compra' | 'recetas' | 'ajustes'
@@ -80,7 +81,7 @@ export default function App() {
         ) : <>
         {tab === 'hoy' && <HoyScreen />}
         {tab === 'tareas' && <TareasScreen />}
-        {tab === 'menu' && <MenuScreen onOpenRecipe={(id) => { location.hash = `recetas/${id}` }} />}
+        {tab === 'menu' && <MenuScreen onOpenRecipe={(id) => openRecipe(id, 'menu')} />}
         {tab === 'compra' && <CompraScreen />}
         {tab === 'recetas' && <RecetasScreen />}
         {tab === 'ajustes' && <AjustesScreen />}
