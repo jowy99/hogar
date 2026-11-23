@@ -2092,4 +2092,17 @@ export interface Recipe {
           steps: Steps;
         }
       ];
+  color?:
+    | "rojo"
+    | "naranja"
+    | "ambar"
+    | "lima"
+    | "verde"
+    | "turquesa"
+    | "celeste"
+    | "azul"
+    | "violeta"
+    | "fucsia"
+    | "rosa"
+    | "gris";
 }

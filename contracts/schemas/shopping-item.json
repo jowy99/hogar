@@ -22,14 +22,40 @@
     },
     "source": {
       "type": "string",
-      "enum": ["manual", "menu"]
+      "enum": [
+        "manual",
+        "menu"
+      ]
     },
     "review": {
       "type": "string",
       "minLength": 1,
       "maxLength": 300
+    },
+    "position": {
+      "type": "number",
+      "description": "Orden en la lista; sin ella, al final por orden de llegada."
+    },
+    "aisle": {
+      "type": "string",
+      "enum": [
+        "fruta",
+        "frescos",
+        "despensa",
+        "congelados",
+        "bebidas",
+        "limpieza",
+        "otros"
+      ],
+      "description": "Pasillo elegido a mano; sin él, se deduce del nombre."
     }
   },
-  "required": ["name", "qty", "unit", "purchased", "source"],
+  "required": [
+    "name",
+    "qty",
+    "unit",
+    "purchased",
+    "source"
+  ],
   "additionalProperties": false
 }

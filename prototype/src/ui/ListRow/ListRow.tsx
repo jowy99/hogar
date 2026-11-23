@@ -19,15 +19,20 @@ interface ListRowProps {
   menuItems?: MenuItem[]
   onClick?: () => void
   link?: boolean
+  /** Arrastrar con ratón: `tipo:id` (ver ui/drag/useDragZone). */
+  drag?: string
+  /** Destino ordenable: clave y tipos que admite. */
+  drop?: string
+  accept?: string
 }
 
-export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, swipeActions, menuItems, onClick, link }: ListRowProps) {
+export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, swipeActions, menuItems, onClick, link, drag, drop, accept }: ListRowProps) {
   const rowRef = useRef<HTMLDivElement>(null)
   const [dx, setDx] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [pressed, setPressed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const g = useRef({ x0: 0, y0: 0, base: 0, active: false, moved: false, timer: 0 })
+  const g = useRef({ x0: 0, y0: 0, base: 0, active: false, moved: false, noSwipe: false, timer: 0 })
   const maxOpen = -84 * (swipeActions?.length ?? 0)
   // Con casilla, el foco va a la casilla (sin controles anidados); la fila solo es enfocable si no la tiene.
   const focusableRow = !onCheck && !!(onClick || menuItems?.length)
@@ -36,17 +41,20 @@ export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, 
   const openMenu = () => { cancelPress(); g.current.active = false; setDragging(false); if (menuItems?.length) setMenuOpen(true) }
 
   const onPointerDown = (e: React.PointerEvent) => {
+    // Con ratón, arrastrar mueve la fila de sitio; deslizar y mantener pulsado son gestos táctiles.
+    const mouseDrag = e.pointerType === 'mouse' && !!drag
     if (e.button !== 0 || (e.target as HTMLElement).closest('.circle')) return
     g.current = { ...g.current, x0: e.clientX, y0: e.clientY, base: dx, active: true, moved: false }
+    g.current.noSwipe = mouseDrag
     setPressed(true)
-    if (menuItems?.length) g.current.timer = window.setTimeout(openMenu, 480)
+    if (menuItems?.length && !mouseDrag) g.current.timer = window.setTimeout(openMenu, 480)
   }
   const onPointerMove = (e: React.PointerEvent) => {
     const s = g.current
     if (!s.active) return
     const mx = e.clientX - s.x0
     if (Math.abs(mx) > 6 || Math.abs(e.clientY - s.y0) > 6) { s.moved = true; cancelPress() }
-    if (!swipeActions?.length || Math.abs(mx) < 6) return
+    if (s.noSwipe || !swipeActions?.length || Math.abs(mx) < 6) return
     if (!dragging) { setDragging(true); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) }
     setDx(Math.max(maxOpen, Math.min(0, s.base + mx)))
   }
@@ -89,7 +97,7 @@ export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, 
   )
 
   return (
-    <div ref={rowRef} className={cx('row', onCheck && 'task', checked && 'done', dx < 0 && 'sw', link && 'link')}>
+    <div ref={rowRef} data-drag={drag} data-drop={drop} data-accept={accept} data-sort={drop ? '' : undefined} className={cx('row', onCheck && 'task', checked && 'done', dx < 0 && 'sw', link && 'link')}>
       {swipeActions?.length ? (
         <div className="back" aria-hidden="true">
           {swipeActions.map((a) => (

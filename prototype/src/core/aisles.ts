@@ -239,13 +239,13 @@ function wordBoundaryMatch(text: string, keyword: string): boolean {
  * No muta la entrada. Omite grupos vacíos.
  */
 export function groupByAisle<
-  T extends { name: string; purchased: boolean },
+  T extends { name: string; purchased: boolean; aisle?: Aisle },
 >(items: T[]): { aisle: Aisle; label: string; items: T[] }[] {
   const result: { aisle: Aisle; label: string; items: T[] }[] = []
 
   for (const aisle of AISLE_ORDER) {
     const aisleItems = items.filter(
-      item => aisleOf(item.name) === aisle,
+      item => (item.aisle ?? aisleOf(item.name)) === aisle,
     )
 
     if (aisleItems.length === 0) continue

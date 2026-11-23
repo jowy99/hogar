@@ -1,5 +1,6 @@
 /** Tipos de dominio del organizador del hogar. */
 
+import type { Aisle } from './aisles';
 import type { Audience } from './audience';
 import type { Routine as RoutineRule, Swap as SwapRule } from './routines';
 
@@ -92,6 +93,10 @@ export interface ShoppingItem {
   source: 'manual' | 'menu';
   /** Motivo para revisar una cantidad calculada desde el menú (unidad no medible, unidades incompatibles…). */
   review?: string;
+  /** Orden elegido arrastrando; sin él, al final. */
+  position?: number;
+  /** Pasillo elegido a mano; sin él, se deduce del nombre. */
+  aisle?: Aisle;
   version: number;
 }
 
