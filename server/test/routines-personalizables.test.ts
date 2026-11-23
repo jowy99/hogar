@@ -158,11 +158,9 @@ test('skip en segundo turno: rotación diaria [ana, leo, nora] 3 personas, terce
     exceptions: [{ date: '2026-11-10', skip: true }],
   };
   const occs = occurrences('r1', r, '2026-11-09', '2026-11-15', []);
-  // 09: ana (idx 0), 10: skip, 11: leo (idx 1), 12: nora (idx 2), ...
+  // Quitar el turno del día 10 (de leo) no corre la rotación: el 11 sigue siendo de nora y el 12, de ana.
   assert.equal(occs.length, 6);
-  assert.equal(occs[0].assignee, 'ana');
-  assert.equal(occs[1].assignee, 'leo');
-  assert.equal(occs[2].assignee, 'nora');
+  assert.deepEqual(occs.slice(0, 3).map((o) => [o.date, o.assignee]), [['2026-11-09', 'ana'], ['2026-11-11', 'nora'], ['2026-11-12', 'ana']]);
 });
 
 /* ------------------------------------------------------------------ */
