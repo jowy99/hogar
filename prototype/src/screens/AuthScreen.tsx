@@ -2,6 +2,8 @@ import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { codeError, emailError, normalizeCode, normalizeEmail, passwordIssues } from '../core/authValidation'
 import { saveSession, type AuthProvider, type AuthResult } from '../state/auth'
 import { defaultAuthProvider } from '../state/authProvider'
+import { PlateDefs, Plate, Scene, type Place } from '../ui'
+import { useLook } from '../state/look'
 import './AuthScreen.css'
 
 type View = 'login' | 'code' | 'register' | 'verify' | 'forgot' | 'reset'
@@ -53,17 +55,20 @@ export function BrandMark() {
  * Escritorio: bloque centrado con el mensaje y una vista previa de la app a la izquierda y la tarjeta del formulario a la derecha.
  */
 export function AuthLayout({ children, tagline = 'Comidas, compra, tareas y agenda de casa, en un solo sitio.' }: { children: ReactNode; tagline?: string }) {
+  const look = useLook()
   return (
     <div className="auth">
+      <PlateDefs />
+      {look.skin === 'postal' && <Scene place={look.id as Place} tall />}
       <div className="auth-wrap">
         <aside className="auth-side" aria-hidden="true">
           <p className="abrand"><BrandMark /><span>Organizador del hogar</span></p>
           <p className="auth-tag">{tagline}</p>
           <p className="auth-sub">Para toda la casa, también sin conexión.</p>
           <div className="apreview">
-            <div className="apcard" style={area('menu')}><span className="apk">Cena de hoy</span><b>Lentejas con verduras</b><span className="apm">4 raciones · 40 min</span></div>
-            <div className="apcard" style={area('compra')}><span className="apk">Falta comprar</span><span className="appills"><em>Pan</em><em>Leche</em><em>Huevos</em><em>+3</em></span></div>
-            <div className="apcard" style={area('tareas')}><span className="apk">Tareas</span><span className="aprow"><b>Limpiar el baño</b><span className="apav">L</span></span><span className="aprow"><b>Poner la lavadora</b><span className="apav">N</span></span></div>
+            <span className="app-plate"><Plate kind="huevo" /><b>Tortilla de patatas</b></span>
+            <span className="app-plate"><Plate kind="arroz" /><b>Paella valenciana</b></span>
+            <span className="app-plate"><Plate kind="ensalada" /><b>Ensalada de legumbres</b></span>
           </div>
         </aside>
         <main className="auth-main">

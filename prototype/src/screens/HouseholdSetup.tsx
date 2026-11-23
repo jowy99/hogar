@@ -36,7 +36,7 @@ export function HouseholdSetup({ api: given, onReady, onSignOut, isMinor, onCanc
     <AuthLayout tagline="Un hogar es el sitio que compartís: menú, compra, tareas y agenda.">
       {mode === 'choose' && (
         <>
-          <header className="ahead"><h1>Tu hogar</h1><p>Crea uno nuevo o únete al de alguien que te haya invitado.</p></header>
+          <header className="ahead"><h1>Tu hogar</h1><p>{isMinor ? 'Únete al de alguien que te haya invitado.' : 'Crea uno nuevo o únete al de alguien que te haya invitado.'}</p></header>
           <MyRequests api={api} onAccepted={onReady} />
           <div className="aform">
             {!isMinor && <button type="button" className="abtn primary" onClick={() => setMode('create')}>Crear un hogar</button>}

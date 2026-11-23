@@ -47,7 +47,7 @@ export function HoyScreen() {
           eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
           title={view === 'hoy' ? 'Hoy' : 'Semana'}
           display={display}
-          actions={<HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
+          actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
         />
         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
       </div>
@@ -199,7 +199,8 @@ function Today({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
               />
             )
           })}
-          <ListRow title={<span className="accent-text">Añadir evento</span>} onClick={() => setEventSheet({})} />
+          {events.length === 0 && !onEdit && <ListRow title="Sin eventos hoy" />}
+          {onEdit && <ListRow title={<span className="accent-text">Añadir evento</span>} onClick={() => setEventSheet({})} />}
         </GroupedSection>
       </div>
 
