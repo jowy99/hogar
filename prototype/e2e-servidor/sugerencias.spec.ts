@@ -26,7 +26,7 @@ test('sugerencias de menú: Nora propone dos platos, Ana acepta uno y el otro pi
   }
 
   // Ana sincroniza y ve las dos sugerencias en el menú.
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await page.goto('/#menu')
   const row = page.locator('.row', { hasText: `Comida · ${lentejas}` }).filter({ hasText: '2 sugerencias' })

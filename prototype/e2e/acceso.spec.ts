@@ -50,6 +50,7 @@ test('entra con un código por correo', async ({ page }) => {
 test('cerrar sesión vuelve a la pantalla de acceso', async ({ page }) => {
   await entrarComoAna(page)
   await page.getByRole('button', { name: /Abrir ajustes/ }).first().click()
+  await page.getByRole('button', { name: /^Cuenta/ }).click()
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await expect(acceso(page)).toBeVisible()
 })

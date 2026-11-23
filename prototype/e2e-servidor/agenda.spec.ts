@@ -9,7 +9,7 @@ const NORA = 'e1e1e1e1-0000-0000-0000-000000000004'
 // AC-11: una cuenta publica un examen para un rol y excluye a una persona concreta; esa persona no lo recibe.
 test('evento para adultos excepto Leo: Bruno lo recibe, Leo y Nora no (AC-11)', async ({ page, request, browserName }) => {
   const title = `Examen de conducir ${browserName}`
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await page.goto('/#hoy')
   await page.getByText('Añadir evento').click()
@@ -22,7 +22,7 @@ test('evento para adultos excepto Leo: Bruno lo recibe, Leo y Nora no (AC-11)', 
   await expect(page.locator('main').getByText(`${title}`)).toBeVisible()
   await expect(page.locator('main .row', { hasText: title })).toContainText('Adultos menos Leo')
 
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await expect(page.locator('.front', { hasText: 'Cambios sin enviar' })).toContainText('Ninguno')
 

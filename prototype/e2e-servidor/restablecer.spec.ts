@@ -23,7 +23,7 @@ test('el enlace del correo deja elegir una contraseña nueva, entra y anula la a
   await expect(page.getByRole('heading', { name: 'Elige una contraseña nueva' })).toBeVisible()
   await page.getByLabel('Contraseña nueva').fill(nueva)
   await page.getByRole('button', { name: 'Guardar y entrar' }).click()
-  await expect(page.getByRole('heading', { name: 'Tu hogar' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Completa tu cuenta' })).toBeVisible()
   expect(await page.evaluate(() => location.hash)).toBe('')
 
   expect((await request.post(`${API}/auth/login`, { headers: h, data: { email, password: vieja } })).status()).toBe(401)

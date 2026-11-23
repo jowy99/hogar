@@ -30,7 +30,7 @@ test('relevo sin deuda: Leo cede su martes, Ana lo acepta en la app y la rotaciÃ
     compensation: null, status: 'proposed', basedOnVersion: 1,
   } })).status).toBe('applied')
 
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await page.goto('/#tareas')
   await page.getByRole('button', { name: 'Rutinas' }).click()
@@ -44,7 +44,7 @@ test('relevo sin deuda: Leo cede su martes, Ana lo acepta en la app y la rotaciÃ
   await expect(day(/Jueves 12/)).toContainText('Leo')
 
   // El servidor lo tiene confirmado (dos aceptaciones, cada una con su cuenta).
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await expect(page.locator('.front', { hasText: 'Cambios sin enviar' })).toContainText('Ninguno')
   const serverStatus = async () => {

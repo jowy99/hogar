@@ -28,7 +28,7 @@ test('foto de receta: se guarda sin red en el dispositivo, se sube en dos pasos 
   expect(push.status()).toBe(200)
 
   // La app la recibe al sincronizar.
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await page.goto(`/#recetas/${recipeId}`)
   await expect(page.getByRole('heading', { name })).toBeVisible()
@@ -41,7 +41,7 @@ test('foto de receta: se guarda sin red en el dispositivo, se sube en dos pasos 
 
   // Con red: se sincroniza y la foto queda disponible.
   await page.context().setOffline(false)
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await page.goto(`/#recetas/${recipeId}`)
   await expect(page.locator('.gallery .photo')).toHaveCount(1)

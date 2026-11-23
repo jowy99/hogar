@@ -17,6 +17,7 @@ test.describe('offline', () => {
 
   async function goAjustes(page: Page) {
     await page.getByRole('button', { name: /Abrir ajustes/ }).first().click()
+    await page.getByRole('button', { name: /Sincronización y datos/ }).click()
   }
 
   // Test 1: Persistencia sin red

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 const NORA = 'e1e1e1e1-0000-0000-0000-000000000004'
 
 test('perfil de comensal: añadir una alergia con el teclado, aceptar una sugerencia y conservarlo al recargar', async ({ page }) => {
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/comensales')
   await page.getByRole('button', { name: /Nora/ }).click()
   await expect(page).toHaveURL(new RegExp(`#ajustes/perfil/${NORA}$`))
   await expect(page.getByRole('heading', { name: 'Nora' })).toBeVisible()

@@ -9,7 +9,7 @@ const LEO = 'e1e1e1e1-0000-0000-0000-000000000003'
 const NORA = 'e1e1e1e1-0000-0000-0000-000000000004'
 
 async function syncFromSettings(page: Page) {
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await expect(page.locator('.front', { hasText: 'Cambios sin enviar' })).toContainText('Ninguno')
 }
@@ -41,7 +41,7 @@ test('perfil: un dispositivo lo envía, el servidor lo valida y otro dispositivo
   // Dispositivo 2 (otra instalación de Ana): la copia inicial trae el perfil.
   const ctx2 = await browser.newContext()
   const p2 = await ctx2.newPage()
-  await p2.goto('/#ajustes')
+  await p2.goto('/#ajustes/datos')
   await p2.getByText('Sincronizar ahora').click()
   await p2.goto(`/#ajustes/perfil/${person}`)
   await expect(p2.getByText(allergy)).toBeVisible()
@@ -50,7 +50,7 @@ test('perfil: un dispositivo lo envía, el servidor lo valida y otro dispositivo
   if (browserName === 'webkit') {
     const del = await request.delete(`${API}/households/${HOGAR}/members/${ANA}`, { headers: { 'x-test-account': BRUNO } })
     expect(del.status()).toBe(204)
-    await p2.goto('/#ajustes')
+    await p2.goto('/#ajustes/datos')
     await p2.getByText('Sincronizar ahora').click()
     await expect(p2.getByRole('heading', { name: 'Ya no tienes acceso a este hogar' })).toBeVisible()
     await p2.reload()

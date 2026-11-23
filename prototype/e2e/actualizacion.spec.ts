@@ -14,7 +14,7 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
   const circle = page.locator('.row.task .circle').first()
   await circle.click()
   await expect(circle).toHaveAttribute('aria-pressed', 'true')
-  await page.goto('/#ajustes')
+  await page.goto('/#ajustes/datos')
   const pendingRow = page.locator('.row', { hasText: 'Cambios sin enviar' }).locator('.sub')
   await expect(pendingRow).toHaveText('1')
   const oldVersion = await page.locator('.row', { hasText: 'Versión' }).locator('.sub').textContent()
@@ -39,7 +39,7 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
   const version = page.locator('.row', { hasText: 'Versión' }).locator('.sub')
   await expect.poll(async () => {
     try {
-      await page.goto('/#ajustes')
+      await page.goto('/#ajustes/datos')
       const text = await version.textContent({ timeout: 3_000 })
       return !!text && text !== oldVersion
     } catch {
