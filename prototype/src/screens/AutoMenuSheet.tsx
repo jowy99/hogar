@@ -3,7 +3,9 @@ import { proposeWeek } from '../core/autoMenu'
 import { addMeal, useStore } from '../state/store'
 import { TODAY, dayLabel } from '../state/dates'
 import { useWeek } from '../state/week'
-import { Sheet, GroupedSection, ListRow, Chip, ChipBar } from '../ui'
+import { Sheet, GroupedSection, Chip, ChipBar, ListRow } from '../ui'
+import { Plate } from '../ui/RecipeArt/RecipeArt'
+import './TemplateSheet.css'
 
 type Proposal = ReturnType<typeof proposeWeek>['proposals'][number]
 
@@ -96,14 +98,34 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
             <GroupedSection key={date} header={dayLabel(date)}>
               {proposals.map((p) => {
                 const key = `${p.date}|${p.slot}`
+                const checked = selected.has(key)
                 return (
-                  <ListRow
-                    key={key}
-                    title={`${p.slot === 'comida' ? 'Comida' : 'Cena'} · ${p.title}`}
-                    subtitle={p.reason}
-                    checked={selected.has(key)}
-                    onCheck={() => toggle(key)}
-                  />
+                  <div key={key} className="am-row">
+                    <div className="am-day">{dayLabel(p.date)}</div>
+                    <Plate kind="otro" className="am-plate rart-sm" />
+                    <div className="am-info">
+                      <div className="am-title">{p.title}</div>
+                      <div className="am-reason">{p.reason}</div>
+                    </div>
+                    <div className="am-actions">
+                      <button
+                        type="button"
+                        className="am-btn"
+                        onClick={() => toggle(key)}
+                        aria-label={checked ? `Omitir ${p.title}` : `Cambiar ${p.title}`}
+                      >
+                        {checked ? 'Omitir' : 'Cambiar'}
+                      </button>
+                      <button
+                        type="button"
+                        className="am-btn"
+                        onClick={() => toggle(key)}
+                        aria-label={checked ? `Quitar ${p.title}` : `Añadir ${p.title}`}
+                      >
+                        {checked ? 'Quitar' : 'Añadir'}
+                      </button>
+                    </div>
+                  </div>
                 )
               })}
             </GroupedSection>

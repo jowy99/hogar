@@ -1,0 +1,38 @@
+/* ═══════════════════════════════════════════
+   TemplateSheet — tarjetas de plantillas
+   ═══════════════════════════════════════════ */
+
+/* ── Tarjeta destacada: guardar esta semana ── */
+.tpl-hl{margin:var(--sp-2) var(--gutter,0) var(--sp-4);padding:var(--sp-4);background:var(--accent);color:var(--accent-fg);border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.tpl-hl span{font-weight:600;font-size:15px;line-height:1.3;margin-right:auto}
+.tpl-hl button{min-height:44px;min-width:44px;border:0;background:color-mix(in srgb,var(--accent-fg) 16%,transparent);color:var(--accent-fg);border-radius:var(--radius-sm);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0 var(--sp-3);display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
+
+/* ── Tarjeta de plantilla ── */
+.tpl-card{margin:var(--sp-2) var(--gutter,0);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.tpl-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);min-height:52px}
+.tpl-info{flex:1;min-width:0}
+.tpl-name{font-size:15px;font-weight:600;line-height:1.3}
+.tpl-count{font-size:14px;color:var(--muted);line-height:1.3}
+.tpl-apply{min-height:44px;min-width:44px;border:0;background:var(--accent);color:var(--accent-fg);border-radius:var(--radius-sm);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0 var(--sp-3);display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
+.tpl-del{min-height:44px;min-width:44px;border:0;background:var(--fill);color:var(--danger);border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+.tpl-del svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* ── Platos en miniatura (40 px) ── */
+.tpl-plates{display:flex;gap:var(--sp-1);padding:0 var(--sp-4) var(--sp-3)}
+.tpl-plate{width:40px;height:40px;flex:none}
+
+/* ── Estado vacío ── */
+.tpl-empty{margin:var(--sp-4) var(--gutter,0);text-align:center;display:grid;gap:var(--sp-3);justify-items:center}
+.tpl-empty .rart-sm{width:96px;height:96px}
+.tpl-empty p{margin:0;color:var(--muted);font-size:15px;line-height:1.4}
+.tpl-empty button{min-height:44px;border:0;background:var(--accent);color:var(--accent-fg);border-radius:var(--radius-sm);font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:0 var(--sp-4);display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* ── AutoMenuSheet — filas de propuesta ── */
+.am-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);min-height:52px}
+.am-day{width:56px;flex:none;font-size:14px;font-weight:600;color:var(--fg);text-align:center;flex-shrink:0}
+.am-plate{width:44px;height:44px;flex:none}
+.am-info{flex:1;min-width:0}
+.am-title{font-size:15px;font-weight:600;line-height:1.3}
+.am-reason{font-size:14px;color:var(--muted);line-height:1.3}
+.am-actions{display:flex;gap:var(--sp-1);flex:none}
+.am-btn{min-height:44px;min-width:44px;border:0;background:var(--fill);color:var(--fg);border-radius:var(--radius-sm);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 var(--sp-2);display:flex;align-items:center;justify-content:center;gap:4px;flex:none}

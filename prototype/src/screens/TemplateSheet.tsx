@@ -4,7 +4,10 @@ import { templateFromWeek, applyTemplate } from '../core/weekTemplate';
 import { loadTemplates, deleteTemplate, saveTemplate, type SavedTemplate } from '../state/templates';
 import { dayLabel } from '../state/dates';
 import { useWeek } from '../state/week';
+import type { DishKind } from '../core/dishKind';
 import { Sheet, FormRow, GroupedSection, ListRow, Chip, ChipBar, TextButton } from '../ui';
+import { Plate } from '../ui/RecipeArt/RecipeArt';
+import './TemplateSheet.css';
 
 export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useStore();
@@ -86,20 +89,58 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
             placeholder="Nombre de la plantilla"
           />
         </FormRow>
-        <TextButton onClick={handleSave}>Guardar esta semana como plantilla</TextButton>
+        <button type="button" className="tpl-hl" onClick={handleSave}>
+          <span>Guardar esta semana</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+        </button>
         {message && <p className="hint" role="status">{message}</p>}
         <GroupedSection header="Tus plantillas">
           {list.length === 0 ? (
-            <p className="hint">Aún no has guardado ninguna.</p>
+            <div className="tpl-empty">
+              <Plate kind="otro" className="rart-sm" />
+              <p>Guarda una semana con comidas para crear tu primera plantilla.</p>
+              <button type="button" onClick={handleSave}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M8 3v10M3 8h10" />
+                </svg>
+                Guardar esta semana
+              </button>
+            </div>
           ) : (
-            list.map((t) => (
-              <ListRow
-                key={t.id}
-                title={t.name}
-                subtitle={`${t.meals.length} comidas`}
-                onClick={() => setChosen(t)}
-              />
-            ))
+            list.map((t) => {
+              const kinds = t.meals.map((m) => {
+                const d = m.kind as DishKind | undefined
+                return d ?? 'otro' as DishKind
+              }).slice(0, 5);
+              return (
+                <div key={t.id} className="tpl-card">
+                  <div className="tpl-row">
+                    <div className="tpl-info" onClick={() => setChosen(t)}>
+                      <div className="tpl-name">{t.name}</div>
+                      <div className="tpl-count">{t.meals.length} comidas</div>
+                    </div>
+                    <button type="button" className="tpl-apply" onClick={() => setChosen(t)}>
+                      Aplicar
+                    </button>
+                    <button type="button" className="tpl-del" aria-label="Borrar plantilla" onClick={() => {
+                      setChosen(t);
+                      setTimeout(() => handleDelete(), 0);
+                    }}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="tpl-plates">
+                    {kinds.map((kind, i) => (
+                      <Plate key={i} kind={kind} className="tpl-plate rart-sm" />
+                    ))}
+                  </div>
+                </div>
+              );
+            })
           )}
         </GroupedSection>
       </Sheet>
