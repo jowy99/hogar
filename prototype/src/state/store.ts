@@ -136,7 +136,12 @@ export async function initStore(): Promise<void> {
     window.addEventListener('offline', onNet)
     await reload()
     emit({ ready: true })
-    if (REMOTE && CAN_SYNC && navigator.onLine) void syncNow()
+    if (REMOTE && CAN_SYNC) {
+      void autoSync()
+      // Los cambios de las demás personas llegan mientras la app está a la vista y al volver a ella.
+      window.setInterval(() => void autoSync(), PULL_EVERY)
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void autoSync() })
+    }
   } catch (e) {
     emit({ ready: true, error: e instanceof Error ? e.message : 'No se pudieron abrir los datos locales.' })
   }
@@ -150,6 +155,26 @@ async function run(fn: () => Promise<void>): Promise<void> {
     emit({ error: e instanceof Error ? e.message : 'No se pudo guardar el cambio.' })
   }
   await reload()
+  scheduleSync()
+}
+
+/* ---------- Sincronización automática (solo con servidor) ---------- */
+const SYNC_DELAY = 1200
+const PULL_EVERY = 20_000
+let syncTimer = 0
+let syncing = false
+const canAuto = () => REMOTE && CAN_SYNC && navigator.onLine && document.visibilityState === 'visible' && !state.accessRevoked
+
+/** Tras un cambio, se envía solo; varios cambios seguidos van juntos. */
+function scheduleSync(): void {
+  if (!canAuto() || syncing || state.sync.pending === 0) return
+  window.clearTimeout(syncTimer)
+  syncTimer = window.setTimeout(() => void autoSync(), SYNC_DELAY)
+}
+async function autoSync(): Promise<void> {
+  if (!canAuto() || syncing) return
+  syncing = true
+  try { await syncNow() } finally { syncing = false }
 }
 
 /* Versión optimista: cada cambio local sube la versión y la operación lleva la anterior como baseVersion. */
