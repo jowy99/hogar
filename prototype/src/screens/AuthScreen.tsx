@@ -72,7 +72,6 @@ export function AuthLayout({ children, tagline = 'Comidas, compra, tareas y agen
           </div>
         </aside>
         <main className="auth-main">
-          <div className="alandscape" aria-hidden="true"><BrandMark /></div>
           <p className="abrand auth-brand-m"><BrandMark /><span>Organizador del hogar</span></p>
           <div className="auth-card">{children}</div>
         </main>

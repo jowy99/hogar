@@ -81,13 +81,13 @@
 /* En móvil el formulario va en una tarjeta sobre el paisaje o el color del estilo. */
 :root[data-skin="postal"] :is(.abrand,.auth-tag,.auth-sub){color:var(--skyfg)}
 @media (max-width:899px){
-  .auth{align-items:start;padding-top:calc(var(--sp-6) + env(safe-area-inset-top,0px))}
-  .auth-main{position:relative;display:block}
-  .alandscape{position:absolute;inset:0;height:220px;background:linear-gradient(to bottom,var(--c1),var(--c2));display:grid;place-items:center}
-  .alandscape .amark{width:32px;height:32px;grid-template-columns:repeat(2,14px)}
-  .alandscape .amark i{width:14px;height:14px}
-  .auth-brand-m{margin-top:calc(220px + var(--sp-5));display:flex;justify-content:center}
-  .auth-card{width:100%;max-width:none;margin-top:-24px;height:calc(100dvh - 24px);padding:var(--sp-6) 0;border-radius:32px 32px 0 0;background:var(--surface);box-shadow:0 18px 44px -18px var(--sh),0 0 0 1px var(--line)}
+  .auth{place-items:stretch;padding:0}
+  .auth-wrap{display:block;max-width:none}
+  .auth-main{display:grid;grid-template-rows:auto 1fr;gap:0;justify-items:stretch;min-height:100dvh}
+  .auth-brand-m{max-width:none;min-height:calc(172px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column;justify-content:center;gap:var(--sp-2);font-size:18px}
+  .auth-brand-m .amark{grid-template-columns:repeat(2,16px);gap:4px}
+  .auth-brand-m .amark i{width:16px;height:16px}
+  .auth-card{max-width:none;align-content:start;padding:var(--sp-8) max(var(--sp-6),env(safe-area-inset-right,0px)) calc(var(--sp-8) + env(safe-area-inset-bottom,0px)) max(var(--sp-6),env(safe-area-inset-left,0px));border-radius:32px 32px 0 0;background:var(--surface);box-shadow:0 -8px 30px -12px var(--sh)}
   .aform{gap:20px}
   .afield input,.afield select{min-height:56px}
   .abtn{min-height:56px}
@@ -95,7 +95,7 @@
   .ademo{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-4);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
   .ademo p{margin:0;font-size:13px;color:var(--muted)}
   .ademo .alink{flex:none;padding:0 var(--sp-3);font-size:14px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--fg);font-weight:600}
-  .alink.center{border:1.5px solid var(--line);border-radius:999px;padding:var(--sp-3) var(--sp-5);background:var(--surface);color:var(--fg);font-weight:600;font-size:15px;min-height:44px;width:fit-content}
+  .alink.center{border:1.5px solid var(--line);border-radius:999px;padding:0 var(--sp-5);background:var(--surface);color:var(--fg);font-weight:650;font-size:16px;min-height:56px;width:100%}
 }
 @media (min-width:900px){:root[data-skin="postal"] .auth-wrap{padding-top:40px}:root[data-skin="postal"] .auth-side{align-content:start;gap:var(--sp-4);align-self:start}:root[data-skin="postal"] .apreview{margin-top:150px}.auth-card{border:0}}
 .hpick-b > span:last-child{display:grid}
