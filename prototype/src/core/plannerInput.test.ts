@@ -199,7 +199,7 @@ describe('plannerInput', () => {
             date: '2026-11-17',
             index: 0,
             assignee: 'l',
-            swappedBy: null,
+            swappedBy: null, time: null, title: 'Rutina', durationMin: 30
           },
         },
       ],
@@ -235,7 +235,7 @@ describe('plannerInput', () => {
             date: '2026-11-17',
             index: 0,
             assignee: null,
-            swappedBy: null,
+            swappedBy: null, time: null, title: 'Rutina', durationMin: 30
           },
         },
       ],
@@ -274,7 +274,7 @@ describe('plannerInput', () => {
             date: '2026-11-17',
             index: 0,
             assignee: 'a',
-            swappedBy: null,
+            swappedBy: null, time: null, title: 'Rutina', durationMin: 30
           },
         },
         {
@@ -298,7 +298,7 @@ describe('plannerInput', () => {
             date: '2026-11-18',
             index: 0,
             assignee: null,
-            swappedBy: null,
+            swappedBy: null, time: null, title: 'Rutina', durationMin: 30
           },
         },
       ],
@@ -347,7 +347,7 @@ describe('plannerInput', () => {
             date: '2026-11-23',
             index: 0,
             assignee: 'a',
-            swappedBy: null,
+            swappedBy: null, time: null, title: 'Rutina', durationMin: 30
           },
         },
       ],
@@ -396,7 +396,7 @@ describe('plannerInput', () => {
             date: '2026-11-16',
             index: 0,
             assignee: 'a',
-            swappedBy: null,
+            swappedBy: null, time: null, title: 'Rutina', durationMin: 30
           },
         },
       ],
@@ -469,7 +469,7 @@ describe('plannerInput', () => {
             date: '2026-11-19',
             index: 0,
             assignee: 'a',
-            swappedBy: null,
+            swappedBy: null, time: null, title: 'Rutina', durationMin: 30
           },
         },
       ],

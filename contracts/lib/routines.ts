@@ -2,10 +2,27 @@ export interface Routine {
   title: string;
   durationMin: number;
   startDate: string;
-  recurrence: { every: 'day' | 'week'; interval: number; weekdays: number[] };
-  assignment: { mode: 'fixed' | 'voluntary' | 'rotating'; people: string[] };
+  /** Último día con turnos, incluido. Sin él, no termina. */
+  endDate?: string;
+  recurrence: { every: 'day' | 'week' | 'month'; interval: number; weekdays: number[]; /** Solo `month`: 1-31; si el mes es más corto, su último día. */ monthDay?: number };
+  assignment: { mode: 'fixed' | 'voluntary' | 'rotating' | 'weekday'; people: string[]; /** Solo `weekday`: «0» lunes … «6» domingo. */ byWeekday?: Record<string, string> };
   window: { from: string; to: string } | null;
+  /** Hora común; null o ausente = sin hora. */
+  time?: string | null;
+  /** Hora distinta en un día de la semana («0» lunes … «6» domingo); null = sin hora ese día. */
+  times?: Record<string, string | null>;
+  /** Cambios de un solo turno. */
+  exceptions?: RoutineException[];
   active: boolean;
+}
+
+export interface RoutineException {
+  date: string;
+  skip?: boolean;
+  time?: string | null;
+  title?: string;
+  durationMin?: number;
+  assigneeId?: string;
 }
 
 export interface Swap {
@@ -26,6 +43,9 @@ export interface Occurrence {
   index: number;
   assignee: string | null;
   swappedBy: string | null;
+  time: string | null;
+  title: string;
+  durationMin: number;
 }
 
 const MS_PER_DAY = 86400000;
@@ -70,6 +90,7 @@ export function occurrenceDates(
 
   const start = toDate(r.startDate);
   const toD = toDate(to);
+  const endDate = r.endDate ? toDate(r.endDate) : null;
   const results: { date: string; index: number }[] = [];
 
   if (r.recurrence.every === 'day') {
@@ -78,12 +99,12 @@ export function occurrenceDates(
       const date = new Date(start.getTime() + d * MS_PER_DAY);
       const ds = toStr(date);
       if (ds < from || ds > to) continue;
+      if (endDate && date > endDate) continue;
       if (d % r.recurrence.interval !== 0) continue;
       const index = d / r.recurrence.interval;
       results.push({ date: ds, index });
     }
-  } else {
-    // every === 'week'
+  } else if (r.recurrence.every === 'week') {
     const startMonday = getMonday(start);
     const startMondayStr = toStr(startMonday);
     const toMonday = getMonday(toD);
@@ -102,6 +123,7 @@ export function occurrenceDates(
           const ds = toStr(occDate);
           // Antes del inicio no hay ocurrencia ni cuenta para la rotación.
           if (occDate.getTime() < start.getTime()) continue;
+          if (endDate && occDate > endDate) continue;
           if (ds > to || ds < from) {
             index++;
             continue;
@@ -113,6 +135,20 @@ export function occurrenceDates(
 
       weekMon.setUTCDate(weekMon.getUTCDate() + 7);
     }
+  } else {
+    // every === 'month': día fijo; si el mes es más corto, su último día.
+    const day = r.recurrence.monthDay ?? start.getUTCDate();
+    let index = 0;
+    for (let m = 0; ; m += r.recurrence.interval) {
+      const last = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + m + 1, 0));
+      const date = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), Math.min(day, last.getUTCDate())));
+      const ds = toStr(date);
+      if (ds > to || (r.endDate && ds > r.endDate)) break;
+      // Antes del inicio no hay ocurrencia ni cuenta para la rotación.
+      if (ds < r.startDate) continue;
+      if (ds >= from) results.push({ date: ds, index });
+      index++;
+    }
   }
 
   return results;
@@ -122,10 +158,19 @@ export function occurrenceDates(
 /*  baseAssignee                                                     */
 /* ------------------------------------------------------------------ */
 
-export function baseAssignee(r: Routine, index: number): string | null {
+export function baseAssignee(
+  r: Routine,
+  index: number,
+  dateStr?: string,
+): string | null {
   if (r.assignment.mode === 'fixed') return r.assignment.people[0];
   if (r.assignment.mode === 'rotating')
     return r.assignment.people[index % r.assignment.people.length];
+  if (r.assignment.mode === 'weekday' && dateStr) {
+    const d = toDate(dateStr);
+    const dow = String(dayOfWeek(d));
+    return r.assignment.byWeekday?.[dow] ?? null;
+  }
   return null; // voluntary
 }
 
@@ -152,35 +197,26 @@ export function occurrences(
     if (s.compensation && s.compensation.routineId === routineId) compByDate.set(s.compensation.date, s);
   }
 
-  return dates.map(({ date, index }) => {
-    const occId = `${routineId}:${date}`;
-    const base = baseAssignee(r, index);
+  const exceptions = new Map<string, RoutineException>();
+  for (const ex of r.exceptions ?? []) {
+    exceptions.set(ex.date, ex);
+  }
 
+  return dates.flatMap(({ date, index }): Occurrence[] => {
+    const ex = exceptions.get(date);
+    // Un turno quitado no aparece, pero la rotación de los demás no cambia.
+    if (ex?.skip) return [];
+    const wd = String(dayOfWeek(toDate(date)));
+    const time = ex && 'time' in ex ? ex.time : r.times && wd in r.times ? r.times[wd] : r.time;
+    const turn = {
+      occurrenceId: `${routineId}:${date}`, routineId, date, index,
+      time: time ?? null, title: ex?.title ?? r.title, durationMin: ex?.durationMin ?? r.durationMin,
+    };
     const direct = swapByDate.get(date);
-    if (direct) {
-      return {
-        occurrenceId: occId,
-        routineId,
-        date,
-        index,
-        assignee: direct.to,
-        swappedBy: direct.from,
-      };
-    }
-
+    if (direct) return [{ ...turn, assignee: direct.to, swappedBy: direct.from }];
     const comp = compByDate.get(date);
-    if (comp) {
-      return {
-        occurrenceId: occId,
-        routineId,
-        date,
-        index,
-        assignee: comp.from,
-        swappedBy: comp.to,
-      };
-    }
-
-    return { occurrenceId: occId, routineId, date, index, assignee: base, swappedBy: null };
+    if (comp) return [{ ...turn, assignee: comp.from, swappedBy: comp.to }];
+    return [{ ...turn, assignee: ex?.assigneeId ?? baseAssignee(r, index, date), swappedBy: null }];
   });
 }
 
@@ -209,4 +245,27 @@ export function canConfirmSwap(
     };
   }
   return { ok: true };
+}
+
+/* ------------------------------------------------------------------ */
+/*  splitRoutine                                                     */
+/* ------------------------------------------------------------------ */
+
+export function splitRoutine(r: Routine, date: string): { before: Routine; after: Routine } {
+  const shift = (d: string, n: number) => toStr(new Date(toDate(d).getTime() + n * MS_PER_DAY));
+  const first = occurrenceDates(r, date, shift(date, 400))[0];
+  const people = r.assignment.people;
+  const turn = first && r.assignment.mode === 'rotating' ? first.index % people.length : 0;
+  const ex = r.exceptions ?? [];
+  return {
+    before: { ...r, endDate: shift(date, -1), exceptions: ex.filter((x) => x.date < date) },
+    after: {
+      ...r,
+      startDate: first?.date ?? date,
+      // El día del mes se fija: si el primer turno cae en un mes corto, no se queda en su último día para siempre.
+      ...(r.recurrence.every === 'month' ? { recurrence: { ...r.recurrence, monthDay: r.recurrence.monthDay ?? toDate(r.startDate).getUTCDate() } } : {}),
+      assignment: { ...r.assignment, people: [...people.slice(turn), ...people.slice(0, turn)] },
+      exceptions: ex.filter((x) => x.date >= date),
+    },
+  };
 }

@@ -18,12 +18,16 @@
       "type": "string",
       "format": "date"
     },
+    "endDate": {
+      "type": "string",
+      "format": "date"
+    },
     "recurrence": {
       "type": "object",
       "properties": {
         "every": {
           "type": "string",
-          "enum": ["day", "week"]
+          "enum": ["day", "week", "month"]
         },
         "interval": {
           "type": "integer",
@@ -39,6 +43,11 @@
           },
           "uniqueItems": true,
           "maxItems": 7
+        },
+        "monthDay": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
         }
       },
       "required": ["every", "interval", "weekdays"],
@@ -65,7 +74,7 @@
       "properties": {
         "mode": {
           "type": "string",
-          "enum": ["fixed", "voluntary", "rotating"]
+          "enum": ["fixed", "voluntary", "rotating", "weekday"]
         },
         "people": {
           "type": "array",
@@ -76,6 +85,16 @@
           "uniqueItems": true,
           "minItems": 1,
           "maxItems": 12
+        },
+        "byWeekday": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[0-6]$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       },
       "required": ["mode", "people"],
@@ -112,6 +131,19 @@
               "minItems": 2
             }
           }
+        },
+        "else": {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "weekday"
+              }
+            },
+            "required": ["mode"]
+          },
+          "then": {
+            "required": ["byWeekday"]
+          }
         }
       }
     },
@@ -134,6 +166,71 @@
           "additionalProperties": false
         }
       ]
+    },
+    "time": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        }
+      ]
+    },
+    "times": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[0-6]$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "null" },
+          {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          }
+        ]
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "skip": {
+            "type": "boolean"
+          },
+          "time": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "durationMin": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 480
+          },
+          "assigneeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": ["date"],
+        "additionalProperties": false
+      }
     },
     "active": {
       "type": "boolean"
