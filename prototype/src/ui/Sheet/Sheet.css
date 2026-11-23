@@ -18,32 +18,24 @@
 .sheet .group:has(.frow){display:grid;gap:16px}
 
 /* Pie fijo de confirmar */
-.sheet-footer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);flex:none}
-.sheet-btn{width:100%;min-height:52px;border:0;background:var(--accent);color:var(--accent-fg);font:inherit;font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;padding:12px 24px}
-.sheet-btn.has-hidden{justify-content:space-between}
-.sheet-btn .hidden{font-weight:400;color:var(--accent-fg);opacity:.7}
+.sheet-footer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:16px 16px env(safe-area-inset-bottom,0px);flex:none}
+.sheet-btn{width:calc(100% - 32px);min-height:52px;border:0;background:var(--accent);color:var(--accent-fg);font:inherit;font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);margin:0 auto}
 
 /* FormRow: etiqueta arriba, control abajo */
-.frow{display:grid;gap:8px;padding:0 16px}
+.frow{display:flex;flex-direction:column;gap:8px;padding:0 16px}
 .frow > span{font-size:14px;color:var(--muted);line-height:1.3}
-.frow > :nth-child(2){width:100%;min-height:52px;background:var(--surface);border:1.5px solid var(--control);border-radius:var(--radius-sm);display:flex;align-items:center;padding:0 16px}
-.frow input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:max(1rem,17px);color:var(--fg);padding:14px 0;outline:none}
-.frow input::placeholder{color:var(--muted)}
-/* El anillo lleva el radio de la tarjeta: sin él, la esquina redondeada lo recortaba y se oscurecía. */
-.frow:has(:focus-visible){box-shadow:inset 0 0 0 2px var(--accent);border-radius:calc(var(--radius) - 1px)}
-.frow :is(input:not([type="checkbox"]),select):focus-visible{outline:2px solid transparent;outline-offset:0}
-.frow .val{color:var(--muted)}
-.frow select{min-width:0;max-width:65%;text-overflow:ellipsis}
-.frow select,.frow input[type="time"],.frow input[type="date"],.frow input[type="number"]{border:0;background:var(--fill);color:var(--fg);font:inherit;font-size:16px;border-radius:8px;padding:6px 10px;min-height:52px;flex:none;width:auto;text-align:right}
+.frow input:not([type="checkbox"]),.frow select,.frow textarea{min-height:52px;background:var(--surface);border:1.5px solid var(--control);border-radius:var(--radius-sm);font:inherit;font-size:max(1rem,17px);color:var(--fg);padding:14px 16px;outline:none}
+.frow :is(input,textarea)::placeholder{color:var(--muted)}
+.frow input:focus-visible,.frow select:focus-visible{box-shadow:inset 0 0 0 2px var(--accent);outline:2px solid transparent}
+.frow select{max-width:65%;text-overflow:ellipsis}
+.frow select,.frow input[type="time"],.frow input[type="date"],.frow input[type="number"]{background:var(--fill);font-size:16px;padding:6px 10px;min-height:52px;width:auto;text-align:right}
 /* WebKit da a los campos numéricos un ancho propio enorme que no encoge: a 320 px se salían de la fila. */
 .frow input[type="number"]{width:6em}
-.frow input[type="checkbox"]{flex:none;width:22px;height:22px;margin:0}
+.frow input[type="checkbox"]{width:22px;height:22px;margin:0;flex:none}
 .frow input:is([inputmode="numeric"],[inputmode="decimal"]){text-align:right}
 
 /* Oculto visualmente pero accesible para lectores de pantalla */
-.frow.vh{padding-left:0;padding-right:0}
-.frow.vh > span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.frow.vh > :nth-child(2){padding-left:16px;padding-right:16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 @media (prefers-reduced-motion:reduce){.sheet,.sheet-bg{transition:none!important;animation:none!important}}
 

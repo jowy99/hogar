@@ -33,16 +33,16 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
         <div className="grab" aria-hidden="true" />
         <div className="sheet-h">
           <h3 id={id}>{title}</h3>
-          <button type="button" className="sh-close" aria-label="Cancelar" onClick={onCancel}>
+          <button type="button" className="sh-close" aria-label="Cancelar" onClick={onCancel} tabIndex={0}>
             <Icon name="close" />
           </button>
         </div>
         <div className="sheet-body">{children}</div>
         {onConfirm && (
           <div className="sheet-footer">
-            <button type="button" className={cx('sheet-btn', confirm.hidden && 'has-hidden')} onClick={onConfirm}>
+            <button type="button" className="sheet-btn" onClick={onConfirm} tabIndex={0}>
               {confirm.label}
-              {confirm.hidden && <span className="hidden">{confirm.hidden.after}</span>}
+              {confirm.hidden && <span className="vh"> {confirm.hidden.after}</span>}
             </button>
           </div>
         )}
@@ -53,5 +53,5 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
 }
 
 export function FormRow({ label, hiddenLabel, children }: { label: string; hiddenLabel?: boolean; children: ReactNode }) {
-  return <label className={cx('frow', hiddenLabel && 'vh')}><span>{label}</span>{children}</label>
+  return <label className="frow"><span className={hiddenLabel ? 'vh' : undefined}>{label}</span>{children}</label>
 }
