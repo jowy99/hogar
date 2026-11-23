@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
 import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, QuickAdd, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav, useDragZone } from '../ui'
 import { addDays, dayLabel, dueLabel, longDate, TODAY, WEEK } from '../state/dates'
@@ -245,29 +245,119 @@ function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; 
       if (ev && ev.ownerId === ME && ev.date !== target) void updateEvent(ev, { date: target })
     }
   })
+  const dayRefs = useRef<Map<string, HTMLDivElement | null>>(new Map())
+
+  const scrollToDay = useCallback((d: string) => {
+    const el = dayRefs.current.get(d)
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+  }, [])
+
   return (
     <div ref={zone}>
       <WeekNav />
-      {week.dates.map((d) => {
-        const events = visibleEvents(s).filter((e) => e.date === d).sort((a, b) => a.start.localeCompare(b.start))
-        const meals = s.meals.filter((m) => m.date === d).sort((a, b) => (a.slot === b.slot ? 0 : a.slot === 'comida' ? -1 : 1))
-        const tasks = s.tasks.filter((t) => t.date === d && !t.routineRef).sort(byTime)
-        const turns = routineTurns(s, d, d)
-        const isToday = d === TODAY
-        return (
-          <GroupedSection key={d} header={`${isToday ? 'Hoy, ' : ''}${dayLabel(d)}`} today={isToday} drop={d} accept="task event">
-            {events.map((e) => (
-              <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} leading={<span className="evbar" aria-hidden="true" />} drag={e.ownerId === ME ? `event:${e.id}` : undefined} />
-            ))}
-            {meals.map((m) => (
-              <ListRow key={m.id} title={`${m.slot === 'cena' ? 'Cena' : 'Comida'} · ${m.title}`} leading={<span className="kic"><Icon name="fork" /></span>} link={!!m.recipeId} onClick={m.recipeId ? () => openRecipe(m.recipeId!, 'hoy', m.date) : undefined} />
-            ))}
-            {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}
-            {turns.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={onTurn} />)}
-            {events.length + meals.length + tasks.length + turns.length === 0 && <ListRow title="Día libre" subtitle="Sin eventos, tareas ni comidas" />}
-          </GroupedSection>
-        )
-      })}
+      <div className="wk-bar">
+        {week.dates.map((d) => {
+          const meals = s.meals.filter((m) => m.date === d)
+          const events = visibleEvents(s).filter((e) => e.date === d)
+          const tasks = s.tasks.filter((t) => t.date === d && !t.routineRef)
+          const turns = routineTurns(s, d, d)
+          const hasContent = meals.length + events.length + tasks.length + turns.length > 0
+          const isToday = d === TODAY
+          return (
+            <button
+              key={d}
+              type="button"
+              className={cx('wk-pick', isToday && 'today')}
+              onClick={() => scrollToDay(d)}
+              aria-label={`${dayLabel(d)}${hasContent ? ', tiene contenido' : ', día libre'}`}
+            >
+              <span className="wk-pick-letter">{dayLabel(d).charAt(0)}</span>
+              <span className="wk-pick-number">{Number(d.slice(8))}</span>
+              {hasContent && <span className="wk-pick-dot" />}
+            </button>
+          )
+        })}
+      </div>
+      <div className="wk-cols">
+        {week.dates.map((d) => {
+          const events = visibleEvents(s).filter((e) => e.date === d).sort((a, b) => a.start.localeCompare(b.start))
+          const meals = s.meals.filter((m) => m.date === d).sort((a, b) => (a.slot === b.slot ? 0 : a.slot === 'comida' ? -1 : 1))
+          const tasks = s.tasks.filter((t) => t.date === d && !t.routineRef).sort(byTime)
+          const turns = routineTurns(s, d, d)
+          const isToday = d === TODAY
+          const mealCount = meals.length
+          const taskCount = tasks.length + turns.length
+          const summary = [mealCount && `${mealCount} ${mealCount === 1 ? 'comida' : 'comidas'}`, taskCount && `${taskCount} ${taskCount === 1 ? 'tarea' : 'tareas'}`].filter(Boolean).join(', ')
+
+          return (
+            <div
+              key={d}
+              ref={(el) => { dayRefs.current.set(d, el) }}
+              className={cx('wk-col', isToday && 'today')}
+            >
+              <header className="wk-col-head">
+                <span className="wk-col-day">{dayLabel(d)}</span>
+                {summary && <span className="wk-col-summary">{summary}</span>}
+              </header>
+
+              {meals.length > 0 && (
+                <div className="wk-meals">
+                  {(['comida', 'cena'] as const).map((slot) => {
+                    const meal = meals.find((m) => m.slot === slot)
+                    const recipe = meal?.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        className="wk-plate"
+                        disabled={!recipe}
+                        onClick={() => { if (recipe) openRecipe(recipe.id!, 'hoy', d) }}
+                        aria-label={`${dayLabel(d)}, ${slot}: ${meal?.title ?? 'sin elegir'}`}
+                      >
+                        {recipe ? (
+                          <>
+                            <Plate kind={dishKind(recipe)} />
+                            <span className="wk-plate-name">{meal!.title}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plate kind="ensalada" />
+                            <span className="wk-plate-name">Sin {slot}</span>
+                          </>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {events.length > 0 && (
+                <div className="wk-events">
+                  {events.map((e) => (
+                    <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} leading={<span className="evbar" aria-hidden="true" />} drag={e.ownerId === ME ? `event:${e.id}` : undefined} />
+                  ))}
+                </div>
+              )}
+
+              {tasks.length > 0 && (
+                <div className="wk-tasks">
+                  {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}
+                </div>
+              )}
+
+              {turns.length > 0 && (
+                <div className="wk-turns">
+                  {turns.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={onTurn} />)}
+                </div>
+              )}
+
+              {events.length + meals.length + tasks.length + turns.length === 0 && (
+                <div className="wk-empty">Día libre</div>
+              )}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

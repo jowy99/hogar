@@ -114,3 +114,36 @@
   :is(:root[data-skin="mosaico"],:root[data-skin="revista"]) .td-cena .plate{animation:td-serve .7s cubic-bezier(.2,.7,.2,1) both}
 }
 @keyframes td-serve{from{rotate:-24deg;opacity:0}}
+
+/* Semana: barra superior de días y columnas */
+.wk-bar{display:flex;gap:var(--sp-1);padding:var(--sp-2) var(--gutter) var(--sp-3);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wk-pick{flex:0 0 auto;border:0;background:var(--fill);padding:var(--sp-2) var(--sp-3);border-radius:var(--radius);display:grid;place-items:center;gap:2px;cursor:pointer;min-width:44px;min-height:44px;color:var(--fg);font-size:15px}
+.wk-pick .wk-pick-letter{font-size:11px;font-weight:600;color:var(--muted);line-height:1}
+.wk-pick .wk-pick-number{font-size:18px;font-weight:650;line-height:1}
+.wk-pick .wk-pick-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);align-self:end;margin-bottom:3px}
+.wk-pick.today{background:var(--accent);color:var(--accent-fg)}
+.wk-pick.today .wk-pick-letter{color:color-mix(in srgb,var(--accent-fg) 70%,transparent)}
+.wk-pick.today .wk-pick-dot{background:var(--accent-fg)}
+.wk-pick:active{opacity:.7}
+
+.wk-cols{display:flex;gap:var(--sp-4);padding:0 var(--gutter) var(--sp-6);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.wk-col{flex:0 0 100%;min-width:0}
+.wk-col.today{background:var(--tint-bg);border-radius:var(--radius);padding:var(--sp-4);margin-bottom:var(--sp-4)}
+
+.wk-col-head{margin-bottom:var(--sp-3)}
+.wk-col-day{font-size:20px;font-weight:700;display:block}
+.wk-col-summary{font-size:14px;color:var(--muted);font-weight:400;display:block;margin-top:2px}
+
+.wk-meals{display:flex;gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.wk-plate{border:0;background:var(--surface);padding:var(--sp-3);border-radius:var(--radius);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer;min-height:44px;flex:1;color:var(--fg);box-shadow:var(--card-sh);border:var(--card-line)}
+.wk-plate:disabled{cursor:default;opacity:.5}
+.wk-plate:active{background:var(--press)}
+.wk-plate .plate{flex:0 0 44px;flex:0 0 44px;height:44px}
+.wk-plate-name{font-size:15px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+
+.wk-events,.wk-tasks,.wk-turns{margin-bottom:var(--sp-4)}
+.wk-empty{padding:var(--sp-3) 0;color:var(--muted);font-size:15px;font-style:italic}
+
+@media (min-width:1100px){
+  .wk-col{flex:0 0 calc((100% - var(--sp-24)) / 7)}
+}
