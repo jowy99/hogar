@@ -59,16 +59,9 @@ export async function openDb({ dataDir }: { dataDir?: string } = {}): Promise<{
       return (res as { rows: unknown[] }).rows;
     },
     transaction: async <T>(fn: (tx: { query: (text: string, params?: unknown[]) => Promise<unknown[]> }) => Promise<T>): Promise<T> => {
-      await client!.query('BEGIN');
-      try {
-        const tx = { query: async (text: string, params?: unknown[]) => (await client!.query(text, params) as { rows: unknown[] }).rows };
-        const result = await fn(tx);
-        await client!.query('COMMIT');
-        return result;
-      } catch (e) {
-        await client!.query('ROLLBACK');
-        throw e;
-      }
+      // PGlite tiene una sola conexión: su transaction() la bloquea. Con BEGIN a mano, las consultas de otra petición
+      // se colaban dentro de esta transacción y un ROLLBACK ajeno las deshacía.
+      return await client!.transaction(async (t) => fn({ query: async (q, p) => (await t.query(q, p) as { rows: unknown[] }).rows })) as T;
     },
     close: async () => {
       if (client) {
