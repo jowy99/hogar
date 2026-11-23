@@ -137,9 +137,9 @@ test('weekday: byWeekday {0: ana, 2: leo} semanal lunes y miércoles', () => {
     active: true,
   };
   const occs = occurrences('r1', r, '2026-11-09', '2026-11-15', []);
-  assert.equal(odds.length, 2);
-  assert.equal(odds[0].assignee, 'ana'); // lunes
-  assert.equal(odds[1].assignee, 'leo'); // miércoles
+  assert.equal(occs.length, 2);
+  assert.equal(occs[0].assignee, 'ana'); // lunes
+  assert.equal(occs[1].assignee, 'leo'); // miércoles
 });
 
 /* ------------------------------------------------------------------ */
@@ -159,10 +159,10 @@ test('skip en segundo turno: rotación diaria [ana, leo, nora] 3 personas, terce
   };
   const occs = occurrences('r1', r, '2026-11-09', '2026-11-15', []);
   // 09: ana (idx 0), 10: skip, 11: leo (idx 1), 12: nora (idx 2), ...
-  assert.equal(odds.length, 6);
-  assert.equal(odds[0].assignee, 'ana');
-  assert.equal(odds[1].assignee, 'leo');
-  assert.equal(odds[2].assignee, 'nora');
+  assert.equal(occs.length, 6);
+  assert.equal(occs[0].assignee, 'ana');
+  assert.equal(occs[1].assignee, 'leo');
+  assert.equal(occs[2].assignee, 'nora');
 });
 
 /* ------------------------------------------------------------------ */
@@ -185,15 +185,15 @@ test('excepción con assigneeId, time y title: se aplican solo ese día', () => 
   };
   const occs = occurrences('r1', r, '2026-11-09', '2026-11-13', []);
   // 09: ana, 09:00, Normal; 10: leo, 09:00, Normal; 11: a1b2..., 14:00, Especial, 60; 12: ana, 09:00, Normal; 13: leo, 09:00, Normal
-  assert.equal(odds[0].assignee, 'ana');
-  assert.equal(odds[0].time, '09:00');
-  assert.equal(odds[0].title, 'Normal');
-  assert.equal(odds[0].durationMin, 30);
+  assert.equal(occs[0].assignee, 'ana');
+  assert.equal(occs[0].time, '09:00');
+  assert.equal(occs[0].title, 'Normal');
+  assert.equal(occs[0].durationMin, 30);
 
-  assert.equal(odds[2].assignee, 'a1b2c3d4-e5f6-7890-abcd-ef1234567890');
-  assert.equal(odds[2].time, '14:00');
-  assert.equal(odds[2].title, 'Especial');
-  assert.equal(odds[2].durationMin, 60);
+  assert.equal(occs[2].assignee, 'a1b2c3d4-e5f6-7890-abcd-ef1234567890');
+  assert.equal(occs[2].time, '14:00');
+  assert.equal(occs[2].title, 'Especial');
+  assert.equal(occs[2].durationMin, 60);
 });
 
 /* ------------------------------------------------------------------ */
@@ -225,8 +225,8 @@ test('relevo confirmado gana a exception assigneeId', () => {
   ];
   const occs = occurrences('r1', r, '2026-11-09', '2026-11-11', swaps);
   // swap gana sobre exception assigneeId
-  assert.equal(odds[0].assignee, 'leo');
-  assert.equal(odds[0].swappedBy, 'ana');
+  assert.equal(occs[0].assignee, 'leo');
+  assert.equal(occs[0].swappedBy, 'ana');
 });
 
 /* ------------------------------------------------------------------ */
