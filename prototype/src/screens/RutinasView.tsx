@@ -130,7 +130,7 @@ export function RutinasView() {
           return (
             <GroupedSection key={d} header={dayLabel(d)} area="tareas">
               {dayTurns.map((t) => (
-                <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={canEdit ? setEditing : undefined} onYield={t.occurrence.assignee === ME ? () => handleCeder(t.routine, t.occurrence.date) : undefined} note={t.occurrence.swappedBy ? `cubre a ${name(t.occurrence.swappedBy)}` : undefined} />
+                <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={canEdit ? setEditing : undefined} onYield={t.occurrence.assignee === ME ? () => handleCeder(t.routine, t.occurrence.date) : undefined} note={[t.occurrence.assignee && name(t.occurrence.assignee), t.occurrence.swappedBy && `cubre a ${name(t.occurrence.swappedBy)}`].filter(Boolean).join(' · ')} />
               ))}
             </GroupedSection>
           )
