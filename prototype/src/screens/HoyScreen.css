@@ -147,6 +147,7 @@
 }
 /* La primera sección de cada columna empieza arriba; las siguientes conservan su separación. */
 :root .td-tasks > .gsec + .gsec{margin-top:var(--sp-6)}
+
 @media (prefers-reduced-motion:no-preference){
   :is(:root[data-skin="mosaico"],:root[data-skin="revista"]) .td-cena .plate{animation:td-serve .7s cubic-bezier(.2,.7,.2,1) both}
 }

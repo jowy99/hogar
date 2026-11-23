@@ -3,7 +3,7 @@
 .gsec{--c:var(--muted);margin-top:var(--section-gap);display:grid;gap:var(--sp-2);min-width:0}
 .ghead{margin:var(--sp-6) var(--gutter) var(--sp-2);display:flex;align-items:center;gap:var(--sp-2);font:650 13px/1.3 var(--text);letter-spacing:.07em;text-transform:uppercase;color:var(--fg);text-wrap:balance}
 .ghead::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}
-.gsec > .ghead{margin:0 var(--gutter)}
+.gsec > .ghead{margin:0 var(--gutter) var(--sp-2)}
 .ghead.today{color:var(--accent)}
 .group{margin:0 var(--gutter);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .empty{margin:var(--sp-2) var(--gutter) 0;padding:var(--sp-8) var(--sp-4);text-align:center;color:var(--muted);display:grid;gap:var(--sp-3);justify-items:center;border:1.5px dashed var(--line);border-radius:var(--radius)}
