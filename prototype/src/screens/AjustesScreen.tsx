@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Banner, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
-import './columns.css'
+import { Banner, GroupedSection, HeaderButton, Icon, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
+import type { IconName } from '../ui'
+import './AjustesScreen.css'
 import { HOUSEHOLD, REMOTE, useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
 import { useUpdateAvailable } from '../state/useUpdate'
@@ -10,10 +11,29 @@ import { signOut } from '../state/authProvider'
 import { PerfilScreen } from './PerfilScreen'
 import { HouseholdSection } from './HouseholdSection'
 import { LookPicker } from './LookPicker'
+import { AccountSection } from './AccountSection'
+import { MeContext } from './Entry'
 
 const profileFromHash = () => {
   const m = location.hash.match(/^#ajustes\/perfil\/(.+)$/)
   return m ? decodeURIComponent(m[1]) : null
+}
+
+/** Sección abierta (`#ajustes/<id>`); un id desconocido muestra el índice. */
+const sectionFromHash = () => {
+  const id = location.hash.match(/^#ajustes\/([^/]+)$/)?.[1]
+  return id && id in SECTION_META && (id !== 'hogar' || HOUSEHOLD.real) ? id : null
+}
+
+const SECTION_ORDER = ['apariencia', 'cuenta', 'hogar', 'comensales', 'datos', 'acerca'] as const
+
+const SECTION_META: Record<string, { title: string; subtitle: string; icon: IconName }> = {
+  apariencia: { title: 'Apariencia', subtitle: 'Tema, modo claro u oscuro', icon: 'pencil' },
+  cuenta: { title: 'Cuenta', subtitle: '', icon: 'person' },
+  hogar: { title: 'Hogar y personas', subtitle: 'Miembros, invitaciones y solicitudes', icon: 'list' },
+  comensales: { title: 'Comensales', subtitle: 'Alergias, dietas y gustos', icon: 'fork' },
+  datos: { title: 'Sincronización y datos', subtitle: 'Estado y almacenamiento', icon: 'cloud' },
+  acerca: { title: 'Acerca de', subtitle: 'Versión y actualizaciones', icon: 'book' },
 }
 
 export function AjustesScreen() {
@@ -24,9 +44,13 @@ export function AjustesScreen() {
   const [showReset, setShowReset] = useState(false)
   const [conflictMsg, setConflictMsg] = useState('')
   const [profileId, setProfileId] = useState(profileFromHash)
+  const [section, setSection] = useState(sectionFromHash)
 
   useEffect(() => {
-    const on = () => setProfileId(profileFromHash())
+    const on = () => {
+      setProfileId(profileFromHash())
+      setSection(sectionFromHash())
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -53,7 +77,7 @@ export function AjustesScreen() {
     setTimeout(() => setConflictMsg(''), 3000)
   }
 
-  if (profileId) return <PerfilScreen memberId={profileId} onBack={() => { location.hash = 'ajustes' }} />
+  if (profileId) return <PerfilScreen memberId={profileId} onBack={() => { location.hash = 'ajustes/comensales' }} />
 
   const profileSummary = (memberId: string) => {
     const p = s.profiles.find((x) => x.accountId === memberId)
@@ -63,9 +87,76 @@ export function AjustesScreen() {
     return [r ? `${r} ${r === 1 ? 'alergia o dieta' : 'alergias o dietas'}` : 'Sin alergias', `${t} ${t === 1 ? 'gusto' : 'gustos'}`].join(' · ')
   }
 
+  const sections = SECTION_ORDER.filter((id) => id !== 'hogar' || HOUSEHOLD.real)
+
+  const content = (id: string) => {
+    switch (id) {
+      case 'apariencia':
+        return <LookPicker />
+      case 'cuenta':
+        return <>
+          <AccountSection me={MeContext.current} />
+          <GroupedSection header="Sesión" area="ajustes">
+            <ListRow title={session?.name ?? 'Cuenta de prueba'} subtitle={session?.email ?? 'Sin sesión'} />
+            <ListRow title={<span className="danger-text">Cerrar sesión</span>} onClick={() => {
+              const n = s.sync.pending
+              if (REMOTE && n > 0 && !confirm(`Hay ${n === 1 ? '1 cambio' : `${n} cambios`} sin enviar. Si cierras la sesión ahora se perderán. ¿Cerrar igualmente?`)) return
+              void signOut().then(() => location.reload())
+            }} />
+          </GroupedSection>
+        </>
+      case 'hogar':
+        return <HouseholdSection />
+      case 'comensales':
+        return (
+          <GroupedSection header="Comensales" area="menu">
+            {s.members.map((m) => (
+              <ListRow
+                key={m.id}
+                leading={<span className="av" aria-hidden="true">{m.initial}</span>}
+                title={m.name}
+                subtitle={profileSummary(m.id)}
+                link
+                onClick={() => { location.hash = `ajustes/perfil/${encodeURIComponent(m.id)}` }}
+              />
+            ))}
+          </GroupedSection>
+        )
+      case 'datos':
+        return (
+          <>
+          <GroupedSection header="Sincronización" area="ajustes">
+            <ListRow title="Estado" trailing={<span className="sub">{s.sync.online ? 'En línea' : 'Sin conexión'}{s.sync.lastSyncAt ? ` · ${new Date(s.sync.lastSyncAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>} />
+            <ListRow title="Cambios sin enviar" trailing={<span className="sub">{s.sync.pending || 'Ninguno'}</span>} />
+            <ListRow title={<span className="accent-text">Sincronizar ahora</span>} onClick={handleSyncNow} />
+          </GroupedSection>
+          <GroupedSection header="Este dispositivo" area="ajustes">
+            <ListRow title="Almacenamiento" subtitle={storageRow} />
+            <ListRow title="Conflictos sin resolver" trailing={<span className="sub">{s.sync.conflicts.length || 'Ninguno'}</span>} />
+            {!REMOTE && <ListRow title={<span className="accent-text">Simular conflicto en la próxima sincronización</span>} onClick={handleSimulateConflict} />}
+            <ListRow title={<span className="danger-text">Borrar datos locales</span>} onClick={() => setShowReset(true)} />
+          </GroupedSection>
+          </>
+        )
+      case 'acerca':
+        return (
+          <GroupedSection header="App" area="ajustes">
+            <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
+            {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
+          </GroupedSection>
+        )
+      default:
+        return null
+    }
+  }
+
   return (
     <>
-      <LargeTitleHeader eyebrow={HOUSEHOLD.name} title="Ajustes" />
+      <LargeTitleHeader
+        eyebrow={HOUSEHOLD.name}
+        title={section ? SECTION_META[section].title : 'Ajustes'}
+        leading={section && <HeaderButton label="Ajustes" hidden={{ before: 'Volver a' }} onClick={() => { location.hash = 'ajustes' }} back />}
+      />
 
       {s.sync.conflicts.map((c) => (
         <Banner key={c.operation.operationId} tone="warn" actions={<>
@@ -76,57 +167,25 @@ export function AjustesScreen() {
         </Banner>
       ))}
 
-      <LookPicker />
-
-      <GroupedSection header="Cuenta" area="ajustes">
-        <ListRow title={session?.name ?? 'Cuenta de prueba'} subtitle={session?.email ?? 'Sin sesión'} />
-        <ListRow title={<span className="danger-text">Cerrar sesión</span>} onClick={() => {
-          const n = s.sync.pending
-          if (REMOTE && n > 0 && !confirm(`Hay ${n === 1 ? '1 cambio' : `${n} cambios`} sin enviar. Si cierras la sesión ahora se perderán. ¿Cerrar igualmente?`)) return
-          void signOut().then(() => location.reload())
-        }} />
-      </GroupedSection>
-
-      <HouseholdSection />
-
-      <div className="cols-2">
-        <GroupedSection header="Comensales" area="menu">
-          {s.members.map((m) => (
-            <ListRow
-              key={m.id}
-              leading={<span className="av" aria-hidden="true">{m.initial}</span>}
-              title={m.name}
-              subtitle={profileSummary(m.id)}
-              link
-              onClick={() => { location.hash = `ajustes/perfil/${encodeURIComponent(m.id)}` }}
-            />
-          ))}
-        </GroupedSection>
-
-        <GroupedSection header="Sincronización" area="ajustes">
-          <ListRow title="Estado" trailing={<span className="sub">{s.sync.online ? 'En línea' : 'Sin conexión'}{s.sync.lastSyncAt ? ` · ${new Date(s.sync.lastSyncAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>} />
-          <ListRow title="Cambios sin enviar" trailing={<span className="sub">{s.sync.pending || 'Ninguno'}</span>} />
-          <ListRow title={<span className="accent-text">Sincronizar ahora</span>} onClick={handleSyncNow} />
-        </GroupedSection>
-      </div>
-
-      {/* Datos técnicos y acciones raras, fuera de la vista principal. */}
-      <details className="advanced">
-        <summary>Avanzado</summary>
-        <div className="cols-2">
-          <GroupedSection header="App" area="ajustes">
-            <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
-            {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
-            <ListRow title="Almacenamiento" subtitle={storageRow} />
-          </GroupedSection>
-          <GroupedSection header="Datos de este dispositivo" area="ajustes">
-            <ListRow title="Conflictos sin resolver" trailing={<span className="sub">{s.sync.conflicts.length || 'Ninguno'}</span>} />
-            <ListRow title={<span className="accent-text">Simular conflicto en la próxima sincronización</span>} onClick={handleSimulateConflict} />
-            <ListRow title={<span className="danger-text">Borrar datos locales</span>} onClick={() => setShowReset(true)} />
-          </GroupedSection>
+      <div className="aj" data-section={section ?? ''}>
+        <nav className="aj-menu" aria-label="Secciones de ajustes">
+          {sections.map((id) => {
+            const meta = SECTION_META[id]
+            return (
+              <button key={id} type="button" tabIndex={0} className="aj-item" aria-current={id === (section ?? 'apariencia') ? 'page' : undefined} onClick={() => { location.hash = `ajustes/${id}` }}>
+                <span className="aj-ic" aria-hidden="true"><Icon name={meta.icon} /></span>
+                <span className="aj-t"><b>{meta.title}</b><small>{id === 'cuenta' ? session?.email ?? 'Sin sesión' : meta.subtitle}</small></span>
+                <Icon name="chev" className="aj-chev" />
+              </button>
+            )
+          })}
+        </nav>
+        {/* En escritorio el índice convive con una sección; sin elegir, Apariencia. */}
+        <div className="aj-body">
+          {section === 'datos' && conflictMsg && <p className="hint" role="status">{conflictMsg}</p>}
+          {content(section ?? 'apariencia')}
         </div>
-        {conflictMsg && <p className="hint" role="status">{conflictMsg}</p>}
-      </details>
+      </div>
 
       <Sheet
         open={showReset}

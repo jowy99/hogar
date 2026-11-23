@@ -1,0 +1,22 @@
+/* Ajustes: índice y secciones. Móvil: una cosa cada vez. Escritorio: índice a la izquierda y sección a la derecha. */
+.aj-menu{margin:var(--sp-5) var(--gutter) 0;display:grid;border-radius:var(--radius);overflow:hidden;background:var(--surface);box-shadow:var(--card-sh);border:var(--card-line)}
+.aj-item{border:0;background:none;width:100%;min-height:68px;padding:var(--sp-2) var(--sp-4);display:flex;align-items:center;gap:var(--sp-3);text-align:left;color:var(--fg);position:relative}
+.aj-item + .aj-item{box-shadow:inset 0 1px 0 var(--sep)}
+.aj-item:hover{background:var(--press)}
+.aj-item:focus-visible{outline-offset:-3px;border-radius:var(--radius-sm)}
+.aj-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint-bg);color:var(--accent)}
+.aj-ic svg{width:22px;height:22px}
+.aj-t{flex:1;min-width:0;display:grid;line-height:1.3}
+.aj-t b{font-weight:600}
+.aj-t small{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aj-chev{width:18px;height:18px;color:var(--muted);flex:none}
+@media (max-width:899px){.aj[data-section=""] .aj-body,.aj:not([data-section=""]) .aj-menu{display:none}}
+@media (min-width:900px){
+  .aj{display:grid;grid-template-columns:320px minmax(0,1fr);gap:var(--sp-8);align-items:start;margin-top:var(--sp-5)}
+  .aj-menu{margin:0;position:sticky;top:104px}
+  .aj-item[aria-current]{background:var(--tint-bg)}
+  .aj-item[aria-current] .aj-ic{background:var(--accent);color:var(--accent-fg)}
+  .aj-body > .gsec:first-child{margin-top:0}
+  /* El índice ya está a la vista: no hace falta volver. */
+  .content:has(.aj) .ios-top{display:none}
+}
