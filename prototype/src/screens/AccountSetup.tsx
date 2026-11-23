@@ -66,7 +66,7 @@ export function AccountSetup({ api: given, name, onDone, onSignOut }: { api?: Ho
           <label><input type="radio" name="age" value="adult" checked={ageBand === 'adult'} onChange={() => { setAgeBand('adult'); setError(null) }} />Tengo 18 años o más</label>
           <label><input type="radio" name="age" value="teen" checked={ageBand === 'teen'} onChange={() => { setAgeBand('teen'); setError(null) }} />Tengo entre 14 y 17 años</label>
         </fieldset>
-        <p className="afield-hint">Si tienes menos de 14 años no puedes crear una cuenta: pide a una persona adulta de tu casa que te añada.</p>
+        <p className="afield-hint">Si tienes menos de 14 años todavía no puedes crear una cuenta.</p>
         <button type="submit" className="abtn primary" disabled={busy}>{busy ? 'Guardando…' : 'Continuar'}</button>
       </form>
       <p className="afoot"><button type="button" className="alink" onClick={onSignOut}>Cerrar sesión</button></p>
