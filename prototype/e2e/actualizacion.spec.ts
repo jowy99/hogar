@@ -17,6 +17,7 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
   await page.goto('/#ajustes/datos')
   const pendingRow = page.locator('.row', { hasText: 'Cambios sin enviar' }).locator('.sub')
   await expect(pendingRow).toHaveText('1')
+  await page.goto('/#ajustes/acerca')
   const oldVersion = await page.locator('.row', { hasText: 'Versión' }).locator('.sub').textContent()
 
   // Se publica una versión nueva en la misma URL
@@ -39,13 +40,14 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
   const version = page.locator('.row', { hasText: 'Versión' }).locator('.sub')
   await expect.poll(async () => {
     try {
-      await page.goto('/#ajustes/datos')
+      await page.goto('/#ajustes/acerca')
       const text = await version.textContent({ timeout: 3_000 })
       return !!text && text !== oldVersion
     } catch {
       return false // la recarga del service worker puede cortar la navegación; se reintenta
     }
   }, { timeout: 30_000 }).toBe(true)
+  await page.goto('/#ajustes/datos')
   await expect(page.locator('.row', { hasText: 'Cambios sin enviar' }).locator('.sub')).toHaveText('1')
   await page.goto('/')
   await expect(page.locator('.row.task .circle').first()).toHaveAttribute('aria-pressed', 'true')
