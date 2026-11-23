@@ -28,6 +28,9 @@ interface MembershipRow {
   name: string;
 }
 
+import { registerPeople } from './people/routes.ts';
+import { profileOf } from './people/store.ts';
+import type { Pusher } from './people/push.ts';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Solo JPEG: la app recomprime todas las fotos y así el servidor puede limpiar sus metadatos (S-04, decisión del 18-11-2026). */
@@ -63,7 +66,7 @@ export const DEFAULT_USAGE_LIMITS: UsageLimits = {
 /** Orígenes de la PWA admitidos por CORS: CORS_ORIGINS separados por comas o los de desarrollo. */
 const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'];
 
-export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentity = process.env.ALLOW_TEST_IDENTITY === '1', auth, limits = {} }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[]; allowTestIdentity?: boolean; auth?: Omit<AuthDeps, 'db'>; limits?: Partial<UsageLimits> }): FastifyInstance {
+export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentity = process.env.ALLOW_TEST_IDENTITY === '1', auth, limits = {}, pusher }: { db: DB; minRetainedSeq?: number; corsOrigins?: string[]; allowTestIdentity?: boolean; auth?: Omit<AuthDeps, 'db'>; limits?: Partial<UsageLimits>; pusher?: Pusher }): FastifyInstance {
   const usage = { ...DEFAULT_USAGE_LIMITS, ...limits };
   const MINUTE = 60_000;
   const pushLimiter = createLimiter({ max: usage.pushPerMinute, windowMs: MINUTE });
@@ -136,6 +139,15 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     });
   }
 
+  // Buzón local: los correos que se habrían enviado, para probar sin proveedor de correo.
+  if (allowTestIdentity && sentMail) {
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    app.get('/test/mailbox', async (_request, reply) => {
+      const items = [...sentMail].reverse().slice(0, 50).map((m) => `<article><b>${esc(m.subject)}</b><p>Para ${esc(m.to)}</p><pre>${esc(m.text)}</pre></article>`).join('') || '<p>Aún no se ha enviado ningún correo.</p>';
+      return reply.header('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'").type('text/html; charset=utf-8').send(`<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="5"><title>Buzón de pruebas</title><style>body{font:16px/1.5 system-ui;max-width:60ch;margin:40px auto;padding:0 16px}article{border-top:1px solid #ccc;padding:12px 0}p{margin:0;color:#555}pre{white-space:pre-wrap;font:inherit}</style><h1>Buzón de pruebas</h1>${items}`);
+    });
+  }
+
   app.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
     if (request.url === '/health' || request.method === 'OPTIONS') return;
 
@@ -172,12 +184,16 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
     request.account = rows[0];
   });
 
+  registerPeople(app, { db, mailer: auth?.mailer, pusher, appUrl: auth?.appUrl ?? 'http://localhost:5173', allowTestIdentity });
+
   const perAccount = Number(process.env.HOUSEHOLDS_PER_ACCOUNT ?? 3);
   registerHouseholds(app, {
     db,
     appUrl: auth?.appUrl ?? 'http://localhost:5173',
     householdsPerAccount: Number.isInteger(perAccount) && perAccount > 0 ? perAccount : 3,
     allowTestIdentity,
+    mailer: auth?.mailer,
+    pusher,
   });
 
   app.get('/health', async () => {
@@ -187,6 +203,7 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
   app.get('/me', async (request: FastifyRequest) => {
     const account = request.account as AccountRow;
 
+    const profile = await profileOf(db, account.id);
     const membershipsResult = await db.query(
       `SELECT m.account_id, m.household_id, m.role, h.name
        FROM memberships m
@@ -200,7 +217,10 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
       account: {
         id: account.id,
         displayName: account.display_name,
-        isMinor: account.is_minor
+        isMinor: account.is_minor,
+        username: profile?.username ?? null,
+        ageBand: profile?.ageBand ?? null,
+        preferences: profile?.preferences ?? {}
       },
       memberships: memberships.map(m => ({
         householdId: m.household_id,

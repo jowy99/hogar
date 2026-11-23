@@ -32,3 +32,7 @@ Nueva, con 3 propuestas de la skill color-system. «No sé, quiero que se vea bi
 
 ## TASK-024 · Drag & drop
 Escritorio: Menú, Tareas, Compra, Recetas y agenda, siempre con alternativa por teclado. Móvil: se prueba; si se ve mal, «Mover a…» en el menú de la fila.
+
+## Segunda parte (23 nov, «haz todo y no pares»)
+- Aspecto: nueve temas a elegir por persona (Postal, Mosaico y Revista; ver prototype/docs/bocetos/2026-11-23-estilos/v2.html), guardados en la cuenta. Propuesta del agente, adoptada al pedir el usuario que se hiciera todo sin parar.
+- Borde de las comidas: un color por receta, compartido por el hogar; sin elegir, lo pone el tema. Igual que lo anterior, propuesta adoptada.

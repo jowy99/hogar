@@ -38,7 +38,15 @@ async function signUp(ctx: { app: FastifyInstance; email: string; mailer: { sent
     headers: { origin: ORIGIN, 'content-type': 'application/json' },
   })
   assert.equal(ok.statusCode, 200)
-  return { cookie: `sid=${sid(ok)}`, id: JSON.parse(ok.body).account.id }
+  const account = { cookie: `sid=${sid(ok)}`, id: JSON.parse(ok.body).account.id }
+  // @usuario y edad declarada (CON-08): sin ellos no se crea ni se entra en un hogar.
+  const done = await ctx.app.inject({
+    method: 'POST', url: '/me/complete',
+    payload: { username: `u${account.id.replace(/-/g, '').slice(0, 12)}`, ageBand: 'adult' },
+    headers: { cookie: account.cookie, origin: ORIGIN, 'content-type': 'application/json' },
+  })
+  assert.equal(done.statusCode, 200)
+  return account
 }
 
 /* ── 1. Crear hogar ──────────────────────────────────────────────────── */
@@ -150,7 +158,7 @@ test('CON-07: cuenta ajena → 404 NOT_FOUND', async () => {
 
 /* ── 5. Invitar ──────────────────────────────────────────────────────── */
 
-test('CON-07: invitar → 201 con token y url; role minor → 400', async () => {
+test('CON-07: invitar → 201 con token y url; role minor → 201; rol desconocido → 400', async () => {
   const { app: app2, db: db2, mailer } = await buildTestApp()
 
   const admin = await signUp({ app: app2, email: 'ana5@ejemplo.es', mailer })
@@ -173,7 +181,7 @@ test('CON-07: invitar → 201 con token y url; role minor → 400', async () => 
 
   const minor = await app2.inject({
     method: 'POST', url: `/households/${householdId}/invitations`,
-    payload: { role: 'minor' },
+    payload: { role: 'duenio' },
     headers: { cookie: admin.cookie, origin: ORIGIN, 'content-type': 'application/json' },
   })
   assert.equal(minor.statusCode, 400)

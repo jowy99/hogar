@@ -71,7 +71,7 @@ test('P-07 — Nora update tarea ajena → FORBIDDEN', async () => {
   await db.close();
 });
 
-test('P-07 — Nora update tarea propia → applied', async () => {
+test('P-07 — Nora marca hecha su tarea → applied; cambiarle el título → FORBIDDEN', async () => {
   const db = await openDb();
   await seed(db);
   const app = buildApp({ db });
@@ -91,12 +91,24 @@ test('P-07 — Nora update tarea propia → applied', async () => {
       entityId: '650e8400-e29b-41d4-a716-446655440110',
       action: 'update',
       baseVersion: 1,
-      payload: { title: 'Tarea Nora completada', assigneeId: noraId },
+      payload: { title: 'Tarea Nora', assigneeId: noraId, done: true },
     }),
   };
   const body = await push(app, noraId, [updOp]);
   assert.strictEqual(body.results['550e8400-e29b-41d4-a716-446655440111'].status, 'applied');
   assert.strictEqual(body.results['550e8400-e29b-41d4-a716-446655440111'].version, 2);
+
+  // Cambiar el contenido queda para los adultos (decisión del 23-11-2026).
+  const editOp = makeOp({
+    operationId: '550e8400-e29b-41d4-a716-446655440119',
+    entityId: '650e8400-e29b-41d4-a716-446655440110',
+    action: 'update',
+    baseVersion: 2,
+    payload: { title: 'Otro título', assigneeId: noraId, done: true },
+  });
+  const edit = await push(app, noraId, [editOp]);
+  assert.strictEqual(edit.results['550e8400-e29b-41d4-a716-446655440119'].status, 'rejected');
+  assert.strictEqual(edit.results['550e8400-e29b-41d4-a716-446655440119'].code, 'FORBIDDEN');
 
   await app.close();
   await db.close();

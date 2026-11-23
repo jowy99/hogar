@@ -5,6 +5,9 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { createLimiter, type Limiter } from '../auth/rateLimit.ts'
 import { findAccountById } from '../auth/store.ts'
+import { createNotifier } from '../people/notify.ts'
+import { kinshipOk, profileOf } from '../people/store.ts'
+import type { NotifierDeps } from '../people/notify.ts'
 import {
   acceptInvitation, countCreatedBy, countInvitationsSince, createHousehold, createInvitation, listInvitations, listMembers,
   previewInvitation, removeMember, renameHousehold, revokeInvitation, roleIn, setRole, type Role,
@@ -24,13 +27,16 @@ export interface HouseholdDeps {
   /** En modo de prueba local, las cuentas sin credenciales (fixtures) cuentan como verificadas. */
   allowTestIdentity: boolean
   invitationLimiter?: Limiter
+  mailer?: NotifierDeps['mailer']
+  pusher?: NotifierDeps['pusher']
 }
 
 const nameOk = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= 60
-const inviteRole = (v: unknown): v is 'admin' | 'adult' => v === 'admin' || v === 'adult'
+const inviteRole = (v: unknown): v is Role => v === 'admin' || v === 'adult' || v === 'minor'
 
 export function registerHouseholds(app: FastifyInstance, deps: HouseholdDeps) {
   const { db } = deps
+  const notify = createNotifier(deps)
   const limiter = deps.invitationLimiter ?? createLimiter({ max: 10, windowMs: 15 * 60 * 1000 })
 
   const me = (r: FastifyRequest) => (r.account as { id: string }).id
@@ -40,6 +46,12 @@ export function registerHouseholds(app: FastifyInstance, deps: HouseholdDeps) {
   async function verified(accountId: string) {
     const a = await findAccountById(db, accountId)
     return a ? a.emailVerified : deps.allowTestIdentity
+  }
+
+  /** Sin @usuario ni edad declarada no se crea ni se entra en un hogar. Las cuentas de prueba sin credenciales, exentas. */
+  async function incomplete(p: Awaited<ReturnType<typeof profileOf>>) {
+    if (p?.username && p.ageBand) return false
+    return !(deps.allowTestIdentity && p && !(await findAccountById(db, p.id)))
   }
 
   /** Rol de la cuenta en el hogar del parámetro, o responde NOT_FOUND / FORBIDDEN. */
@@ -55,6 +67,10 @@ export function registerHouseholds(app: FastifyInstance, deps: HouseholdDeps) {
   app.post('/households', async (request, reply) => {
     const { name } = body(request)
     if (!nameOk(name)) return fail(reply, 400, 'VALIDATION_FAILED', { field: 'name' })
+    // Quien declara menos de 18 años puede unirse a un hogar, pero no administrar uno propio.
+    const p = await profileOf(db, me(request))
+    if (await incomplete(p)) return fail(reply, 403, 'PROFILE_INCOMPLETE')
+    if (p?.isMinor) return fail(reply, 403, 'MINOR_NOT_ALLOWED')
     if ((await countCreatedBy(db, me(request))) >= deps.householdsPerAccount) return fail(reply, 403, 'HOUSEHOLD_LIMIT')
     const household = await createHousehold(db, { accountId: me(request), name: name.trim() })
     return reply.status(201).send({ household, role: 'admin' })
@@ -122,8 +138,13 @@ export function registerHouseholds(app: FastifyInstance, deps: HouseholdDeps) {
     const token = tokenOf(request)
     if (!token) return fail(reply, 404, 'INVALID_INVITATION')
     if (!(await verified(me(request)))) return fail(reply, 403, 'EMAIL_NOT_VERIFIED')
-    const r = await acceptInvitation(db, { token, accountId: me(request) })
+    const { kinship } = body(request)
+    if (kinship !== undefined && !kinshipOk(kinship)) return fail(reply, 400, 'VALIDATION_FAILED', { field: 'kinship' })
+    const p = await profileOf(db, me(request))
+    if (await incomplete(p)) return fail(reply, 403, 'PROFILE_INCOMPLETE')
+    const r = await acceptInvitation(db, { token, accountId: me(request), kinship: kinship ?? null, forceMinor: p?.isMinor ?? false })
     if (!r.ok) return r.reason === 'ALREADY_MEMBER' ? fail(reply, 409, 'ALREADY_MEMBER') : fail(reply, 404, 'INVALID_INVITATION')
+    await notify.admins(r.household.id, 'joined', { name: p?.displayName ?? '', username: p?.username ?? null })
     return reply.send({ household: r.household, role: r.role })
   })
 
@@ -134,6 +155,7 @@ export function registerHouseholds(app: FastifyInstance, deps: HouseholdDeps) {
     const { role } = body(request)
     if (!inviteRole(role)) return fail(reply, 400, 'VALIDATION_FAILED', { field: 'role' })
     if (!UUID_RE.test(accountId)) return fail(reply, 404, 'NOT_FOUND')
+    if (role !== 'minor' && (await profileOf(db, accountId))?.isMinor) return fail(reply, 400, 'MINOR_ROLE')
     const r = await setRole(db, g.householdId, accountId, role)
     if (r === 'NOT_FOUND') return fail(reply, 404, 'NOT_FOUND')
     if (r === 'LAST_ADMIN') return fail(reply, 409, 'LAST_ADMIN')

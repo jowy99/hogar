@@ -28,8 +28,32 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 1440
+    },
+    "routineRef": {
+      "type": "object",
+      "description": "Turno de una rutina que esta tarea da por hecho.",
+      "properties": {
+        "routineId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "routineId",
+        "date"
+      ],
+      "additionalProperties": false
     }
   },
-  "required": ["title", "date", "assigneeId", "done"],
+  "required": [
+    "title",
+    "date",
+    "assigneeId",
+    "done"
+  ],
   "additionalProperties": false
 }

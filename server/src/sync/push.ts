@@ -186,6 +186,13 @@ export async function processPush(
   return { results };
 }
 
+/** true si las dos versiones de la tarea solo difieren en `done`. */
+function onlyDoneChanged(before: Record<string, unknown>, after: Record<string, unknown>): boolean {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  keys.delete('done');
+  return [...keys].every((k) => JSON.stringify(before[k] ?? null) === JSON.stringify(after[k] ?? null));
+}
+
 async function processOperation(
   tx: { query: (text: string, params?: unknown[]) => Promise<unknown[]> },
   operation: Operation,
@@ -391,8 +398,8 @@ async function handleUpdate(
   if (entityType === 'calendarEvent' && payload.ownerId !== current.data.ownerId) {
     return { status: 'rejected', code: 'VALIDATION_FAILED' };
   }
-  // Un menor edita su tarea, pero no se la pasa a otra persona.
-  if (entityType === 'task' && viewerRole === 'minor' && payload.assigneeId !== current.data.assigneeId) {
+  // Un menor solo marca su tarea como hecha o pendiente; cambiarla es cosa de los adultos (decisión del 23-11-2026).
+  if (entityType === 'task' && viewerRole === 'minor' && !onlyDoneChanged(current.data, payload)) {
     return { status: 'rejected', code: 'FORBIDDEN' };
   }
 

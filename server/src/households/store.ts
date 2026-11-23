@@ -55,16 +55,16 @@ export async function roleIn(db: Db, accountId: string, householdId: string): Pr
 
 /* ── 4. listMembers ─────────────────────────────────────────────────── */
 
-export async function listMembers(db: Db, householdId: string): Promise<{ accountId: string; name: string; role: Role }[]> {
+export async function listMembers(db: Db, householdId: string): Promise<{ accountId: string; name: string; username: string | null; kinship: string | null; role: Role }[]> {
   const rows = await db.query(
-    `SELECT m.account_id, a.display_name AS name, m.role
+    `SELECT m.account_id, a.display_name AS name, a.username, m.kinship, m.role
      FROM memberships m
      JOIN accounts a ON a.id = m.account_id
      WHERE m.household_id = $1
      ORDER BY a.display_name`,
     [householdId],
-  ) as { account_id: string; name: string; role: Role }[];
-  return rows.map(r => ({ accountId: r.account_id, name: r.name, role: r.role }));
+  ) as { account_id: string; name: string; username: string | null; kinship: string | null; role: Role }[];
+  return rows.map(r => ({ accountId: r.account_id, name: r.name, username: r.username, kinship: r.kinship, role: r.role }));
 }
 
 /* ── 5. renameHousehold ─────────────────────────────────────────────── */
@@ -86,8 +86,8 @@ export async function renameHousehold(
 
 export async function createInvitation(
   db: Db,
-  { householdId, role, createdBy, ttlMs }: { householdId: string; role: 'admin' | 'adult'; createdBy: string; ttlMs: number },
-): Promise<{ id: string; token: string; role: 'admin' | 'adult'; expiresAt: Date }> {
+  { householdId, role, createdBy, ttlMs }: { householdId: string; role: Role; createdBy: string; ttlMs: number },
+): Promise<{ id: string; token: string; role: Role; expiresAt: Date }> {
   const token = randomToken();
   const tokenHash = sha256Hex(token);
   const expiresAt = new Date(Date.now() + ttlMs);
@@ -97,7 +97,7 @@ export async function createInvitation(
      VALUES (gen_random_uuid(), $1, $2, $3, $4, now(), $5)
      RETURNING id, role, expires_at`,
     [householdId, role, tokenHash, createdBy, expiresAt],
-  ) as { id: string; role: 'admin' | 'adult'; expires_at: Date }[];
+  ) as { id: string; role: Role; expires_at: Date }[];
 
   return { id: row.id, token, role: row.role, expiresAt: row.expires_at };
 }
@@ -114,9 +114,9 @@ export async function countInvitationsSince(db: Db, householdId: string, since: 
 
 /* ── 8. listInvitations ─────────────────────────────────────────────── */
 
-export async function listInvitations(db: Db, householdId: string): Promise<{ id: string; role: string; expiresAt: Date; createdBy: string }[]> {
+export async function listInvitations(db: Db, householdId: string): Promise<{ id: string; kind: string; role: string; expiresAt: Date; createdBy: string }[]> {
   const rows = await db.query(
-    `SELECT id, role, expires_at, created_by
+    `SELECT id, kind, role, expires_at, created_by
      FROM invitations
      WHERE household_id = $1
        AND accepted_at IS NULL
@@ -124,9 +124,9 @@ export async function listInvitations(db: Db, householdId: string): Promise<{ id
        AND expires_at > now()
      ORDER BY expires_at DESC`,
     [householdId],
-  ) as { id: string; role: string; expires_at: Date; created_by: string }[];
+  ) as { id: string; kind: string; role: string; expires_at: Date; created_by: string }[];
 
-  return rows.map(r => ({ id: r.id, role: r.role, expiresAt: r.expires_at, createdBy: r.created_by }));
+  return rows.map(r => ({ id: r.id, kind: r.kind, role: r.role, expiresAt: r.expires_at, createdBy: r.created_by }));
 }
 
 /* ── 9. revokeInvitation ────────────────────────────────────────────── */
@@ -154,6 +154,7 @@ export async function previewInvitation(db: Db, token: string): Promise<{ househ
      JOIN households h ON h.id = i.household_id
      JOIN accounts a ON a.id = i.created_by
      WHERE i.token_hash = $1
+       AND i.kind = 'link'
        AND i.accepted_at IS NULL
        AND i.revoked_at IS NULL
        AND i.expires_at > now()`,
@@ -168,7 +169,7 @@ export async function previewInvitation(db: Db, token: string): Promise<{ househ
 
 export async function acceptInvitation(
   db: Db,
-  { token, accountId }: { token: string; accountId: string },
+  { token, accountId, kinship = null, forceMinor = false }: { token: string; accountId: string; kinship?: string | null; forceMinor?: boolean },
 ): Promise<
   | { ok: true; household: { id: string; name: string }; role: string }
   | { ok: false; reason: 'INVALID' | 'ALREADY_MEMBER' }
@@ -176,7 +177,7 @@ export async function acceptInvitation(
   const tokenHash = sha256Hex(token);
   return inTx(db, async (tx) => {
     const [invitation] = await tx.query(
-      'SELECT household_id FROM invitations WHERE token_hash = $1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()',
+      "SELECT household_id FROM invitations WHERE token_hash = $1 AND kind = 'link' AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()",
       [tokenHash],
     ) as { household_id: string }[];
     if (!invitation) return { ok: false, reason: 'INVALID' } as const;
@@ -191,15 +192,16 @@ export async function acceptInvitation(
     // Consumo atómico: si dos personas aceptan a la vez, solo una obtiene la fila.
     const [row] = await tx.query(
       `UPDATE invitations SET accepted_by = $2, accepted_at = now()
-       WHERE token_hash = $1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()
+       WHERE token_hash = $1 AND kind = 'link' AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()
        RETURNING household_id, role`,
       [tokenHash, accountId],
     ) as { household_id: string; role: string }[];
     if (!row) return { ok: false, reason: 'INVALID' } as const;
 
-    await tx.query('INSERT INTO memberships (account_id, household_id, role) VALUES ($1, $2, $3)', [accountId, row.household_id, row.role]);
+    const role = forceMinor ? 'minor' : row.role;
+    await tx.query('INSERT INTO memberships (account_id, household_id, role, kinship) VALUES ($1, $2, $3, $4)', [accountId, row.household_id, role, kinship]);
     const [household] = await tx.query('SELECT name FROM households WHERE id = $1', [row.household_id]) as { name: string }[];
-    return { ok: true, household: { id: row.household_id, name: household.name }, role: row.role } as const;
+    return { ok: true, household: { id: row.household_id, name: household.name }, role } as const;
   });
 }
 
@@ -209,7 +211,7 @@ export async function setRole(
   db: Db,
   householdId: string,
   accountId: string,
-  role: 'admin' | 'adult',
+  role: Role,
 ): Promise<'OK' | 'NOT_FOUND' | 'LAST_ADMIN'> {
   return inTx(db, async (tx) => {
     const roles = await lockRoles(tx, householdId);

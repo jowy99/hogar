@@ -131,6 +131,8 @@ export function canWrite(viewer: Viewer, entity: Entity, action: string): boolea
       case 'delete':
         return false;
       case 'create':
+        // Marcar hecho un turno propio de una rutina crea su tarea ya terminada.
+        if (entity.type === 'task') return entity.data.assigneeId === viewer.accountId && entity.data.done === true && !!entity.data.routineRef;
         return entity.type === 'shoppingItem';
       default:
         return false;
