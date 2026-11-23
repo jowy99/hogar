@@ -5,6 +5,9 @@ import './styles/base.css'
 import App from './App.tsx'
 import { initPwa } from './pwa'
 import { initStore } from './state/store'
+import './state/look'
+import './themes/temas.css'
+import './themes/estilos.css'
 
 initPwa()
 void initStore()

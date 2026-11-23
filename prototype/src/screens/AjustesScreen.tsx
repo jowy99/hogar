@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Banner, GroupedSection, LargeTitleHeader, ListRow, SegmentedControl, Sheet, TextButton, areaStyle } from '../ui'
+import { Banner, GroupedSection, LargeTitleHeader, ListRow, Sheet, TextButton } from '../ui'
 import './columns.css'
 import { HOUSEHOLD, REMOTE, useStore, syncNow, simulateConflictOnNextSync, resolveConflict, resetLocalData } from '../state/store'
 import { APP_VERSION, updateNow, storageInfo } from '../pwa'
@@ -9,6 +9,7 @@ import { readSession } from '../state/auth'
 import { signOut } from '../state/authProvider'
 import { PerfilScreen } from './PerfilScreen'
 import { HouseholdSection } from './HouseholdSection'
+import { LookPicker } from './LookPicker'
 
 const profileFromHash = () => {
   const m = location.hash.match(/^#ajustes\/perfil\/(.+)$/)
@@ -23,15 +24,6 @@ export function AjustesScreen() {
   const [showReset, setShowReset] = useState(false)
   const [conflictMsg, setConflictMsg] = useState('')
   const [profileId, setProfileId] = useState(profileFromHash)
-  const [theme, setTheme] = useState<'system' | 'light' | 'dark'>(() => {
-    try { const t = localStorage.getItem('tema'); return t === 'light' || t === 'dark' ? t : 'system' } catch { return 'system' }
-  })
-
-  const applyTheme = (v: 'system' | 'light' | 'dark') => {
-    setTheme(v)
-    if (v === 'system') { delete document.documentElement.dataset.theme; localStorage.removeItem('tema') }
-    else { document.documentElement.dataset.theme = v; try { localStorage.setItem('tema', v) } catch { /* bloqueado */ } }
-  }
 
   useEffect(() => {
     const on = () => setProfileId(profileFromHash())
@@ -84,10 +76,7 @@ export function AjustesScreen() {
         </Banner>
       ))}
 
-      <section className="gsec" style={areaStyle('ajustes')}>
-        <h3 className="ghead">Apariencia</h3>
-        <SegmentedControl label="Tema" value={theme} onChange={applyTheme} options={[{ value: 'system', label: 'Sistema' }, { value: 'light', label: 'Claro' }, { value: 'dark', label: 'Oscuro' }]} />
-      </section>
+      <LookPicker />
 
       <GroupedSection header="Cuenta" area="ajustes">
         <ListRow title={session?.name ?? 'Cuenta de prueba'} subtitle={session?.email ?? 'Sin sesión'} />

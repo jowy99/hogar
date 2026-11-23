@@ -1,23 +1,106 @@
-/* Hoy (patrón de la dirección «Mezcla»).
-   Móvil: cena, día (tareas y agenda), compra y mañana.
-   Escritorio medio: el día a la izquierda; cena y compra a la derecha.
-   Escritorio ancho: tres columnas (día · cena · compra). */
-.today-grid{display:grid;grid-template-areas:"cena" "main" "compra" "next";align-items:start;min-width:0}
-.t-main{grid-area:main;min-width:0}
-.t-cena{grid-area:cena}
-.t-compra{grid-area:compra}
-.t-next{grid-area:next;min-width:0}
-.t-cena .meal4{margin:0 var(--gutter);width:auto}
+/* Hoy: un mismo contenido y tres composiciones (src/themes/estilos.css define el resto de cada estilo). */
+.hoy,.td-grid,.td-rest,.td-meals{min-width:0}
+.td-rest{display:grid}
+.td-meals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:var(--sp-4) var(--gutter) 0}
+.td-meal{display:grid;grid-template-rows:auto 1fr;gap:var(--sp-2);min-width:0;border-radius:var(--radius);padding:var(--sp-4);background:var(--surface);box-shadow:var(--card-sh);border:var(--card-line)}
+.td-h{margin:0;font:600 14px/1.3 var(--text);color:var(--muted)}
+.td-meal-b{border:0;background:none;padding:0;margin:0;color:inherit;text-align:center;display:grid;justify-items:center;align-content:start;gap:4px;min-height:44px;border-radius:12px}
+.td-meal-b:disabled{cursor:default}
+.td-name{font-weight:650;font-size:17px;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}
+.td-meal-b small{font-size:14px;color:var(--muted)}
+.td-dish{order:-1;width:min(116px,100%);margin-bottom:4px}
+.td-dish.photo-dish{aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid #fff;box-shadow:0 4px 12px rgb(0 0 0/.2)}
+.td-dish img{width:100%;height:100%;object-fit:cover;display:block}
+.td-free{align-content:center}
 .t-pills{list-style:none;margin:0;padding:var(--sp-4);display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.t-pills li{padding:var(--sp-1) var(--sp-3);border-radius:999px;background:var(--sunk);font-size:15px;font-weight:500;max-width:100%;overflow-wrap:anywhere}
+.t-pills li{display:inline-flex;align-items:center;gap:6px;padding:var(--sp-1) var(--sp-3);min-height:34px;border-radius:999px;background:var(--tint-bg);font-size:15px;font-weight:550;max-width:100%;overflow-wrap:anywhere}
+.t-pills li:has(.product){padding-left:6px}
 .t-pills li.more{background:none;color:var(--muted);font-weight:400}
 .t-none{margin:0;padding:var(--sp-4);color:var(--muted)}
 .t-pills + .row,.t-none + .row{border-top:1px solid var(--sep)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));list-style:none;padding:var(--sp-3) var(--sp-2);gap:2px}
+.group.wk{margin:0 var(--gutter)}
+.wk-b{width:100%;border:0;background:none;padding:6px 2px;display:grid;justify-items:center;gap:5px;border-radius:12px;color:var(--fg);min-height:44px}
+.wk-b:hover{background:var(--press)}
+.wk-b b{font-size:13px;font-weight:600;color:var(--muted)}
+.wk-b small{font-size:13px}
+.wk-b .plate{max-width:54px}
+.wk-b i{width:100%;max-width:44px;aspect-ratio:1;margin:4px 0;border-radius:50%;border:2px dashed var(--control);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:18px;color:var(--accent)}
+.wk-b.on :is(b,small){color:var(--accent);font-weight:750}
+
+/* Postal */
 @media (min-width:900px){
-  .today-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"main cena" "main compra" "main next";grid-template-rows:auto auto 1fr;column-gap:var(--sp-6)}
+  :root[data-skin="postal"] .td-grid{display:grid;grid-template-columns:1.2fr 1fr .9fr;column-gap:var(--sp-5);align-items:start}
+  :root[data-skin="postal"] .td-rest{display:contents}
+  :root[data-skin="postal"] .td-grid .gsec:not(.gsec + .gsec){margin-top:0}
+  :root[data-skin="postal"] .td-meals{grid-column:1;grid-row:1}
+  :root[data-skin="postal"] .td-week{grid-column:1/3;margin-top:var(--sp-6)!important}
+  :root[data-skin="postal"] .td-next{margin-top:var(--sp-6)}
 }
-@media (min-width:1280px){
-  .today-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr);grid-template-areas:"main cena compra" "main next next";grid-template-rows:auto 1fr}
-  .t-cena .meal4.has-photo{grid-template-columns:1fr}
+:root[data-skin="postal"] .td-grid .ghead{font-size:14px;color:var(--muted)}
+:root[data-skin="postal"] .td-tasks .gsec{--section-gap:var(--sp-5)}
+
+/* Mosaico */
+:root[data-skin="mosaico"] .td-meals{margin-top:var(--sp-5)}
+:root[data-skin="mosaico"] .td-meal{position:relative;overflow:hidden;min-height:190px;align-content:start}
+:root[data-skin="mosaico"] .td-cena{grid-column:1/-1;order:-1}
+:root[data-skin="mosaico"] .td-h{color:var(--ink);font-size:15px;font-weight:650}
+:root[data-skin="mosaico"] .td-meal-b{justify-items:start;text-align:left;position:static}
+:root[data-skin="mosaico"] .td-meal-b::after{content:"";position:absolute;inset:0;border-radius:inherit}
+:root[data-skin="mosaico"] .td-name{font-size:24px;font-weight:750;letter-spacing:-.03em;line-height:1.03;max-width:6.5em;position:relative}
+:root[data-skin="mosaico"] .td-cena .td-name{font-size:30px}
+:root[data-skin="mosaico"] .td-meal-b small{color:var(--ink);font-weight:550;position:relative}
+:root[data-skin="mosaico"] .td-dish{position:absolute;width:210px;right:-34px;bottom:-44px;margin:0}
+:root[data-skin="mosaico"] .td-comida .td-dish{width:126px;right:-30px;bottom:-36px}
+:root[data-skin="mosaico"] .td-comida{grid-column:1/-1}
+@media (min-width:360px){:root[data-skin="mosaico"] .td-comida{min-height:170px}}
+@media (min-width:900px){
+  :root[data-skin="mosaico"] .td-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-4);align-items:start;margin-top:var(--sp-5)}
+  :root[data-skin="mosaico"] :is(.td-meals,.td-rest){display:contents}
+  :root[data-skin="mosaico"] .td-grid .gsec:not(.gsec + .gsec){margin-top:0}
+  :root[data-skin="mosaico"] .td-cena{grid-column:1/3;grid-row:1/3;min-height:430px}
+  :root[data-skin="mosaico"] .td-cena .td-name{font-size:54px}
+  :root[data-skin="mosaico"] .td-cena .td-dish{width:min(400px,80%);right:-40px;bottom:-70px}
+  :root[data-skin="mosaico"] .td-comida{grid-column:3/5;grid-row:1;min-height:200px}
+  :root[data-skin="mosaico"] .td-comida .td-dish{width:200px;right:-30px;bottom:-44px}
+  :root[data-skin="mosaico"] .td-tasks{grid-column:3/5;grid-row:2}
+  :root[data-skin="mosaico"] :is(.td-buy,.td-week,.td-next){grid-column:span 2}
 }
-@media (min-width:1280px){.t-cena .meal4.has-photo .photo{aspect-ratio:16/10}}
+
+/* Revista */
+:root[data-skin="revista"] .is-today .hoy-head,:root[data-skin="revista"] .is-today .td-meals{background:var(--hero);color:var(--herofg)}
+:root[data-skin="revista"] .is-today .hoy-head :is(.eyebrow,.hbtn:not(.strong)){color:var(--herofg)}
+:root[data-skin="revista"] .is-today .ios-top{background:var(--hero)}
+:root[data-skin="revista"] .is-today .hoy-head .hbtn{color:var(--herofg)}
+:root[data-skin="revista"] .is-today .hoy-head .segctl{--fill:color-mix(in srgb,var(--herofg) 14%,transparent)}
+:root[data-skin="revista"] .is-today .hoy-head .segctl button{color:var(--herofg)}
+:root[data-skin="revista"] .is-today .hoy-head .segctl button[aria-pressed="true"]{color:var(--accent)}
+:root[data-skin="revista"] .td-meals{margin:0;padding:var(--sp-4) var(--sp-4) 0;grid-template-columns:1fr;gap:0;overflow:hidden}
+:root[data-skin="revista"] .td-meal{background:none;border:0;padding:0;box-shadow:none}
+:root[data-skin="revista"] .td-comida{grid-template-columns:auto 1fr;align-items:baseline;gap:var(--sp-2)}
+:root[data-skin="revista"] .td-comida .td-dish{display:none}
+:root[data-skin="revista"] .td-comida .td-meal-b{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp-2);text-align:left}
+:root[data-skin="revista"] .td-h{color:inherit;font-weight:700}
+:root[data-skin="revista"] .td-meal-b small{color:inherit}
+:root[data-skin="revista"] .td-cena .td-h,:root[data-skin="revista"] .td-cena .td-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-skin="revista"] .td-cena .td-dish{order:0;width:min(320px,84%);margin:var(--sp-3) auto -120px}
+:root[data-skin="revista"] .td-cena .td-meal-b{border-radius:0}
+:root[data-skin="revista"] .td-meal :focus-visible{outline-color:currentColor}
+@media (min-width:900px){
+  :root[data-skin="revista"] .hoy.is-today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto 1fr;column-gap:var(--sp-10);align-items:start}
+  :root[data-skin="revista"] .is-today .hoy-head{border-radius:28px 28px 0 0;padding:0 var(--sp-8)}
+  :root[data-skin="revista"] .is-today .large{display:block}
+  :root[data-skin="revista"] .is-today .large-acts{margin-top:var(--sp-4)}
+  :root[data-skin="revista"] .is-today .large-acts .hbtn{background:var(--herofg);color:var(--hero)}
+  :root[data-skin="revista"] .is-today .td-grid{display:contents}
+  :root[data-skin="revista"] .is-today .td-meals{grid-column:1;border-radius:0 0 28px 28px;padding:var(--sp-5) var(--sp-8) 0}
+  :root[data-skin="revista"] .is-today .td-cena .td-dish{width:min(440px,96%);margin-bottom:-60px}
+  :root[data-skin="revista"] .is-today .td-rest{grid-column:2;grid-row:1/3}
+  :root[data-skin="revista"] .is-today .td-rest > :first-child .gsec:first-child{margin-top:0}
+}
+/* La primera sección de cada columna empieza arriba; las siguientes conservan su separación. */
+:root .td-tasks > .gsec + .gsec{margin-top:var(--sp-6)}
+@media (prefers-reduced-motion:no-preference){
+  :is(:root[data-skin="mosaico"],:root[data-skin="revista"]) .td-cena .plate{animation:td-serve .7s cubic-bezier(.2,.7,.2,1) both}
+}
+@keyframes td-serve{from{rotate:-24deg;opacity:0}}

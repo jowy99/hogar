@@ -26,8 +26,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: BASE,
         scope: BASE,
-        background_color: '#F3EFE6',
-        theme_color: '#F3EFE6',
+        background_color: '#EAF4F6',
+        theme_color: '#EAF4F6',
         icons: [
           {
             src: 'icons/icon-192.png',
@@ -49,7 +49,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: `${BASE}index.html`,
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,xml}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,xml,woff2}'],
       },
     }),
   ],

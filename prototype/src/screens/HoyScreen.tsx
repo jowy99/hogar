@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, MealCard, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav } from '../ui'
-import { addDays, dayLabel, dueLabel, longDate, TODAY } from '../state/dates'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav } from '../ui'
+import { addDays, dayLabel, dueLabel, longDate, TODAY, WEEK } from '../state/dates'
 import { useWeek } from '../state/week'
 import { audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
 import { openRecipe } from '../state/recipeOrigin'
@@ -9,9 +9,21 @@ import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
 import { EventSheet } from './EventSheet'
 import { Icon } from '../ui'
+import { cx } from '../ui/cx'
+import { dishKind } from '../core/dishKind'
+import { useLook } from '../state/look'
+import { readSession } from '../state/auth'
 import './HoyScreen.css'
 
 type View = 'hoy' | 'semana'
+
+/** Saludo según la hora, con el nombre de pila si hay sesión. */
+function greeting(name?: string): string {
+  const t = new Date().getHours()
+  const hi = t < 6 || t >= 21 ? 'Buenas noches' : t < 14 ? 'Buenos días' : 'Buenas tardes'
+  const first = name?.trim().split(/\s+/)[0]
+  return first ? `${hi}, ${first}` : hi
+}
 
 /** Pantalla de referencia: el resto de pantallas siguen este mismo patrón. */
 export function HoyScreen() {
@@ -19,21 +31,29 @@ export function HoyScreen() {
   const [view, setView] = useState<View>('hoy')
   const [sheet, setSheet] = useState(false)
   const [editing, setEditing] = useState<Task | undefined>()
+  const look = useLook()
   const canEdit = s.members.find((m) => m.id === ME)?.role !== 'menor'
 
+  const dinner = s.meals.find((m) => m.date === TODAY && m.slot === 'cena')
+  const display = view === 'semana' ? undefined
+    : look.skin === 'postal' ? greeting(readSession()?.name)
+    : look.skin === 'mosaico' ? dayLabel(TODAY).split(' ')[0]
+    : dinner ? `Hoy se cena ${dinner.title.charAt(0).toLocaleLowerCase('es-ES')}${dinner.title.slice(1)}` : 'Hoy no hay cena elegida'
+
   return (
-    <>
-      <LargeTitleHeader
-        eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
-        title={view === 'hoy' ? 'Hoy' : 'Semana'}
-        actions={<>
-          <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />
-        </>}
-      />
-      <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
+    <div className={cx('hoy', view === 'hoy' && 'is-today')}>
+      <div className="hoy-head">
+        <LargeTitleHeader
+          eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
+          title={view === 'hoy' ? 'Hoy' : 'Semana'}
+          display={display}
+          actions={<HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
+        />
+        <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
+      </div>
       {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} />}
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
-    </>
+    </div>
   )
 }
 
@@ -75,23 +95,47 @@ function TodayMeal({ s, slot }: { s: AppState; slot: 'comida' | 'cena' }) {
   const label = slot === 'comida' ? 'Comida' : 'Cena'
   const meal = s.meals.find((m) => m.date === TODAY && m.slot === slot)
   const recipe = meal?.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
-  const photos = recipe ? photosOf(s, recipe.id) : []
-  const photo = photos[photos.length - 1]
+  const photo = recipe ? photosOf(s, recipe.id).at(-1) : undefined
+  const photoUrl = photo && s.photoUrls[photo.id]
+  const meta = meal && [`${meal.servings} raciones`, recipe && `${recipe.minutes} min`].filter(Boolean).join(' · ')
   return (
-    <section className="gsec" style={areaStyle('menu')} aria-labelledby={`h-${slot}`}>
-      <h3 className="ghead" id={`h-${slot}`}>{label}</h3>
+    <section className={cx('td-meal', 'td-tile', `td-${slot}`)} style={areaStyle(slot === 'cena' ? 'recetas' : 'menu')} aria-labelledby={`h-${slot}`}>
+      <h3 className="td-h" id={`h-${slot}`}>{label}</h3>
       {meal ? (
-        <MealCard
-          title={meal.title}
-          meta={[`${meal.servings} raciones`, recipe && `${recipe.minutes} min`].filter(Boolean).join(' · ')}
-          photoUrl={photo && s.photoUrls[photo.id]}
-          art={recipe}
-          pending={photo?.status === 'local'}
-          onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy') }}
-        />
+        <button type="button" className="td-meal-b" disabled={!recipe} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy') }}>
+          <span className="td-name">{meal.title}</span>
+          <small>{meta}{photo?.status === 'local' && <span role="img" aria-label=", foto pendiente de enviar"><Icon name="cloud" className="tiny" /></span>}</small>
+          <span className={cx('td-dish', photoUrl && 'photo-dish')}>{photoUrl ? <img src={photoUrl} alt="" /> : <Plate kind={dishKind(recipe ?? { name: meal.title, ingredients: [] })} />}</span>
+        </button>
       ) : (
-        <div className="group"><ListRow title={<span className="accent-text">Planificar {label.toLowerCase()}</span>} link onClick={() => { location.hash = 'menu' }} /></div>
+        <button type="button" className="td-meal-b td-free" onClick={() => { location.hash = 'menu' }}>
+          <span className="td-name">Sin {label.toLowerCase()}</span><small>Elegir en el menú</small>
+        </button>
       )}
+    </section>
+  )
+}
+
+/** Cenas de la semana, con su plato; los huecos llevan al menú. */
+function WeekDinners({ s }: { s: AppState }) {
+  return (
+    <section className="gsec td-week" data-area="menu" style={areaStyle('menu')} aria-labelledby="h-semana">
+      <h3 className="ghead" id="h-semana">Cenas de esta semana</h3>
+      <ul className="group wk">
+        {WEEK.map((d) => {
+          const meal = s.meals.find((m) => m.date === d && m.slot === 'cena')
+          const recipe = meal?.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
+          return (
+            <li key={d}>
+              <button type="button" className={cx('wk-b', d === TODAY && 'on')} aria-label={`${dayLabel(d)}: ${meal?.title ?? 'sin cena, elegir en el menú'}`} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy', d); else location.hash = 'menu' }}>
+                <b aria-hidden="true">{'LMXJVSD'[WEEK.indexOf(d)]}</b>
+                {meal ? <Plate kind={dishKind(recipe ?? { name: meal.title, ingredients: [] })} /> : <i aria-hidden="true">+</i>}
+                <small aria-hidden="true">{Number(d.slice(8))}</small>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </section>
   )
 }
@@ -104,7 +148,7 @@ function Tomorrow({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
   const tasks = s.tasks.filter((t) => t.date === d && !t.done).sort(byTime)
   if (meals.length + events.length + tasks.length === 0) return null
   return (
-    <div className="t-next">
+    <div className="td-next">
       <GroupedSection header={`Mañana, ${dayLabel(d).toLowerCase()}`} area="hoy">
         {events.map((e) => <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end}`} leading={<span className="evbar" aria-hidden="true" />} />)}
         {meals.map((m) => <ListRow key={m.id} title={m.title} subtitle={m.slot === 'cena' ? 'Cena' : 'Comida'} leading={<span className="kic"><Icon name="fork" /></span>} link={!!m.recipeId} onClick={m.recipeId ? () => openRecipe(m.recipeId!, 'hoy', m.date) : undefined} />)}
@@ -123,27 +167,14 @@ function Today({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
   const [eventSheet, setEventSheet] = useState<{ event?: CalendarEvent } | null>(null)
 
   return (
-    <div className="today-grid">
-      <div className="t-cena"><TodayMeal s={s} slot="comida" /><TodayMeal s={s} slot="cena" /></div>
+    <div className="td-grid">
+      <div className="td-meals"><TodayMeal s={s} slot="comida" /><TodayMeal s={s} slot="cena" /></div>
 
-      <section className="gsec t-compra" style={areaStyle('compra')} aria-labelledby="h-compra">
-        <h3 className="ghead" id="h-compra">Falta comprar</h3>
-        <div className="group">
-          {toBuy.length > 0 ? (
-            <ul className="t-pills" aria-label={`${toBuy.length} artículos por comprar`}>
-              {toBuy.slice(0, 8).map((i) => <li key={i.id}>{i.name}</li>)}
-              {toBuy.length > 8 && <li className="more">y {toBuy.length - 8} más</li>}
-            </ul>
-          ) : <p className="t-none">Nada pendiente.</p>}
-          <ListRow title={<span className="accent-text">Ver la lista de la compra</span>} link onClick={() => { location.hash = 'compra' }} />
-        </div>
-      </section>
-
-      <div className="t-main">
+      <div className="td-rest">
+      <div className="td-tasks">
         {tasks.length > 0 ? (
           <GroupedSection header="Tareas de hoy" area="tareas">{tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}</GroupedSection>
-        ) : <section className="gsec" style={areaStyle('tareas')}><h3 className="ghead">Tareas de hoy</h3><EmptyState text="Nada pendiente para hoy." /></section>}
-
+        ) : <section className="gsec" data-area="tareas" style={areaStyle('tareas')}><h3 className="ghead">Tareas de hoy</h3><EmptyState text="Nada pendiente para hoy." /></section>}
         <GroupedSection header="Agenda" area="agenda">
           {events.map((e) => {
             const canEdit = e.ownerId === ME
@@ -165,7 +196,22 @@ function Today({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
         </GroupedSection>
       </div>
 
+      <section className="gsec td-buy" data-area="compra" style={areaStyle('compra')} aria-labelledby="h-compra">
+        <h3 className="ghead" id="h-compra">Falta comprar</h3>
+        <div className="group">
+          {toBuy.length > 0 ? (
+            <ul className="t-pills" aria-label={`${toBuy.length} artículos por comprar`}>
+              {toBuy.slice(0, 8).map((i) => <li key={i.id}><Product name={i.name} />{i.name}</li>)}
+              {toBuy.length > 8 && <li className="more">y {toBuy.length - 8} más</li>}
+            </ul>
+          ) : <p className="t-none">Nada pendiente.</p>}
+          <ListRow title={<span className="accent-text">Ver la lista de la compra</span>} link onClick={() => { location.hash = 'compra' }} />
+        </div>
+      </section>
+
+      <WeekDinners s={s} />
       <Tomorrow s={s} onEdit={onEdit} />
+      </div>
       <EventSheet open={!!eventSheet} event={eventSheet?.event} defaultDate={TODAY} onClose={() => setEventSheet(null)} />
     </div>
   )

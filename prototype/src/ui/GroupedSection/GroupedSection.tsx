@@ -6,11 +6,11 @@ import './GroupedSection.css'
 export type Area = 'hoy' | 'tareas' | 'menu' | 'compra' | 'agenda' | 'recetas' | 'ajustes'
 
 export const areaStyle = (area?: Area): CSSProperties | undefined =>
-  area ? ({ '--c': `var(--c-${area})` } as CSSProperties) : undefined
+  area ? ({ '--c': `var(--c-${area})`, '--tile': `var(--t-${area})` } as CSSProperties) : undefined
 
 export function GroupedSection({ header, today, area, children }: { header?: string; today?: boolean; area?: Area; children: ReactNode }) {
   return (
-    <section className="gsec" style={areaStyle(area)}>
+    <section className="gsec" data-area={area} style={areaStyle(area)}>
       {header && <h3 className={cx('ghead', today && 'today')}>{header}</h3>}
       <div className="group">{children}</div>
     </section>

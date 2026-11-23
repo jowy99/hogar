@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { HomeButton, HomeContext, Sidebar, TabBar, UpdatePill, type NavItem } from './ui'
+import { HomeButton, HomeContext, PlateDefs, Scene, Sidebar, TabBar, UpdatePill, type NavItem, type Place } from './ui'
+import { useLook } from './state/look'
 import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
 import './App.css'
@@ -39,6 +40,7 @@ export default function App() {
   const s = useStore()
   const [tab, setTab] = useState<Tab>(fromHash)
   const update = useUpdateAvailable()
+  const look = useLook()
 
   useEffect(() => {
     const on = () => setTab(fromHash())
@@ -73,6 +75,8 @@ export default function App() {
   return (
     <HomeContext.Provider value={home}>
     <div className="app shell">
+      <PlateDefs />
+      {look.skin === 'postal' && <Scene place={look.id as Place} tall={tab === 'hoy'} />}
       <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
       <main className="content">
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}

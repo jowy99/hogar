@@ -1,0 +1,76 @@
+/* Composición y formas de cada estilo. Los colores vienen siempre de los tokens. */
+
+/* ── Común: barra superior en escritorio, en lugar de la barra lateral ── */
+.shell{position:relative}
+.content{position:relative;z-index:1}
+.group,.rcard,.meal4{border:var(--card-line);box-shadow:var(--card-sh)}
+.ghead{font-size:15px;font-weight:650;letter-spacing:0;text-transform:none}
+@media (min-width:900px){
+  .shell{display:block}
+  .shell > .side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;gap:var(--sp-4);padding:var(--sp-4) max(var(--sp-8),calc(50vw - 580px));background:transparent;border:0;pointer-events:none}
+  .shell > .side > *{pointer-events:auto}
+  .side .sh{margin:0 auto 0 0}
+  .side .sh .abrand{font-size:16px;font-weight:700}
+  .side nav{display:flex;gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 10px 28px -10px var(--sh);backdrop-filter:blur(16px)}
+  .sitem{width:auto;border-radius:999px;padding:0 var(--sp-4);font-weight:600;color:var(--muted);gap:var(--sp-2)}
+  .sitem svg{color:inherit;width:19px;height:19px}
+  .sitem[aria-current="page"]{background:var(--tint-bg);color:var(--accent);box-shadow:none}
+  .side-foot{margin:0;padding:0}
+  .homecard{width:auto;max-width:210px;min-height:52px;padding:6px 14px 6px 6px;border-radius:999px;border:0;background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 10px 28px -10px var(--sh)}
+  .homecard.current{box-shadow:0 0 0 2px var(--accent)}
+  .content{max-width:1160px;padding:0 var(--sp-8) var(--sp-12)}
+  .large{padding-top:var(--sp-4)}
+}
+.large h2,.td-title{font-family:var(--display);font-weight:var(--w-title);letter-spacing:var(--track-title)}
+.td-title{margin:2px 0 0;font-size:clamp(2.3rem,1.7rem + 2.4vw,3.5rem);line-height:1.04;text-wrap:balance}
+.eyebrow{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}
+
+/* ── Barra de pestañas en móvil ── */
+@media (max-width:899px){
+  :root[data-skin="postal"] .tab4{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:4px 4px;border:0;border-radius:26px;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(16px);box-shadow:0 12px 30px -8px var(--sh)}
+  :root[data-skin="mosaico"] .tab4{background:var(--bar);border-top:0}
+  :root[data-skin="mosaico"] .tab4 button{color:var(--barmu)}
+  :root[data-skin="mosaico"] .tab4 button[aria-current="page"]{color:var(--barfg)}
+  .content{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:900px){
+  :root[data-skin="mosaico"] .side nav{background:var(--bar);box-shadow:none;backdrop-filter:none}
+  :root[data-skin="mosaico"] .sitem{color:var(--barmu)}
+  :root[data-skin="mosaico"] .sitem[aria-current="page"]{background:transparent;color:var(--barfg)}
+  :root[data-skin="mosaico"] .sitem:focus-visible{outline-color:var(--barfg)}
+}
+
+/* ── Postal ── */
+:root[data-skin="postal"] .ios-top:not(.scrolled){background:transparent}
+:root[data-skin="postal"] .large :is(h2,.td-title,.eyebrow,.sub){color:var(--skyfg)}
+:root[data-skin="postal"] .ios-top:not(.scrolled) .hbtn{color:var(--skyfg)}
+:root[data-skin="postal"] .large{padding-bottom:var(--sp-3)}
+:root[data-skin="postal"] .large-acts .hbtn:not(.strong){background:var(--surface);color:var(--fg)}
+:root[data-skin="postal"] .content > .segctl,:root[data-skin="postal"] .hoy-head > .segctl{background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(10px)}
+:root[data-skin="postal"] .hoy-head{min-height:calc(336px - env(safe-area-inset-top,0px));position:relative;display:flex;flex-direction:column}
+:root[data-skin="postal"] .hoy-head > .segctl{margin-top:auto}
+:root[data-skin="postal"] .hoy:not(.is-today) .hoy-head{margin-bottom:var(--sp-4)}
+@media (min-width:900px){:root[data-skin="postal"] .hoy-head{min-height:308px}:root[data-skin="postal"] .hoy-head > .segctl{width:100%}:root[data-skin="postal"] .hoy-head .large-acts{position:absolute;right:0;bottom:3px;padding:0}}
+:root[data-skin="postal"] .content:not(:has(.hoy-head)) > .large{min-height:138px}
+@media (min-width:900px){:root[data-skin="postal"] .content:not(:has(.hoy-head)) > .large{min-height:138px;align-items:center}}
+
+/* ── Mosaico: cada tarjeta es un bloque del color de su área, con sus propios tokens ── */
+:root[data-skin="mosaico"] .gsec[data-area] .group,:root[data-skin="mosaico"] .td-tile{
+  --surface:var(--tile);--fg:var(--ink);--muted:color-mix(in srgb,var(--ink) 80%,var(--tile));--accent:var(--ink);--accent-fg:var(--tile);--line:color-mix(in srgb,var(--ink) 30%,var(--tile));--sep:color-mix(in srgb,var(--ink) 16%,var(--tile));
+  --control:color-mix(in srgb,var(--ink) 70%,var(--tile));--tint-bg:color-mix(in srgb,var(--ink) 12%,var(--tile));--fill:color-mix(in srgb,var(--ink) 9%,var(--tile));--sunk:var(--fill);--press:color-mix(in srgb,var(--ink) 8%,transparent);--warn:var(--ink);--danger:var(--ink);--ok:var(--ink);
+  background:var(--tile);color:var(--ink);border-color:transparent}
+:root[data-skin="mosaico"]{--t-hoy:var(--c5);--t-tareas:var(--c4);--t-menu:var(--c2);--t-compra:var(--c3);--t-agenda:var(--c5);--t-recetas:var(--c1);--t-ajustes:var(--c4)}
+:root[data-skin="mosaico"] .gsec[data-area] .row .front{background:var(--tile)}
+:root[data-skin="mosaico"] .ghead::before{border-radius:50%}
+:root[data-skin="mosaico"] .rcard{background:var(--surface);border:1px solid var(--line)}
+
+/* ── Revista: sin tarjetas, con filetes y titulares con remates ── */
+:root[data-skin="revista"] .ghead{font:400 22px/1.2 var(--display);letter-spacing:-.01em}
+:root[data-skin="revista"] .ghead::before{display:none}
+:root[data-skin="revista"] .gsec > .group{border-width:1px 0;border-radius:0;background:transparent}
+:root[data-skin="revista"] .gsec > .group .row .front{background:var(--bg)}
+:root[data-skin="revista"] .side nav{box-shadow:0 0 0 1px var(--line)}
+:root[data-skin="revista"] .homecard{box-shadow:0 0 0 1px var(--line)}
+
+/* Sin desenfoque donde se pide menos transparencia. */
+@media (prefers-reduced-transparency:reduce){.side nav,.tab4,.homecard,.segctl{backdrop-filter:none!important}.side nav,.tab4,.homecard{background:var(--surface)!important}}

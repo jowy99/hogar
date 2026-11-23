@@ -1,52 +1,25 @@
 /*
-  Dirección visual «Mezcla» (aprobada el 17-11-2026; patrones en prototype/docs/PATRONES-UI.md).
-  - Personalidad y paleta de «Despensa»: crema cálido, tarjetas blancas con borde fino, verde botella
-    solo para acciones, selección y «hoy».
-  - Tipografía de «Cuaderno»: solo la fuente del sistema; títulos en peso fuerte, cabeceras de sección
-    en versalitas pequeñas.
-  - Marcas de color por área de «Imanes de nevera», en tonos cálidos: cuadrado en la cabecera de sección,
-    barra en la navegación y franja en las comidas. Siempre acompañan a texto.
-  Contraste (AA): texto secundario 5,1:1 sobre el fondo; colores de área ≥ 5:1 sobre blanco; acento 7,9:1 con blanco.
-  Tema: sigue al sistema; `data-theme="light|dark"` en <html> lo fuerza (Ajustes › Apariencia).
+  Base común a los nueve temas (tres estilos; docs/bocetos/2026-11-23-estilos). Los colores los genera scripts/temas.mjs en
+  src/themes/temas.css con `light-dark()` y el contraste comprobado; cada estilo ajusta tipografía, formas y composición en src/themes/estilos.css.
+  `data-look` = tema, `data-skin` = estilo, `data-theme` = claro u oscuro forzado (sin él, el del sistema).
 */
+@font-face{font-family:Onest;src:url("/fonts/onest.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url("/fonts/bricolage.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Figtree;src:url("/fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Young Serif";src:url("/fonts/young-serif.woff2") format("woff2");font-weight:400;font-display:swap}
 :root{
-  /* Superficies y texto */
-  --bg:#F3EFE6;--surface:#FFFFFF;--sunk:#EAE4D7;--side:#EBE5D8;
-  --fg:#1E2823;--muted:#5B675F;--line:#E0D8C8;--sep:#E9E3D6;
-  /* Acento (acciones, selección, «hoy») */
-  --accent:#1F5A43;--accent-fg:#FFFFFF;--tint-bg:#E3EDE6;
-  /* Estados */
-  --warn:#9A3412;--warn-bg:#FBEDE4;--danger:#B3261E;--ok:#2F7A4F;
-  /* Áreas */
-  --c-hoy:#1F5A43;--c-tareas:#2F5B8F;--c-menu:#B4441C;--c-compra:#8A6A00;--c-agenda:#7A2E5C;--c-recetas:#7A5530;--c-ajustes:#5B675F;
-  /* Rellenos y controles */
-  --seg-lens:#FFFFFF;--fill:rgb(91 103 95 / .10);--press:rgb(30 40 35 / .06);--control:#7D877F;
-  /* Compatibilidad con nombres anteriores */
+  color-scheme:light dark;
+  --sys:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --text:Onest,var(--sys);--display:var(--text);--num:var(--text);--w-title:750;--track-title:-.035em;
   --terra:var(--c-menu);--ev:var(--c-agenda);--sw-ok:var(--ok);--sw-del:var(--danger);
-  /* Tipografía: solo la del sistema */
-  --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
-  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,system-ui,sans-serif;
-  --num:var(--text);
-  /* Espaciado (unidad 4 px) y medidas */
+  /* Espaciado (escala de 4) */
   --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--sp-12:48px;
-  --gutter:16px;--radius:16px;--radius-sm:12px;--section-gap:var(--sp-8);
-  font-size:17px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;color-scheme:light;
+  --gutter:16px;--radius:22px;--radius-sm:14px;--section-gap:var(--sp-8);
+  --card-line:1px solid transparent;--card-sh:0 10px 30px -14px var(--sh);
   --spring:cubic-bezier(.34,1.45,.64,1);
 }
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-skin="mosaico"]{--text:"Bricolage Grotesque",var(--sys);--w-title:800;--track-title:-.045em;--radius:26px;--radius-sm:16px;--card-sh:none}
+:root[data-skin="revista"]{--text:Figtree,var(--sys);--display:"Young Serif",Georgia,serif;--w-title:400;--track-title:-.02em;--radius:14px;--radius-sm:10px;--card-line:1px solid var(--line);--card-sh:none}
 @media (min-width:900px){:root{--gutter:0px}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#121714;--surface:#1B221E;--sunk:#161C19;--side:#161C19;
-  --fg:#E9EFEA;--muted:#A6B3AB;--line:#2C3630;--sep:#26302A;
-  --accent:#86C9A8;--accent-fg:#0F1612;--tint-bg:#203229;
-  --warn:#F2A57E;--warn-bg:#2E1E16;--danger:#FF8A80;--ok:#7DCB9E;
-  --c-hoy:#86C9A8;--c-tareas:#93B4E6;--c-menu:#F0937F;--c-compra:#E3C35A;--c-agenda:#E0A2C8;--c-recetas:#D9AE7E;--c-ajustes:#A6B3AB;
-  --seg-lens:#2C3630;--fill:rgb(233 239 234 / .08);--press:rgb(255 255 255 / .06);--control:#8E9A92;
-  color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#121714;--surface:#1B221E;--sunk:#161C19;--side:#161C19;
-  --fg:#E9EFEA;--muted:#A6B3AB;--line:#2C3630;--sep:#26302A;
-  --accent:#86C9A8;--accent-fg:#0F1612;--tint-bg:#203229;
-  --warn:#F2A57E;--warn-bg:#2E1E16;--danger:#FF8A80;--ok:#7DCB9E;
-  --c-hoy:#86C9A8;--c-tareas:#93B4E6;--c-menu:#F0937F;--c-compra:#E3C35A;--c-agenda:#E0A2C8;--c-recetas:#D9AE7E;--c-ajustes:#A6B3AB;
-  --seg-lens:#2C3630;--fill:rgb(233 239 234 / .08);--press:rgb(255 255 255 / .06);--control:#8E9A92;
-  color-scheme:dark}
