@@ -7,6 +7,7 @@ import { addTask, audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggle
 import { openRecipe } from '../state/recipeOrigin'
 import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
+import { NoticesBanner } from './NoticesBanner'
 import { TurnRow } from './TurnRow'
 import { TurnSheet } from './TurnSheet'
 import { EventSheet } from './EventSheet'
@@ -54,6 +55,7 @@ export function HoyScreen() {
         />
         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
       </div>
+      <NoticesBanner />
       {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} />}
       {canEdit && <QuickAdd placeholder="Añadir tarea para hoy" what="tarea" onAdd={(t) => { const title = t.trim(); if (title) void addTask({ title, date: TODAY, assigneeId: s.members.find((m) => m.id === ME)?.id ?? s.members[0]?.id ?? ME }); return title || null }} onDetails={() => setSheet(true)} />}
       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
