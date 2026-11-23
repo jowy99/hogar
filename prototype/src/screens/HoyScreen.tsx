@@ -125,10 +125,24 @@ function WeekMeals({ s }: { s: AppState }) {
   const cell = (d: string, slot: 'comida' | 'cena') => {
     const meal = s.meals.find((m) => m.date === d && m.slot === slot)
     const recipe = meal?.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
+    const isToday = d === TODAY
     return (
-      <td key={d} className={d === TODAY ? 'on' : undefined}>
-        <button tabIndex={0} type="button" className="wk-b" aria-label={`${dayLabel(d)}, ${slot}: ${meal?.title ?? 'sin elegir, abrir el menú'}`} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy', d); else location.hash = 'menu' }}>
-          {meal ? <><Plate kind={dishKind(recipe ?? { name: meal.title, ingredients: [] })} /><span className="wk-n" aria-hidden="true">{meal.title}</span></> : <i aria-hidden="true">+</i>}
+      <td key={`${d}-${slot}`} className={isToday ? 'on' : undefined}>
+        <button
+          tabIndex={0}
+          type="button"
+          className="wk-b"
+          aria-label={`${dayLabel(d)}, ${slot}: ${meal?.title ?? 'sin elegir, abrir el menú'}`}
+          onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy', d); else location.hash = 'menu' }}
+        >
+          {meal ? (
+            <>
+              <Plate kind={dishKind(recipe ?? { name: meal.title, ingredients: [] })} className="wk-plate-img" />
+              <span className="wk-n" aria-hidden="true">{meal.title}</span>
+            </>
+          ) : (
+            <span className="wk-plus" aria-hidden="true"><Icon name="plus" className="wk-plus-icon" /></span>
+          )}
         </button>
       </td>
     )
@@ -138,10 +152,24 @@ function WeekMeals({ s }: { s: AppState }) {
       <h3 className="ghead" id="h-semana">Menú de esta semana</h3>
       <div className="group">
         <table className="wk">
-          <thead><tr><td />{WEEK.map((d) => <th key={d} scope="col" className={d === TODAY ? 'on' : undefined}><span aria-hidden="true">{'LMXJVSD'[WEEK.indexOf(d)]} <b>{Number(d.slice(8))}</b></span><span className="vh">{dayLabel(d)}</span></th>)}</tr></thead>
+          <thead>
+            <tr>
+              <th className="wk-label-col" aria-hidden="true" />
+              {WEEK.map((d) => (
+                <th key={d} scope="col" className={cx(d === TODAY ? 'on' : 'wk-day')}>
+                  <span className="wk-day-label">{dayLabel(d).slice(0, 1).toUpperCase()}</span>
+                  <span className="wk-day-num">{Number(d.slice(8))}</span>
+                  {d === TODAY && <span className="vh">{dayLabel(d)}</span>}
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {(['comida', 'cena'] as const).map((slot) => (
-              <tr key={slot}><th scope="row">{slot === 'comida' ? 'Comida' : 'Cena'}</th>{WEEK.map((d) => cell(d, slot))}</tr>
+              <tr key={slot}>
+                <th scope="row" className="wk-slot-label">{slot === 'comida' ? 'Comida' : 'Cena'}</th>
+                {WEEK.map((d) => cell(d, slot))}
+              </tr>
             ))}
           </tbody>
         </table>
