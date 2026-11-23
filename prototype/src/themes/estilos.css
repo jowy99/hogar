@@ -2,7 +2,8 @@
 
 /* ── Común: barra superior en escritorio, en lugar de la barra lateral ── */
 .shell{position:relative}
-.content{position:relative;z-index:1}
+/* Sin z-index: un contexto de apilado propio dejaba el modo cocina por debajo de la navegación. */
+.content{position:relative}
 .group,.rcard,.meal4{border:var(--card-line);box-shadow:var(--card-sh)}
 .ghead{font-size:15px;font-weight:650;letter-spacing:0;text-transform:none}
 @media (min-width:900px){

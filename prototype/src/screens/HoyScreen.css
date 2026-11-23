@@ -32,7 +32,9 @@
 .wk-b i{width:min(100%,40px);aspect-ratio:1;margin:4px 0;border-radius:50%;border:2px dashed var(--control);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:18px;color:var(--accent)}
 .wk-n{display:none}
 @media (min-width:900px){.wk-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:1.25;text-align:center}}
-@media (max-width:420px){.wk thead td,.wk tbody th{width:44px}.wk tbody th{font-size:11.5px;padding-left:8px}.wk th{font-size:12px}}
+/* Móvil: la etiqueta de la fila va en vertical para que cada comida mida al menos 44 px; a 320 px la tabla se desplaza. */
+.td-week .group{overflow-x:auto}
+@media (max-width:480px){.wk{min-width:344px}.wk thead td,.wk tbody th{width:26px}.wk tbody th{writing-mode:vertical-rl;rotate:180deg;font-size:12px;padding:0;text-align:center}.wk th{font-size:12px}}
 
 /* Postal */
 @media (min-width:900px){
