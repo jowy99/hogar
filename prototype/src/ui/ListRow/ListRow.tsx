@@ -24,9 +24,11 @@ interface ListRowProps {
   /** Destino ordenable: clave y tipos que admite. */
   drop?: string
   accept?: string
+  /** Casilla cuadrada de 28 px en vez de círculo de 44 px. */
+  squareCheck?: boolean
 }
 
-export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, swipeActions, menuItems, onClick, link, drag, drop, accept }: ListRowProps) {
+export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, swipeActions, menuItems, onClick, link, drag, drop, accept, squareCheck }: ListRowProps) {
   const rowRef = useRef<HTMLDivElement>(null)
   const [dx, setDx] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -82,7 +84,7 @@ export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, 
       tabIndex={focusableRow ? 0 : undefined}
       role={focusableRow && onClick ? 'button' : undefined}
     >
-      {onCheck && <CheckCircle checked={!!checked} onChange={onCheck} label={typeof title === 'string' ? title : 'tarea'} />}
+      {onCheck && <CheckCircle checked={!!checked} onChange={onCheck} label={typeof title === 'string' ? title : 'tarea'} square={squareCheck} />}
       {leading}
       <span
         className={cx('t', !!onCheck && !!onClick && 't-open')}
@@ -113,10 +115,10 @@ export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, 
   )
 }
 
-export function CheckCircle({ checked, onChange, label }: { checked: boolean; onChange: (c: boolean) => void; label: string }) {
+export function CheckCircle({ checked, onChange, label, square }: { checked: boolean; onChange: (c: boolean) => void; label: string; square?: boolean }) {
   return (
     // tabIndex explícito: Safari omite los botones al tabular salvo que lo tengan.
-    <button type="button" className="circle" tabIndex={0} aria-pressed={checked} aria-label={`Marcar ${label} como hecho`} onClick={() => onChange(!checked)}>
+    <button type="button" className={cx('circle', square && 'circle-square')} tabIndex={0} aria-pressed={checked} aria-label={`Marcar ${label} como hecho`} onClick={() => onChange(!checked)}>
       <Icon name="check" />
     </button>
   )

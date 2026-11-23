@@ -1,4 +1,239 @@
-/* Aviso de cantidad dudosa: texto, no solo color (WCAG 1.4.1). */
-.review{color:var(--warn);font-weight:500}
+/* ── Header ─────────────────────────────────────── */
+.compra-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
 
-@media (min-width:900px){.compra-list{max-width:760px}}
+.compra-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+}
+
+.compra-count .count-num {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.compra-count .count-label {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.compra-progress {
+  width: 100%;
+  height: 4px;
+  background: var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.compra-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.toggle-aisle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  min-height: 44px;
+}
+
+.toggle-aisle:hover {
+  background: var(--tint-bg);
+}
+
+.toggle-aisle.on {
+  background: var(--tint-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.toggle-aisle svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Menu notice card ───────────────────────────── */
+.plan-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.plan-notice-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.plan-notice > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-notice-btn {
+  flex-shrink: 0;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.plan-notice-btn:hover {
+  background: var(--tint-bg);
+  border-color: var(--accent);
+}
+
+/* ── List rows ──────────────────────────────────── */
+.compra-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.compra-list .list-row {
+  min-height: 60px;
+}
+
+.compra-list .list-row .title {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.compra-list .list-row .checked-circle {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+}
+
+.compra-list .list-row .checked-circle .check-svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.compra-list .list-row .trailing {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.product-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tint-bg);
+  color: var(--fg);
+  font-size: 0.9rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.compra-list .list-row .done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.compra-list .list-row .done .product-circle {
+  opacity: 0.5;
+}
+
+/* ── Menu badge ─────────────────────────────────── */
+.badge-menu {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--sp-2);
+  border-radius: var(--radius-sm);
+  background: var(--tint-bg);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.review {
+  color: var(--warn);
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.sub {
+  color: var(--muted);
+}
+
+/* ── Purchased section ──────────────────────────── */
+.compra-list .grouped-section-header {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+}
+
+/* ── Aisle columns ──────────────────────────────── */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--sp-4);
+}
+
+/* ── Hint ───────────────────────────────────────── */
+.hint {
+  margin: var(--sp-2) var(--sp-4);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.form-error {
+  color: var(--danger);
+}
+
+/* ── Desktop: two-column layout ─────────────────── */
+@media (min-width: 900px) {
+  .compra-body {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: var(--sp-6);
+    align-items: start;
+  }
+
+  .compra-list {
+    max-width: none;
+  }
+}

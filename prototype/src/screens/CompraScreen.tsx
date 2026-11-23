@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Banner, Chip, ChipBar, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAdd, Sheet, TextButton, HeaderButton } from '../ui'
+import { EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAdd, Sheet, TextButton, HeaderButton } from '../ui'
 import './columns.css'
 import { formatAmount } from '../core/amount'
 import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased, updateShoppingItem, updateShoppingItems } from '../state/store'
@@ -7,6 +7,7 @@ import { parseItem } from '../core/quickAdd'
 import { aisleOf, groupByAisle } from '../core/aisles'
 import { sortShopping, reorder } from '../core/shoppingOrder'
 import { useDragZone } from '../ui/drag/useDragZone'
+import { Icon } from '../ui/Icon/Icon'
 import type { ShoppingItem } from '../core/model'
 import './CompraScreen.css'
 
@@ -29,15 +30,21 @@ function planSummary(plan: ReturnType<typeof shoppingPlanOf>): string {
   return `Según el menú: ${new Intl.ListFormat('es', { type: 'conjunction' }).format(parts as string[])}.`
 }
 
+function productInitial(item: ShoppingItem): string {
+  return item.name.trim().charAt(0).toLocaleUpperCase('es-ES')
+}
+
 export function CompraScreen() {
   const s = useStore()
+  const [showPurchased, setShowPurchased] = useState(false)
   const [sheet, setSheet] = useState(false)
   const [planOpen, setPlanOpen] = useState(false)
-  const [showPurchased, setShowPurchased] = useState(false)
   const [byAisle, setByAisle] = useState(() => { try { return localStorage.getItem('compra-pasillos') === '1' } catch { return false } })
 
   const porComprar = sortShopping(s.shopping.filter((i) => !i.purchased))
   const comprado = s.shopping.filter((i) => i.purchased)
+  const total = porComprar.length + comprado.length
+  const comprados = comprado.length
 
   useEffect(() => {
     try { localStorage.setItem('compra-pasillos', byAisle ? '1' : '0') } catch { /* noop */ }
@@ -88,6 +95,11 @@ export function CompraScreen() {
     void updateShoppingItems(changes.map((c) => ({ item: c.item, patch: { position: c.position, ...(targetAisle && c.item.id === id ? { aisle: targetAisle } : {}) } })))
   }, porComprar.length > 1)
 
+  const menuBadge = (item: ShoppingItem): React.ReactNode => {
+    if (item.source === 'menu') return <span className="badge-menu">Del menú</span>
+    return null
+  }
+
   const itemRow = (item: ShoppingItem, index: number) => {
     const menu: { label: string; icon: 'check' | 'trash' | 'chev'; danger?: boolean; onSelect: () => void }[] = []
     if (item.purchased) {
@@ -102,12 +114,20 @@ export function CompraScreen() {
       <ListRow
         key={item.id}
         title={item.name}
-        subtitle={item.source === 'menu' || (item.review && !item.purchased) ? (
-          <>
-            {item.source === 'menu' && 'Del menú'}
-            {item.review && !item.purchased && <span className="review">{item.source === 'menu' ? ' · ' : ''}Revisar: {item.review}</span>}
-          </>
-        ) : undefined}
+        squareCheck
+        leading={
+          item.purchased
+            ? <span className="product-circle" aria-hidden="true">{productInitial(item)}</span>
+            : <span className="product-circle" aria-hidden="true">{productInitial(item)}</span>
+        }
+        subtitle={
+          item.source === 'menu' || (item.review && !item.purchased) ? (
+            <>
+              {menuBadge(item)}
+              {item.review && !item.purchased && <span className="review">{item.source === 'menu' ? ' · ' : ''}Revisar: {item.review}</span>}
+            </>
+          ) : undefined
+        }
         trailing={<span className="sub">{formatAmount(item)}</span>}
         checked={item.purchased}
         onCheck={() => void togglePurchased(item)}
@@ -116,7 +136,7 @@ export function CompraScreen() {
         accept={item.purchased ? undefined : 'item'}
         swipeActions={[
           ...(item.purchased ? [{ label: 'Deshacer', tone: 'ok' as const, onSelect: () => void togglePurchased(item) }] : []),
-          { label: 'Borrar', tone: 'del', onSelect: () => void deleteShoppingItem(item) },
+          { label: 'Borrar', tone: 'del' as const, onSelect: () => void deleteShoppingItem(item) },
         ]}
         menuItems={menu}
       />
@@ -127,43 +147,71 @@ export function CompraScreen() {
     <>
       <LargeTitleHeader
         title="Compra"
-        subtitle={`${porComprar.length} por comprar`}
+        leading={
+          <div className="compra-header">
+            <div className="compra-count">
+              <span className="count-num">{porComprar.length}</span>
+              <span className="count-label">por comprar</span>
+            </div>
+            {total > 0 && (
+              <div className="compra-progress" role="progressbar" aria-valuenow={comprados} aria-valuemin={0} aria-valuemax={total} aria-label={`${comprados} de ${total} comprados`}>
+                <div className="compra-progress-fill" style={{ width: `${total > 0 ? (comprados / total) * 100 : 0}%` }} />
+              </div>
+            )}
+            <button
+              type="button"
+              className={`toggle-aisle ${byAisle ? 'on' : ''}`}
+              onClick={() => setByAisle((v) => !v)}
+              aria-pressed={byAisle}
+              aria-label="Mostrar por pasillos"
+            >
+              <Icon name="fork" />
+              <span>Pasillos</span>
+            </button>
+          </div>
+        }
         actions={<>
           <HeaderButton label="Desde el menú" hidden={{ before: 'Actualizar' }} onClick={() => setPlanOpen(true)} />
           <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} strong />
         </>}
       />
 
-      {planChanges > 0 && (
-        <Banner actions={<TextButton onClick={() => setPlanOpen(true)}>Revisar la compra prevista</TextButton>}>
-          <span>{planSummary(plan)}</span>
-        </Banner>
-      )}
+      <div className="compra-body">
+        {planChanges > 0 && (
+          <div className="plan-notice" role="note">
+            <Icon name="fork" className="plan-notice-icon" aria-hidden="true" />
+            <span>{planSummary(plan)}</span>
+            <button type="button" className="plan-notice-btn" onClick={() => setPlanOpen(true)}>Revisar la compra prevista</button>
+          </div>
+        )}
 
-      {porComprar.length > 0 && (
-        <>
-          <ChipBar label="Modo de lista">
-            <Chip label="Por pasillos" selected={byAisle} onToggle={() => setByAisle((v) => !v)} />
-          </ChipBar>
-          {byAisle && 'wakeLock' in navigator && (
-            <p className="hint" role="status">La pantalla se mantiene encendida mientras compras.</p>
-          )}
-          {byAisle
-            ? <div className="cols" ref={zone}>{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra" drop={`aisle:${g.aisle}`} accept="item">{g.items.map((item) => itemRow(item, porComprar.indexOf(item)))}</GroupedSection>)}</div>
-            : <div className="compra-list" ref={zone}><GroupedSection header="Por comprar" area="compra">{porComprar.map((item, i) => itemRow(item, i))}</GroupedSection></div>}
-        </>
-      )}
-      {porComprar.length === 0 && (
-        <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />
-      )}
+        {porComprar.length > 0 && (
+          <>
+            {byAisle && 'wakeLock' in navigator && (
+              <p className="hint" role="status">La pantalla se mantiene encendida mientras compras.</p>
+            )}
+            {byAisle
+              ? <div className="cols" ref={zone}>{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra" drop={`aisle:${g.aisle}`} accept="item">{g.items.map((item) => itemRow(item, porComprar.indexOf(item)))}</GroupedSection>)}</div>
+              : <div className="compra-list" ref={zone}><GroupedSection header="Por comprar" area="compra">{porComprar.map((item, i) => itemRow(item, i))}</GroupedSection></div>}
+          </>
+        )}
+        {porComprar.length === 0 && (
+          <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />
+        )}
 
-      {showPurchased && comprado.length > 0 && <div className="compra-list"><GroupedSection header="Comprado" area="compra">{comprado.map(itemRow)}</GroupedSection></div>}
-
-      {comprado.length > 0 && (
-        <TextButton onClick={() => setShowPurchased((v) => !v)}>
-          {showPurchased ? `Ocultar comprado (${comprado.length})` : `Mostrar comprado (${comprado.length})`}
-        </TextButton>
-      )}
+        {comprado.length > 0 && (
+          <TextButton onClick={() => setShowPurchased((v) => !v)}>
+            {showPurchased ? `Ocultar comprado (${comprado.length})` : `Mostrar comprado (${comprado.length})`}
+          </TextButton>
+        )}
+        {showPurchased && comprado.length > 0 && (
+          <div className="compra-list">
+            <GroupedSection header="Comprado" area="compra">
+              {comprado.map(itemRow)}
+            </GroupedSection>
+          </div>
+        )}
+      </div>
 
       <PlanSheet open={planOpen} plan={plan} onClose={() => setPlanOpen(false)} />
       <QuickAdd placeholder="Añadir a la compra" what="artículo" onAdd={(t) => { const item = parseItem(t); if (item) void addShoppingItem(item); return item && item.name }} onDetails={() => setSheet(true)} />
