@@ -12,7 +12,7 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 `npm --prefix prototype run capturas -- <vista> <tamaño> <tema> <modo>` y `npm --prefix prototype run check`. Cualquier otra forma se rechaza.
 
 ## Prohibido
-- Arrancar servidores (`npm run dev`, `preview`): la demo YA está en 5173. Crear scripts, pruebas o documentos. Tocar archivos que no estén en la lista «Archivos» del encargo (se descartan solos).
+- Arrancar servidores (`npm run dev`, `preview`): la demo YA está en 5173. Crear scripts, pruebas o documentos, también `docs/PROGRESO.md` aunque lo pida `CLAUDE.md`: lo escribe el director. Tocar archivos que no estén en la lista «Archivos» del encargo (se descartan solos).
 - Abrir más de 4 imágenes en total: llenan tu contexto. No abras dos veces la misma ni los `.png` antiguos.
 - Preguntar o pedir permiso: nadie responde. Decide tú y acaba.
 - Leer archivos enteros de más de 250 líneas: usa Grep y Read con offset/limit.

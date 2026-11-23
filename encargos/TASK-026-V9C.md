@@ -13,3 +13,6 @@ Los avisos ya están medidos en `encargos/logs/avisos-V9C.txt` (vista, tamaño, 
 - **No son fallos, ignóralos:** `div.ios-top` con `header.large` (diseño), y avisos de popups cerrados (`Título Día…` con `Quién lo ve`).
 - Separaciones entre hermanos: pon UN margen en uno de los dos, no en ambos. Nada de `!important`, `#hex`, reglas por tema ni `content-visibility`.
 - Con los avisos reales corregidos, ESTADO: HECHO es lo correcto aunque queden los ignorados.
+
+## Fallos reales vistos en pantalla (solo estos; no busques más)
+Solo CSS. Receta y acceso se arreglan en otro encargo: aquí solo `recetas` (lista) y `ajustes`. Comprueba que la lista y el buscador de recetas se ven bien en `recetas movil costa claro` y `recetas pc bosque oscuro`, y que las secciones de ajustes tienen los mismos márgenes. Si ves todo bien, corrige solo los avisos reales.

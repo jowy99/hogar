@@ -13,3 +13,9 @@ Los avisos ya están medidos en `encargos/logs/avisos-V9B.txt` (vista, tamaño, 
 - **No son fallos, ignóralos:** `div.ios-top` con `header.large` (diseño), y avisos de popups cerrados (`Título Día…` con `Quién lo ve`).
 - Separaciones entre hermanos: pon UN margen en uno de los dos, no en ambos. Nada de `!important`, `#hex`, reglas por tema ni `content-visibility`.
 - Con los avisos reales corregidos, ESTADO: HECHO es lo correcto aunque queden los ignorados.
+
+## Fallos reales vistos en pantalla (solo estos; no busques más)
+- Compra móvil: la lista «Por comprar» y su cabecera están 12 px más metidas que las tarjetas de arriba: mismo margen lateral (`--gutter`) que el resumen y el aviso.
+- Proponer semana: cada fila es un bloque suelto con esquinas rectas y huecos: una sola tarjeta con separadores `--sep` y esquinas redondeadas.
+- Menú: la barra vertical de color de cada comida no tiene el mismo alto en todas las filas: alinéala.
+Colores fijos: no hay que cambiar ninguno. Avisos de `avisos-V9B.txt`: ninguno es real.
