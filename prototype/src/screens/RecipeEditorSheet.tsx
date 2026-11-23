@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
-import { FormRow, IconButton, Sheet, TextButton } from '../ui'
+import { FormRow, IconButton, Icon, Sheet, TextButton } from '../ui'
+import { useDragZone, moveInList } from '../ui/drag/useDragZone'
 import type { Recipe, RecipeIngredient } from '../core/model'
 import { RECIPE_COLORS } from '../themes/temas'
 import { addRecipe, updateRecipe } from '../state/store'
@@ -67,6 +68,16 @@ export function RecipeEditorSheet({ open, recipe, onClose, onCreated, onSaved }:
   const addIngredient = () => { const n = blankIngredient(); set({ ingredients: [...d.ingredients, n] }); focusSoon(`${uid}-ing-${n.key}`) }
   const addStep = () => { const n = { key: key(), text: '' }; set({ steps: [...d.steps, n] }); focusSoon(`${uid}-step-${n.key}`) }
 
+  const onDrop = (drop: { type: string; id: string; target: string; before: boolean }) => {
+    if (drop.type === 'ing') {
+      set({ ingredients: moveInList(d.ingredients, (i) => i.key, drop.id, drop.target, drop.before) })
+    } else if (drop.type === 'step') {
+      set({ steps: moveInList(d.steps, (s) => s.key, drop.id, drop.target, drop.before) })
+    }
+  }
+  const ingZone = useDragZone<HTMLDivElement>(onDrop)
+  const stepZone = useDragZone<HTMLDivElement>(onDrop)
+
   const save = async () => {
     const result = validate(d)
     if ('error' in result) {
@@ -109,10 +120,21 @@ export function RecipeEditorSheet({ open, recipe, onClose, onCreated, onSaved }:
       </div>
 
       <h4 className="ghead">Ingredientes</h4>
-      <div className="group">
+      <div ref={ingZone} className="group">
         {d.ingredients.map((ing, n) => (
-          <fieldset key={ing.key} className="ing-row" {...(n === 0 ? errorProps('ingredients') : {})}>
+          <fieldset key={ing.key} className="ing-row" data-drag={`ing:${ing.key}`} data-handle-only="" data-drop={ing.key} data-accept="ing" data-sort="" {...(n === 0 ? errorProps('ingredients') : {})}>
             <legend className="vh">Ingrediente {n + 1}</legend>
+            <button type="button" className="drag-handle ing-handle" data-handle="" aria-label={`Mover ingrediente ${n + 1}: flechas arriba y abajo`} onKeyDown={(e) => {
+              const dir = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+              if (dir === 0) return
+              e.preventDefault()
+              const target = n + dir
+              const list = d.ingredients
+              const item = list[n]
+              const rest = list.filter((_, i) => i !== n)
+              const insertAt = target < 0 ? 0 : target >= rest.length ? rest.length : target
+              set({ ingredients: [...rest.slice(0, insertAt), item, ...rest.slice(insertAt)] })
+            }}><Icon name="grip" /></button>
             <label className="vh" htmlFor={`${uid}-ing-${ing.key}`}>Nombre del ingrediente {n + 1}</label>
             <input id={`${uid}-ing-${ing.key}`} className="ing-name" value={ing.name} placeholder="Ingrediente" autoComplete="off" onChange={(e) => setIngredient(ing.key, { name: e.target.value })} />
             <label className="vh" htmlFor={`${uid}-qty-${ing.key}`}>Cantidad del ingrediente {n + 1}</label>
@@ -128,9 +150,20 @@ export function RecipeEditorSheet({ open, recipe, onClose, onCreated, onSaved }:
       <TextButton onClick={addIngredient}>Añadir ingrediente</TextButton>
 
       <h4 className="ghead">Pasos</h4>
-      <div className="group">
+      <div ref={stepZone} className="group">
         {d.steps.map((step, n) => (
-          <div key={step.key} className="step-row">
+          <div key={step.key} className="step-row" data-drag={`step:${step.key}`} data-handle-only="" data-drop={step.key} data-accept="step" data-sort="">
+            <button type="button" className="drag-handle" data-handle="" aria-label={`Mover paso ${n + 1}: flechas arriba y abajo`} onKeyDown={(e) => {
+              const dir = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+              if (dir === 0) return
+              e.preventDefault()
+              const target = n + dir
+              const list = d.steps
+              const item = list[n]
+              const rest = list.filter((_, i) => i !== n)
+              const insertAt = target < 0 ? 0 : target >= rest.length ? rest.length : target
+              set({ steps: [...rest.slice(0, insertAt), item, ...rest.slice(insertAt)] })
+            }}><Icon name="grip" /></button>
             <label htmlFor={`${uid}-step-${step.key}`} className="step-n">{n + 1}<span className="vh">. Paso {n + 1}</span></label>
             <textarea id={`${uid}-step-${step.key}`} value={step.text} rows={2} onChange={(e) => set({ steps: d.steps.map((x) => (x.key === step.key ? { ...x, text: e.target.value } : x)) })} />
             <IconButton icon="trash" label={`Quitar paso ${n + 1}`} onClick={() => set({ steps: d.steps.filter((x) => x.key !== step.key) })} />
