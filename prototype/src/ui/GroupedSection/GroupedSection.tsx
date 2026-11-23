@@ -8,9 +8,9 @@ export type Area = 'hoy' | 'tareas' | 'menu' | 'compra' | 'agenda' | 'recetas' |
 export const areaStyle = (area?: Area): CSSProperties | undefined =>
   area ? ({ '--c': `var(--c-${area})`, '--tile': `var(--t-${area})` } as CSSProperties) : undefined
 
-export function GroupedSection({ header, today, area, children }: { header?: string; today?: boolean; area?: Area; children: ReactNode }) {
+export function GroupedSection({ header, today, area, drop, accept, children }: { header?: string; today?: boolean; area?: Area; drop?: string; accept?: string; children: ReactNode }) {
   return (
-    <section className="gsec" data-area={area} style={areaStyle(area)}>
+    <section className="gsec" data-area={area} data-drop={drop} data-accept={accept} style={areaStyle(area)}>
       {header && <h3 className={cx('ghead', today && 'today')}>{header}</h3>}
       <div className="group">{children}</div>
     </section>

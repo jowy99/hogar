@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefCallback } from 'react'
 import './drag.css'
 
 /**
@@ -14,13 +14,13 @@ export interface DropInfo { type: string; id: string; target: string; before: bo
 const SLOP = 6
 const EDGE = 64
 
-export function useDragZone<T extends HTMLElement>(onDrop: (d: DropInfo) => void, enabled = true): RefObject<T | null> {
-  const ref = useRef<T>(null)
+export function useDragZone<T extends HTMLElement>(onDrop: (d: DropInfo) => void, enabled = true): RefCallback<T> {
+  // El nodo va en estado: la zona puede montarse después (p. ej. al cambiar de vista).
+  const [zone, setZone] = useState<T | null>(null)
   const handler = useRef(onDrop)
   useEffect(() => { handler.current = onDrop })
 
   useEffect(() => {
-    const zone = ref.current
     if (!zone || !enabled) return
     let item: HTMLElement | null = null
     let ghost: HTMLElement | null = null
@@ -118,9 +118,9 @@ export function useDragZone<T extends HTMLElement>(onDrop: (d: DropInfo) => void
     zone.addEventListener('pointerdown', downOn)
     zone.addEventListener('dragstart', noNative)
     return () => { end(); zone.removeEventListener('pointerdown', downOn); zone.removeEventListener('dragstart', noNative) }
-  }, [enabled])
+  }, [zone, enabled])
 
-  return ref
+  return setZone
 }
 
 /** Mueve `id` antes o después de `target`. Devuelve la misma lista si no cambia nada. */

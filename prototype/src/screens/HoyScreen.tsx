@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, QuickAdd, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, QuickAdd, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav, useDragZone } from '../ui'
 import { addDays, dayLabel, dueLabel, longDate, TODAY, WEEK } from '../state/dates'
 import { useWeek } from '../state/week'
-import { addTask, audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
+import { addTask, audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, routineTurns, updateEvent, updateTask, useStore, visibleEvents, type AppState, type RoutineTurn } from '../state/store'
 import { openRecipe } from '../state/recipeOrigin'
 import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
+import { TurnRow } from './TurnRow'
+import { TurnSheet } from './TurnSheet'
 import { EventSheet } from './EventSheet'
 import { Icon } from '../ui'
 import { cx } from '../ui/cx'
@@ -31,6 +33,7 @@ export function HoyScreen() {
   const [view, setView] = useState<View>('hoy')
   const [sheet, setSheet] = useState(false)
   const [editing, setEditing] = useState<Task | undefined>()
+  const [turn, setTurn] = useState<RoutineTurn | null>(null)
   const look = useLook()
   const canEdit = s.members.find((m) => m.id === ME)?.role !== 'menor'
 
@@ -51,8 +54,9 @@ export function HoyScreen() {
         />
         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
       </div>
-      {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} />}
+      {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} />}
       {canEdit && <QuickAdd placeholder="Añadir tarea para hoy" what="tarea" onAdd={(t) => { const title = t.trim(); if (title) void addTask({ title, date: TODAY, assigneeId: s.members.find((m) => m.id === ME)?.id ?? s.members[0]?.id ?? ME }); return title || null }} onDetails={() => setSheet(true)} />}
+      <TurnSheet turn={turn} onClose={() => setTurn(null)} />
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
     </div>
   )
@@ -63,10 +67,6 @@ export function HoyScreen() {
 export function TaskRow({ task, s, hideWho, showDate, onEdit }: { task: Task; s: AppState; hideWho?: boolean; showDate?: boolean; onEdit?: (t: Task) => void }) {
   const who = s.members.find((m) => m.id === task.assigneeId)
   const meta = [showDate && dueLabel(task.date, task.done), task.time, task.durationMin && `${task.durationMin} min`].filter(Boolean).join(' · ')
-  const reassign = () => {
-    const i = s.members.findIndex((m) => m.id === task.assigneeId)
-    void updateTask(task, { assigneeId: s.members[(i + 1) % s.members.length].id })
-  }
   return (
     <ListRow
       title={task.title}
@@ -75,6 +75,7 @@ export function TaskRow({ task, s, hideWho, showDate, onEdit }: { task: Task; s:
       onCheck={() => void toggleTask(task)}
       trailing={who && !hideWho && <Avatar initial={who.initial} name={who.name} />}
       onClick={onEdit ? () => onEdit(task) : undefined}
+      drag={onEdit ? `task:${task.id}` : undefined}
       swipeActions={[
         { label: task.done ? 'Reabrir' : 'Hecho', tone: 'ok', onSelect: () => void toggleTask(task) },
         ...(onEdit ? [{ label: 'Borrar', tone: 'del' as const, onSelect: () => void deleteTask(task) }] : []),
@@ -82,7 +83,7 @@ export function TaskRow({ task, s, hideWho, showDate, onEdit }: { task: Task; s:
       menuItems={onEdit ? [
         { label: 'Editar', icon: 'pencil', onSelect: () => onEdit(task) },
         { label: 'Mover a mañana', icon: 'arrow', onSelect: () => void updateTask(task, { date: addDays(task.date, 1) }) },
-        { label: 'Cambiar responsable', icon: 'person', onSelect: reassign },
+        ...s.members.filter((m) => m.id !== task.assigneeId).map((m) => ({ label: `Pasar a ${m.name}`, icon: 'person' as const, onSelect: () => void updateTask(task, { assigneeId: m.id }) })),
         { label: 'Borrar', icon: 'trash', danger: true, onSelect: () => void deleteTask(task) },
       ] : undefined}
     />
@@ -148,27 +149,30 @@ function WeekMeals({ s }: { s: AppState }) {
 }
 
 /** Avance de mañana: solo aparece si hay algo. */
-function Tomorrow({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
+function Tomorrow({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; onTurn?: (t: RoutineTurn) => void }) {
   const d = addDays(TODAY, 1)
   const meals = s.meals.filter((m) => m.date === d).sort((a, b) => (a.slot === b.slot ? 0 : a.slot === 'comida' ? -1 : 1))
   const events = visibleEvents(s).filter((e) => e.date === d).sort((a, b) => a.start.localeCompare(b.start))
   const tasks = s.tasks.filter((t) => t.date === d && !t.done).sort(byTime)
-  if (meals.length + events.length + tasks.length === 0) return null
+  const turns = routineTurns(s, d, d)
+  if (meals.length + events.length + tasks.length + turns.length === 0) return null
   return (
     <div className="td-next">
       <GroupedSection header={`Mañana, ${dayLabel(d).toLowerCase()}`} area="hoy">
         {events.map((e) => <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end}`} leading={<span className="evbar" aria-hidden="true" />} />)}
         {meals.map((m) => <ListRow key={m.id} title={m.title} subtitle={m.slot === 'cena' ? 'Cena' : 'Comida'} leading={<span className="kic"><Icon name="fork" /></span>} link={!!m.recipeId} onClick={m.recipeId ? () => openRecipe(m.recipeId!, 'hoy', m.date) : undefined} />)}
         {tasks.slice(0, 4).map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}
+        {turns.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={onTurn} />)}
         {tasks.length > 4 && <ListRow title={<span className="accent-text">Ver {tasks.length - 4} tareas más</span>} link onClick={() => { location.hash = 'tareas' }} />}
       </GroupedSection>
     </div>
   )
 }
 
-function Today({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
+function Today({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; onTurn?: (t: RoutineTurn) => void }) {
+  const turns = routineTurns(s, TODAY, TODAY)
   const events = visibleEvents(s).filter((e) => e.date === TODAY)
-  const tasks = s.tasks.filter((t) => t.date === TODAY).sort(byTime)
+  const tasks = s.tasks.filter((t) => t.date === TODAY && !t.routineRef).sort(byTime)
 
   const toBuy = s.shopping.filter((i) => !i.purchased)
   const [eventSheet, setEventSheet] = useState<{ event?: CalendarEvent } | null>(null)
@@ -179,8 +183,11 @@ function Today({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
 
       <div className="td-rest">
       <div className="td-tasks">
-        {tasks.length > 0 ? (
-          <GroupedSection header="Tareas de hoy" area="tareas">{tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}</GroupedSection>
+        {tasks.length + turns.length > 0 ? (
+          <GroupedSection header="Tareas de hoy" area="tareas">
+            {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}
+            {turns.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={onTurn} />)}
+          </GroupedSection>
         ) : <section className="gsec" data-area="tareas" style={areaStyle('tareas')}><h3 className="ghead">Tareas de hoy</h3><EmptyState text="Nada pendiente para hoy." /></section>}
         <GroupedSection header="Agenda" area="agenda">
           {events.map((e) => {
@@ -218,36 +225,47 @@ function Today({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
       </section>
 
       <WeekMeals s={s} />
-      <Tomorrow s={s} onEdit={onEdit} />
+      <Tomorrow s={s} onEdit={onEdit} onTurn={onTurn} />
       </div>
       <EventSheet open={!!eventSheet} event={eventSheet?.event} defaultDate={TODAY} onClose={() => setEventSheet(null)} />
     </div>
   )
 }
 
-function Week({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
+function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; onTurn?: (t: RoutineTurn) => void }) {
   const week = useWeek()
+  const zone = useDragZone<HTMLDivElement>(({ type, id, target }) => {
+    if (type === 'task') {
+      const t = s.tasks.find((x) => x.id === id)
+      if (t && t.date !== target) void updateTask(t, { date: target })
+    } else if (type === 'event') {
+      const ev = visibleEvents(s).find((e) => e.id === id)
+      if (ev && ev.ownerId === ME && ev.date !== target) void updateEvent(ev, { date: target })
+    }
+  })
   return (
-    <>
+    <div ref={zone}>
       <WeekNav />
       {week.dates.map((d) => {
         const events = visibleEvents(s).filter((e) => e.date === d).sort((a, b) => a.start.localeCompare(b.start))
         const meals = s.meals.filter((m) => m.date === d).sort((a, b) => (a.slot === b.slot ? 0 : a.slot === 'comida' ? -1 : 1))
-        const tasks = s.tasks.filter((t) => t.date === d).sort(byTime)
+        const tasks = s.tasks.filter((t) => t.date === d && !t.routineRef).sort(byTime)
+        const turns = routineTurns(s, d, d)
         const isToday = d === TODAY
         return (
-          <GroupedSection key={d} header={`${isToday ? 'Hoy, ' : ''}${dayLabel(d)}`} today={isToday}>
+          <GroupedSection key={d} header={`${isToday ? 'Hoy, ' : ''}${dayLabel(d)}`} today={isToday} drop={d} accept="task event">
             {events.map((e) => (
-              <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} leading={<span className="evbar" aria-hidden="true" />} />
+              <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} leading={<span className="evbar" aria-hidden="true" />} drag={e.ownerId === ME ? `event:${e.id}` : undefined} />
             ))}
             {meals.map((m) => (
               <ListRow key={m.id} title={`${m.slot === 'cena' ? 'Cena' : 'Comida'} · ${m.title}`} leading={<span className="kic"><Icon name="fork" /></span>} link={!!m.recipeId} onClick={m.recipeId ? () => openRecipe(m.recipeId!, 'hoy', m.date) : undefined} />
             ))}
             {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}
-            {events.length + meals.length + tasks.length === 0 && <ListRow title="Día libre" subtitle="Sin eventos, tareas ni comidas" />}
+            {turns.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={onTurn} />)}
+            {events.length + meals.length + tasks.length + turns.length === 0 && <ListRow title="Día libre" subtitle="Sin eventos, tareas ni comidas" />}
           </GroupedSection>
         )
       })}
-    </>
+    </div>
   )
 }

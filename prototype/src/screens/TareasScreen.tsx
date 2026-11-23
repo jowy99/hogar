@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, QuickAdd, SegmentedControl } from '../ui'
+import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, QuickAdd, SegmentedControl, useDragZone } from '../ui'
 import './columns.css'
-import { addTask, ME, useStore } from '../state/store'
+import { addTask, ME, routineTurns, turnDone, updateTask, useStore, type RoutineTurn } from '../state/store'
 import { NewTaskSheet } from './NewTaskSheet'
-import { TODAY } from '../state/dates'
+import { addDays, TODAY } from '../state/dates'
 import { TaskRow } from './HoyScreen'
+import { TurnRow } from './TurnRow'
+import { TurnSheet } from './TurnSheet'
 import { RutinasView } from './RutinasView'
 import { FairSharePanel } from './FairSharePanel'
 
@@ -16,7 +18,11 @@ export function TareasScreen() {
   const [view, setView] = useState<View>('pendientes')
   const [sheet, setSheet] = useState(false)
   const [editing, setEditing] = useState<Task | undefined>()
+  const [turn, setTurn] = useState<RoutineTurn | null>(null)
+  // Turnos de rutinas de hoy y mañana: más allá se ven en «Rutinas» y aquí solo harían ruido.
+  const turns = routineTurns(s, TODAY, addDays(TODAY, 1)).filter((t) => !turnDone(s, t))
   const canEdit = s.members.find((m) => m.id === ME)?.role !== 'menor'
+  const pendientesZone = useDragZone<HTMLDivElement>(({ id, target }) => { const t = s.tasks.find((x) => x.id === id); if (t && t.assigneeId !== target) void updateTask(t, { assigneeId: target }) }, canEdit)
 
   const count = s.tasks.filter((t) => (view === 'pendientes' ? !t.done : t.done)).length
 
@@ -48,6 +54,7 @@ export function TareasScreen() {
         actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
       />
       {canEdit && view === 'pendientes' && <QuickAdd placeholder="Añadir tarea para hoy" what="tarea" onAdd={(t) => { const title = t.trim(); if (title) void addTask({ title, date: TODAY, assigneeId: s.members.find((m) => m.id === ME)?.id ?? s.members[0]?.id ?? ME }); return title || null }} onDetails={() => setSheet(true)} />}
+      <TurnSheet turn={turn} onClose={() => setTurn(null)} />
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
       <SegmentedControl
         label="Vista"
@@ -69,13 +76,18 @@ export function TareasScreen() {
       ) : (
         <>
           {view === 'pendientes' ? (
-            <div className="cols">
+            <div className="cols" ref={pendientesZone}>
               {s.members.map((member) => {
                 const tasks = byAssignee(filtered).get(member.id) ?? []
-                if (tasks.length === 0) return null
+                const mine = turns.filter((t) => t.occurrence.assignee === member.id)
                 return (
-                  <GroupedSection key={member.id} header={member.name} area="tareas">
-                    {[...tasks].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99')).map((t) => <TaskRow key={t.id} task={t} s={s} hideWho showDate onEdit={canEdit ? setEditing : undefined} />)}
+                  <GroupedSection key={member.id} header={member.name} area="tareas" drop={member.id} accept="task">
+                    {tasks.length + mine.length === 0 ? (
+                      <ListRow title="Sin tareas" />
+                    ) : (
+                      [...tasks].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99')).map((t) => <TaskRow key={t.id} task={t} s={s} hideWho showDate onEdit={canEdit ? setEditing : undefined} />)
+                    )}
+                    {mine.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} showDate hideWho onEdit={canEdit ? setTurn : undefined} />)}
                   </GroupedSection>
                 )
               })}

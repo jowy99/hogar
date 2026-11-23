@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { deleteMeal, useStore } from '../state/store'
+import { deleteMeal, updateMeal, useStore } from '../state/store'
+import { moveMeal } from '../core/mealMove'
 import { pendingFor } from '../core/suggestions'
 import { GroupedSection, Icon, LargeTitleHeader, ListRow, Banner, HeaderButton, WeekNav } from '../ui'
 import { checkWeek } from '../core/menuCheck'
@@ -221,6 +222,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
         issuesFor={(meal) => groupIssues(byMeal.get(meal.id) ?? [], s.members)}
         onOpen={(meal) => { const r = meal.recipeId ? s.recipes.find((x) => x.id === meal.recipeId) : undefined; if (r) onOpenRecipe(`${r.id}@${meal.date}`); else setSheet({ meal }) }}
         onAdd={(date, slot) => setSheet({ target: { date, slot } })}
+        onMove={(id, date, slot) => { for (const c of moveMeal(s.meals, id, date, slot)) void updateMeal(c.meal, c.patch) }}
         colorOf={colorOf}
       />
       <MealSheet open={!!sheet} meal={sheet?.meal} target={sheet?.target} onClose={() => setSheet(null)} />
