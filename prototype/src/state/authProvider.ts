@@ -21,6 +21,7 @@ export async function signOut(): Promise<void> {
     const accountId = readSession()?.accountId
     if (accountId) await deleteLocalData(accountId)
     clearActiveHousehold()
+    try { sessionStorage.removeItem('hogar-elegido') } catch { /* nada que borrar */ }
   }
   clearSession()
 }

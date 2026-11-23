@@ -70,3 +70,19 @@
 
 /* Enlace de invitación en Ajustes: puede ser largo y no debe desbordar a 320 px. */
 .hlink{overflow-wrap:anywhere;word-break:break-all}
+
+.aatw{position:relative}.aatw .aat{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--muted);pointer-events:none}.aatw input{padding-left:36px!important}
+.aage{border:0;margin:0;padding:0;display:grid;gap:var(--sp-1);min-width:0}
+.aage legend{padding:0 0 var(--sp-1);font-weight:600;font-size:15px}
+.aage label{display:flex;align-items:center;gap:var(--sp-3);min-height:44px;cursor:pointer}
+.aage input{width:20px;height:20px;margin:0;flex:none}
+
+.hpick{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
+.hpick-b{width:100%;display:grid;grid-template-columns:auto 1fr;column-gap:var(--sp-3);align-items:center;text-align:left;padding:var(--sp-3);min-height:64px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--fg)}
+.hpick-b:hover{border-color:var(--accent)}
+.hpick-b .home-av{grid-row:1/3}
+.hpick-b small{color:var(--muted)}
+
+.afield select{width:100%;min-height:48px;padding:0 var(--sp-4);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--fg);font:inherit;font-size:max(16px,1rem)}
+.afield select:focus-visible{outline:2px solid transparent;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.aform + .abtn,.hpick + .abtn{margin-top:var(--sp-4);width:100%}

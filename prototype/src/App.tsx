@@ -5,9 +5,8 @@ import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
 import './App.css'
 import { HOUSEHOLD, REMOTE, syncNow, useStore } from './state/store'
-import { readActiveHousehold } from './state/household'
 import { signOut } from './state/authProvider'
-import { HouseholdSetup } from './screens/HouseholdSetup'
+import { Entry } from './screens/Entry'
 import { readSession, clearSession } from './state/auth'
 import { AuthScreen, BrandMark } from './screens/AuthScreen'
 import { LockedScreen } from './screens/LockedScreen'
@@ -35,7 +34,16 @@ const fromHash = (): Tab => {
   return TABS.includes(h) ? h : 'hoy'
 }
 
+/** Con cuenta real, antes de la app va la puerta de entrada: completar cuenta, elegir hogar… (CON-08). */
 export default function App() {
+  const [session] = useState(readSession)
+  if (REMOTE && session && !import.meta.env.VITE_TEST_ACCOUNT) {
+    return <Entry name={session.name} onSignOut={() => { void signOut().then(() => location.reload()) }}><Home /></Entry>
+  }
+  return <Home />
+}
+
+function Home() {
   const [session] = useState(readSession)
   const s = useStore()
   const [tab, setTab] = useState<Tab>(fromHash)
@@ -62,11 +70,6 @@ export default function App() {
 
   const needsLogin = !session && !import.meta.env.VITE_TEST_ACCOUNT
   if (needsLogin) return <AuthScreen onSignedIn={() => location.reload()} />
-  // Con servidor real, una cuenta sin hogar elegido crea uno o se une con una invitación (CON-07).
-  if (REMOTE && session && !import.meta.env.VITE_TEST_ACCOUNT && !readActiveHousehold()) {
-    return <HouseholdSetup onReady={() => location.reload()} onSignOut={() => { void signOut().then(() => location.reload()) }} />
-  }
-
   if (!s.ready) return <div className="app" aria-busy="true" />
 
   const syncText = !s.sync.online ? 'Sin conexión' : s.sync.pending ? `${s.sync.pending} sin enviar` : 'Al día'
