@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Task } from '../core/model'
 import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, SegmentedControl } from '../ui'
 import './columns.css'
-import { useStore } from '../state/store'
+import { ME, useStore } from '../state/store'
 import { NewTaskSheet } from './NewTaskSheet'
 import { TODAY } from '../state/dates'
 import { TaskRow } from './HoyScreen'
@@ -15,6 +15,8 @@ export function TareasScreen() {
   const s = useStore()
   const [view, setView] = useState<View>('pendientes')
   const [sheet, setSheet] = useState(false)
+  const [editing, setEditing] = useState<Task | undefined>()
+  const canEdit = s.members.find((m) => m.id === ME)?.role !== 'menor'
 
   const count = s.tasks.filter((t) => (view === 'pendientes' ? !t.done : t.done)).length
 
@@ -45,7 +47,7 @@ export function TareasScreen() {
         }
         actions={<HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
       />
-      <NewTaskSheet open={sheet} onClose={() => setSheet(false)} defaultDate={TODAY} />
+      <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
       <SegmentedControl
         label="Vista"
         value={view}
@@ -72,14 +74,14 @@ export function TareasScreen() {
                 if (tasks.length === 0) return null
                 return (
                   <GroupedSection key={member.id} header={member.name} area="tareas">
-                    {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} hideWho />)}
+                    {[...tasks].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99')).map((t) => <TaskRow key={t.id} task={t} s={s} hideWho showDate onEdit={canEdit ? setEditing : undefined} />)}
                   </GroupedSection>
                 )
               })}
             </div>
           ) : (
             <GroupedSection header="Hechas" area="tareas">
-              {[...filtered].sort((a, b) => b.date.localeCompare(a.date)).map((t) => <TaskRow key={t.id} task={t} s={s} />)}
+              {[...filtered].sort((a, b) => b.date.localeCompare(a.date)).map((t) => <TaskRow key={t.id} task={t} s={s} showDate onEdit={canEdit ? setEditing : undefined} />)}
             </GroupedSection>
           )}
         </>

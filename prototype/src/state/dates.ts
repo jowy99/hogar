@@ -21,3 +21,10 @@ export function addDays(d: string, n: number): string {
   x.setDate(x.getDate() + n)
   return x.toISOString().slice(0, 10)
 }
+
+/** Día de una tarea respecto a hoy: «Hoy», «Mañana», «Atrasada · Vie 20 nov» o «Jue 26 nov». */
+export function dueLabel(d: string, done = false): string {
+  if (d === TODAY) return 'Hoy'
+  if (d === addDays(TODAY, 1)) return 'Mañana'
+  return d < TODAY && !done ? `Atrasada · ${shortDate(d)}` : shortDate(d)
+}

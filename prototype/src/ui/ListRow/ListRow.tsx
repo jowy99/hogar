@@ -76,7 +76,13 @@ export function ListRow({ title, subtitle, leading, trailing, checked, onCheck, 
     >
       {onCheck && <CheckCircle checked={!!checked} onChange={onCheck} label={typeof title === 'string' ? title : 'tarea'} />}
       {leading}
-      <span className="t">{title}{subtitle && <span className="sub">{subtitle}</span>}</span>
+      <span
+        className={cx('t', !!onCheck && !!onClick && 't-open')}
+        {...(onCheck && onClick ? {
+          role: 'button', tabIndex: 0,
+          onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onClick() } },
+        } : {})}
+      >{title}{subtitle && <span className="sub">{subtitle}</span>}</span>
       {trailing}
       {link && <Icon name="chev" className="chev" />}
     </div>

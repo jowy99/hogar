@@ -1,11 +1,12 @@
 /* Hoy (patrón de la dirección «Mezcla»).
-   Móvil: cena, día (tareas y agenda) y compra.
+   Móvil: cena, día (tareas y agenda), compra y mañana.
    Escritorio medio: el día a la izquierda; cena y compra a la derecha.
    Escritorio ancho: tres columnas (día · cena · compra). */
-.today-grid{display:grid;grid-template-areas:"cena" "main" "compra";align-items:start;min-width:0}
+.today-grid{display:grid;grid-template-areas:"cena" "main" "compra" "next";align-items:start;min-width:0}
 .t-main{grid-area:main;min-width:0}
 .t-cena{grid-area:cena}
 .t-compra{grid-area:compra}
+.t-next{grid-area:next;min-width:0}
 .t-cena .meal4{margin:0 var(--gutter);width:auto}
 .t-pills{list-style:none;margin:0;padding:var(--sp-4);display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 .t-pills li{padding:var(--sp-1) var(--sp-3);border-radius:999px;background:var(--sunk);font-size:15px;font-weight:500;max-width:100%;overflow-wrap:anywhere}
@@ -13,10 +14,10 @@
 .t-none{margin:0;padding:var(--sp-4);color:var(--muted)}
 .t-pills + .row,.t-none + .row{border-top:1px solid var(--sep)}
 @media (min-width:900px){
-  .today-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"main cena" "main compra";column-gap:var(--sp-6)}
+  .today-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"main cena" "main compra" "main next";grid-template-rows:auto auto 1fr;column-gap:var(--sp-6)}
 }
 @media (min-width:1280px){
-  .today-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr);grid-template-areas:"main cena compra"}
+  .today-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr);grid-template-areas:"main cena compra" "main next next";grid-template-rows:auto 1fr}
   .t-cena .meal4.has-photo{grid-template-columns:1fr}
 }
 @media (min-width:1280px){.t-cena .meal4.has-photo .photo{aspect-ratio:16/10}}

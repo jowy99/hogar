@@ -30,6 +30,8 @@
 .av{background:var(--tint-bg);color:var(--accent)}
 .evbar{background:var(--c-agenda)}
 .row .front{min-height:52px}
+.t-open{cursor:pointer}.t-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
 /* El título manda: un valor largo a la derecha pasa a dos líneas en vez de recortar el título. */
 .row .front > .sub:last-child{min-width:0;flex:0 1 auto;text-align:right;overflow-wrap:anywhere}
 .row .front > .t{min-width:min-content}
