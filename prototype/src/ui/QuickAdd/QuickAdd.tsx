@@ -27,10 +27,15 @@ export function QuickAdd({ placeholder, what, onAdd, onDetails }: {
   return (
     <form className="qadd" onSubmit={submit}>
       <label className="vh" htmlFor={id}>{placeholder}</label>
-      <input ref={input} id={id} value={text} placeholder={placeholder} maxLength={120} autoComplete="off" enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
-      {text.trim()
-        ? <button tabIndex={0} type="submit" className="qadd-go" aria-label={`Añadir ${what} rápido`}><Icon name="plus" /></button>
-        : <button tabIndex={0} type="button" className="qadd-more" aria-label={`Añadir ${what} con detalles`} onClick={onDetails}>Detalles</button>}
+      <div className="qadd-inner">
+        <div className="qadd-wrap">
+          <Icon name="plus" className="qadd-icon" />
+          <input ref={input} id={id} className="qadd-field" value={text} placeholder={placeholder} maxLength={120} autoComplete="off" enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
+        </div>
+        {text.trim()
+          ? <button tabIndex={0} type="submit" className="qadd-go" aria-label={`Añadir ${what} rápido`}><Icon name="check" /></button>
+          : <button tabIndex={0} type="button" className="qadd-go" aria-label={`Añadir ${what} con detalles`} onClick={onDetails}><Icon name="pencil" /></button>}
+      </div>
       <span className="vh" role="status">{said}</span>
     </form>
   )
