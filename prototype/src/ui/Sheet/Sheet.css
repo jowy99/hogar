@@ -18,7 +18,7 @@
 .sheet .group:has(.frow){display:grid;gap:16px}
 
 /* Pie fijo de confirmar */
-.sheet-footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:16px 16px env(safe-area-inset-bottom,0px);z-index:30;display:flex;justify-content:center}
+.sheet-footer{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
 .sheet-btn{width:calc(100% - 32px);min-height:52px;border:0;background:var(--accent);color:var(--accent-fg);font:inherit;font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);margin:0 auto}
 
 /* FormRow: etiqueta arriba, control abajo */
