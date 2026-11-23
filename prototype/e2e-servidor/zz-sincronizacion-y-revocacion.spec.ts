@@ -51,7 +51,7 @@ test('perfil: un dispositivo lo envía, el servidor lo valida y otro dispositivo
     const del = await request.delete(`${API}/households/${HOGAR}/members/${ANA}`, { headers: { 'x-test-account': BRUNO } })
     expect(del.status()).toBe(204)
     await p2.goto('/#ajustes/datos')
-    await p2.getByText('Sincronizar ahora').click()
+    // La sincronización automática lo detecta sola; no hace falta pulsar nada.
     await expect(p2.getByRole('heading', { name: 'Ya no tienes acceso a este hogar' })).toBeVisible()
     await p2.reload()
     await expect(p2.getByText(allergy)).toHaveCount(0)

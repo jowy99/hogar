@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Banner, Chip, ChipBar, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAdd, Sheet, TextButton, HeaderButton } from '../ui'
 import './columns.css'
 import { formatAmount } from '../core/amount'
-import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased, updateShoppingItem } from '../state/store'
+import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased, updateShoppingItem, updateShoppingItems } from '../state/store'
 import { parseItem } from '../core/quickAdd'
 import { aisleOf, groupByAisle } from '../core/aisles'
 import { sortShopping, reorder } from '../core/shoppingOrder'
@@ -85,13 +85,7 @@ export function CompraScreen() {
     // Por pasillos, soltar sobre un artículo de otro pasillo también lo cambia de pasillo.
     const aisle = (i: ShoppingItem) => i.aisle ?? aisleOf(i.name)
     const targetAisle = byAisle && aisle(targetItem) !== aisle(dragged) ? aisle(targetItem) : undefined
-    void Promise.all(
-      changes.map((c) => {
-        const patch: Partial<ShoppingItem> = { position: c.position }
-        if (targetAisle && c.item.id === id) patch.aisle = targetAisle
-        return updateShoppingItem(c.item, patch)
-      })
-    )
+    void updateShoppingItems(changes.map((c) => ({ item: c.item, patch: { position: c.position, ...(targetAisle && c.item.id === id ? { aisle: targetAisle } : {}) } })))
   }, porComprar.length > 1)
 
   const itemRow = (item: ShoppingItem, index: number) => {
@@ -100,8 +94,8 @@ export function CompraScreen() {
       menu.push({ label: 'Deshacer', icon: 'check', onSelect: () => void togglePurchased(item) })
       menu.push({ label: 'Borrar', icon: 'trash', danger: true, onSelect: () => void deleteShoppingItem(item) })
     } else {
-      if (index > 0) menu.push({ label: 'Subir', icon: 'chev', onSelect: () => { const changes = reorder(porComprar, item.id, porComprar[index - 1].id, true); if (changes.length) void Promise.all(changes.map((c) => updateShoppingItem(c.item, { position: c.position }))) } })
-      if (index < porComprar.length - 1) menu.push({ label: 'Bajar', icon: 'chev', onSelect: () => { const changes = reorder(porComprar, item.id, porComprar[index + 1].id, false); if (changes.length) void Promise.all(changes.map((c) => updateShoppingItem(c.item, { position: c.position }))) } })
+      if (index > 0) menu.push({ label: 'Subir', icon: 'chev', onSelect: () => { const changes = reorder(porComprar, item.id, porComprar[index - 1].id, true); void updateShoppingItems(changes.map((c) => ({ item: c.item, patch: { position: c.position } }))) } })
+      if (index < porComprar.length - 1) menu.push({ label: 'Bajar', icon: 'chev', onSelect: () => { const changes = reorder(porComprar, item.id, porComprar[index + 1].id, false); void updateShoppingItems(changes.map((c) => ({ item: c.item, patch: { position: c.position } }))) } })
       menu.push({ label: 'Borrar', icon: 'trash', danger: true, onSelect: () => void deleteShoppingItem(item) })
     }
     return (
