@@ -1,0 +1,20 @@
+# Reglas para encargos visuales (léelas enteras)
+
+Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.md` y `/Users/sagittarius/.claude/skills/frontend-director/references/visual-audit.md`. Son obligatorias. El tipo de tarea es «C. Ajuste»: no propongas direcciones ni pidas aprobación.
+
+## Método (no te lo saltes)
+1. `npm --prefix prototype run capturas -- <vista> movil costa claro` y **abre el PNG con Read: puedes ver imágenes**. Escribe en 3 líneas qué está mal.
+2. Cambia el código. Solo los archivos del encargo.
+3. Repite la captura en: `movil costa claro`, `movil oceano oscuro`, `mini azafran claro`, `pc bosque oscuro`. Abre las cuatro imágenes. Corrige todo aviso CONTRASTE, DESBORDE, PEGADOS o TÁCTIL que sea de tu vista y lo que se vea mal. Máximo 3 vueltas.
+4. `npm --prefix prototype run check`. Si una prueba falla, corrige el código, nunca la aserción. No cambies nombres accesibles (`aria-label`, textos de botones): hay pruebas E2E.
+
+## Diseño
+- Espacio: solo `--sp-1`…`--sp-12`. Dentro de un grupo 8-12, entre grupos 24-32, relleno de tarjeta 16-20, nunca dos bloques a menos de 8 px. El texto de una cabecera se alinea con el contenido de su tarjeta.
+- Colores: solo variables (`--bg --surface --fg --muted --accent --accent-fg --tint-bg --line --sep --fill --control --warn --danger --ok --c-*`). Prohibido `#hex`, `rgb()` y `white`. Así funciona en los 9 temas, claro y oscuro.
+- Una acción principal por pantalla, rellena (`--accent`). Las demás con borde o `--fill`. Nunca texto suelto como botón.
+- Jerarquía: título grande, dato importante en negrita, detalle en `--muted` 14 px. Nada de «Etiqueta: valor».
+- Elementos fijos abajo: fondo opaco, sombra corta hacia arriba y separados del contenido; nada se transparenta ni queda cortado detrás.
+- Iconos de `ui/Icon` con 20-24 px. Platos con `<Plate kind>`. Sin emojis.
+- Objetivos de 44 px. Foco visible. `prefers-reduced-motion`.
+- El CSS es global: busca la clase con grep antes de crearla y usa un prefijo.
+- Al terminar resume en 4 líneas: qué estaba mal, qué has cambiado, avisos que quedan y qué capturas has mirado.

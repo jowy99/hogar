@@ -1,0 +1,5 @@
+# TASK-026 (V2) · Popups: componente base
+
+Lee primero `encargos/REGLAS-UI.md` y síguelo. Vista(s) de captura: nueva-tarea, plantillas, editar-receta. Archivos: `prototype/src/ui/Sheet/Sheet.tsx` y `.css`.
+
+Problema: cabecera pobre (dos textos y un título pequeño) y campos como filas grises. Cambios solo en el componente base: (a) cabecera con el título grande a la izquierda (22 px, `--display`) y un botón redondo de cerrar de 44 px a la derecha (icono `close`, nombre accesible «Cancelar»); (b) el botón de confirmar pasa a un pie fijo dentro de la hoja, a todo el ancho, 52 px, relleno `--accent`, con fondo `--bg`, borde superior `--line` y relleno inferior con `env(safe-area-inset-bottom)`; conserva su nombre accesible actual; (c) `FormRow`: etiqueta de 14 px en `--muted` encima y el control debajo a todo el ancho, 52 px de alto, fondo `--surface`, borde 1.5 px `--control`, radio `--radius-sm`; casillas (`checkbox`) siguen en línea; dentro de `.sheet`, `.group` que contiene `.frow` pierde fondo, sombra y separadores y usa `display:grid;gap:16px`; (d) en móvil la hoja ocupa solo lo que necesita su contenido (máximo 92dvh) en vez de toda la altura.
