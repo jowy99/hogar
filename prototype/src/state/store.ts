@@ -342,7 +342,10 @@ export const addShoppingItem = (input: { name: string; qty: number; unit: string
 export const deleteShoppingItem = (i: ShoppingItem) => run(() => saveDelete('shoppingItem', i))
 /** Varios artículos a la vez: la lista se repinta una sola vez, sin órdenes intermedios. */
 export const updateShoppingItems = (changes: { item: ShoppingItem; patch: Partial<ShoppingItem> }[]) =>
-  run(async () => { for (const c of changes) await saveUpdate('shoppingItem', c.item, c.patch) })
+  run(() => repo.saveBatch(changes.map(({ item, patch }) => {
+    const next = { ...item, ...patch, version: item.version + 1 }
+    return { entity: { type: 'shoppingItem', data: next } as unknown as Entity, op: updateOp(SCOPE, item.id, 'shoppingItem', item.version, next) }
+  })))
 export const updateShoppingItem = (i: ShoppingItem, patch: Partial<ShoppingItem>) => run(() => saveUpdate('shoppingItem', i, patch))
 
 /** Cambios previstos en la compra a partir del menú (se muestran antes de aplicarlos). */

@@ -48,9 +48,11 @@ test('Tareas: arrastrar a otra persona; Escape cancela; «Pasar a» hace lo mism
 test('Compra: ordenar arrastrando se conserva al recargar', async ({ page }) => {
   await page.goto('/#compra')
   const names = () => page.locator('.compra-list .row .t').allInnerTexts()
+  await expect(page.locator('.compra-list .row', { hasText: 'Huevos' })).toBeVisible()
   const before = await names()
   await drag(page, page.locator('.compra-list .row').last(), page.locator('.compra-list .row').first())
-  await expect.poll(async () => (await names())[0] !== before[0] || (await names())[1] !== before[1]).toBe(true)
+  await expect(page.locator('.drag-ghost')).toHaveCount(0)
+  await expect.poll(async () => (await names()).join() !== before.join()).toBe(true)
   const after = await names()
   await page.reload()
   await expect(page.locator('.compra-list .row').first()).toBeVisible()

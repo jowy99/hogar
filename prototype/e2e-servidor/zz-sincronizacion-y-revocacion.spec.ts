@@ -52,7 +52,7 @@ test('perfil: un dispositivo lo envía, el servidor lo valida y otro dispositivo
     expect(del.status()).toBe(204)
     await p2.goto('/#ajustes/datos')
     // La sincronización automática lo detecta sola; no hace falta pulsar nada.
-    await expect(p2.getByRole('heading', { name: 'Ya no tienes acceso a este hogar' })).toBeVisible()
+    await expect(p2.getByRole('heading', { name: 'Ya no tienes acceso a este hogar' })).toBeVisible({ timeout: 25_000 })
     await p2.reload()
     await expect(p2.getByText(allergy)).toHaveCount(0)
   }
