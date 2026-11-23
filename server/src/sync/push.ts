@@ -186,6 +186,13 @@ export async function processPush(
   return { results };
 }
 
+/** Todas las personas que nombra una rutina: turnos, días y cambios sueltos. */
+function routinePeople(data: Record<string, unknown>): Set<string> {
+  const a = (data.assignment ?? {}) as { people?: string[]; byWeekday?: Record<string, string> };
+  const ex = (data.exceptions ?? []) as { assigneeId?: string }[];
+  return new Set([...(a.people ?? []), ...Object.values(a.byWeekday ?? {}), ...ex.flatMap((x) => (x.assigneeId ? [x.assigneeId] : []))]);
+}
+
 /** true si las dos versiones de la tarea solo difieren en `done`. */
 function onlyDoneChanged(before: Record<string, unknown>, after: Record<string, unknown>): boolean {
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
@@ -270,15 +277,8 @@ async function processOperation(
         if (!rValidator(payload)) {
           return { status: 'rejected', code: 'VALIDATION_FAILED' };
         }
-        const people = (payload.assignment as { people: string[] }).people;
-        for (const personId of people) {
-          const memberRows = await tx.query(
-            `SELECT 1 FROM memberships WHERE account_id = $1 AND household_id = $2`,
-            [personId, scopeId]
-          );
-          if ((memberRows as unknown[]).length === 0) {
-            return { status: 'rejected', code: 'VALIDATION_FAILED' };
-          }
+        for (const personId of routinePeople(payload)) {
+          if (!(await isMember(tx, personId, scopeId))) return { status: 'rejected', code: 'VALIDATION_FAILED' };
         }
       }
 
@@ -434,15 +434,10 @@ async function handleUpdate(
     if (!rValidator(payload)) {
       return { status: 'rejected', code: 'VALIDATION_FAILED' };
     }
-    const people = (payload.assignment as { people: string[] }).people;
-    for (const personId of people) {
-      const memberRows = await tx.query(
-        `SELECT 1 FROM memberships WHERE account_id = $1 AND household_id = $2`,
-        [personId, scopeId]
-      );
-      if ((memberRows as unknown[]).length === 0) {
-        return { status: 'rejected', code: 'VALIDATION_FAILED' };
-      }
+    // Quien ya estaba en la rutina puede haberse ido del hogar: no impide editarla o terminarla.
+    const before = routinePeople(current.data);
+    for (const personId of routinePeople(payload)) {
+      if (!before.has(personId) && !(await isMember(tx, personId, scopeId))) return { status: 'rejected', code: 'VALIDATION_FAILED' };
     }
   }
 
