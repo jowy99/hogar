@@ -147,29 +147,6 @@ export function CompraScreen() {
     <>
       <LargeTitleHeader
         title="Compra"
-        leading={
-          <div className="compra-header">
-            <div className="compra-count">
-              <span className="count-num">{porComprar.length}</span>
-              <span className="count-label">por comprar</span>
-            </div>
-            {total > 0 && (
-              <div className="compra-progress" role="progressbar" aria-valuenow={comprados} aria-valuemin={0} aria-valuemax={total} aria-label={`${comprados} de ${total} comprados`}>
-                <div className="compra-progress-fill" style={{ width: `${total > 0 ? (comprados / total) * 100 : 0}%` }} />
-              </div>
-            )}
-            <button
-              type="button"
-              className={`toggle-aisle ${byAisle ? 'on' : ''}`}
-              onClick={() => setByAisle((v) => !v)}
-              aria-pressed={byAisle}
-              aria-label="Mostrar por pasillos"
-            >
-              <Icon name="fork" />
-              <span>Pasillos</span>
-            </button>
-          </div>
-        }
         actions={<>
           <HeaderButton label="Desde el menú" hidden={{ before: 'Actualizar' }} onClick={() => setPlanOpen(true)} />
           <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} strong />
@@ -177,6 +154,28 @@ export function CompraScreen() {
       />
 
       <div className="compra-body">
+        <div className="compra-summary">
+          <div className="compra-count">
+            <span className="count-num">{porComprar.length}</span>
+            <span className="count-label">por comprar</span>
+          </div>
+          <button
+            type="button"
+            className={`toggle-aisle ${byAisle ? 'on' : ''}`}
+            onClick={() => setByAisle((v) => !v)}
+            aria-pressed={byAisle}
+            aria-label="Mostrar por pasillos"
+          >
+            <Icon name="list" />
+            <span>Pasillos</span>
+          </button>
+          {total > 0 && (
+            <div className="compra-progress" role="progressbar" aria-valuenow={comprados} aria-valuemin={0} aria-valuemax={total} aria-label={`${comprados} de ${total} comprados`}>
+              <div className="compra-progress-fill" style={{ width: `${total > 0 ? (comprados / total) * 100 : 0}%` }} />
+            </div>
+          )}
+        </div>
+
         {planChanges > 0 && (
           <div className="plan-notice" role="note">
             <Icon name="fork" className="plan-notice-icon" aria-hidden="true" />
