@@ -1,6 +1,5 @@
 /* Hoy: un mismo contenido y tres composiciones (src/themes/estilos.css define el resto de cada estilo). */
 .hoy,.td-grid,.td-rest,.td-meals{min-width:0}
-.sheet .group,.sheet .frow{overflow:hidden}
 .td-rest{display:grid;grid-template-columns:minmax(0,1fr)}
 .td-rest > *{min-width:0}
 .td-meals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:var(--sp-4) var(--gutter) 0}

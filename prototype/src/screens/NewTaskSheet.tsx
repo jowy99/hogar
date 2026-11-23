@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { Task } from '../core/model'
 import { blankRepeat, buildRoutine, repeatError, weekdayOf, type RepeatDraft } from '../core/repeat'
 import { RepeatFields } from './RepeatFields'
@@ -30,6 +30,7 @@ export function NewTaskSheet({ open, onClose, defaultDate, task, repeat }: { ope
   const [date, setDate] = useState(defaultDate)
   const [time, setTime] = useState('18:00')
   const [duration, setDuration] = useState(30)
+  const durRef = useRef<HTMLInputElement>(null)
   const [assignee, setAssignee] = useState(s.members[0]?.id ?? '')
   const [rep, setRep] = useState<RepeatDraft>(() => blankRepeat(defaultDate, s.members[0]?.id ?? ''))
   const [error, setError] = useState('')
@@ -127,8 +128,20 @@ export function NewTaskSheet({ open, onClose, defaultDate, task, repeat }: { ope
                   {durations.map((d) => (
                     <Chip key={d} label={`${d}`} selected={duration === d} onToggle={() => setDuration(d)} />
                   ))}
+                  {!durations.includes(duration) && (
+                    <button
+                      type="button"
+                      className="chip nt-chip-otra"
+                      aria-pressed
+                      onClick={() => durRef.current?.focus()}
+                    >
+                      Otra
+                    </button>
+                  )}
                 </ChipBar>
-                <input id="nt-dur" type="number" min={5} step={5} value={duration} onChange={(e) => setDuration(Number(e.target.value) || 5)} />
+                {!durations.includes(duration) && (
+                  <input ref={durRef} id="nt-dur" type="number" min={5} step={5} value={duration} onChange={(e) => setDuration(Number(e.target.value) || 5)} />
+                )}
               </div>
             </label>
           </div>
