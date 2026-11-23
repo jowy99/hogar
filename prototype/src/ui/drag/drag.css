@@ -10,3 +10,5 @@ html.is-dragging,html.is-dragging *{cursor:grabbing!important;user-select:none!i
 [data-over="after"]::after{bottom:-2px!important;top:auto!important}
 .drag-handle{border:0;background:none;width:44px;min-height:44px;display:grid;place-items:center;color:var(--muted);border-radius:10px;flex:none;padding:0}
 .drag-handle svg{width:20px;height:20px}
+
+.drag-ghost .front{background:var(--surface)!important}
