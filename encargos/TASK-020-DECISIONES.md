@@ -36,3 +36,12 @@ Escritorio: Menú, Tareas, Compra, Recetas y agenda, siempre con alternativa por
 ## Segunda parte (23 nov, «haz todo y no pares»)
 - Aspecto: nueve temas a elegir por persona (Postal, Mosaico y Revista; ver prototype/docs/bocetos/2026-11-23-estilos/v2.html), guardados en la cuenta. Propuesta del agente, adoptada al pedir el usuario que se hiciera todo sin parar.
 - Borde de las comidas: un color por receta, compartido por el hogar; sin elegir, lo pone el tema. Igual que lo anterior, propuesta adoptada.
+
+## Tercera parte (23 nov, mensaje durante el trabajo)
+1. El paisaje en pantallas grandes se ve ampliado y cortado: se dibuja al ancho real, sin escalar.
+2. Añadir en móvil: nada de texto suelto en la cabecera (barra de añadir rápido).
+3. Hoy › semana: comidas y cenas, no solo cenas.
+4. Ajustes en subpáginas, no todo seguido.
+5. La navegación tiene que distinguirse del contenido: opaca, anclada y con su propio color.
+6. «Proponer» y «Plantillas»: botones de verdad, no texto en la cabecera.
+Al terminar: plan de mejora completo y priorizado, lista de lo que falta en la app y qué plataformas se pueden probar gratis (Windows, Android, Mac, iPhone/TestFlight).

@@ -65,6 +65,12 @@ function tokens(x, dark) {
   t['seg-lens'] = dark ? mix(t.surface, t.fg, 0.1) : '#ffffff'
   t.fill = mix(t.surface, t.fg, dark ? 0.07 : 0.06)
   t.press = dark ? 'rgb(255 255 255 / .07)' : 'rgb(0 0 0 / .05)'
+  // Navegación: color propio, opaco y claramente distinto del fondo y de las tarjetas.
+  t.nav = t.bar ?? (dark ? mix(t.surface, t.fg, 0.14) : mix(t.fg, t.accent, 0.35))
+  t['nav-mu'] = t.barmu && contrast(t.barmu, t.nav) >= 4.6 ? t.barmu : mix(t.nav, '#ffffff', dark ? 0.78 : 0.72)
+  t['nav-on'] = t.barfg ?? (dark ? t.accent : t.s2 ?? t.hero ?? t.accent)
+  if (contrast(t['nav-on'], t.nav) < 4.6) t['nav-on'] = mix(t['nav-on'], '#ffffff', 0.7)
+  t['nav-ink'] = contrast('#0d1216', t['nav-on']) >= 4.5 ? '#0d1216' : '#ffffff'
   t.sh = t.sh ?? (dark ? 'rgb(0 0 0 / .45)' : 'rgb(0 0 0 / .16)')
   return t
 }
@@ -78,7 +84,7 @@ const check = (name, t) => {
   if (t.skyfg) { need('skyfg', 's1', 4.5); need('skyfg', 's2', 4.5) }
   if (t.hero) need('herofg', 'hero', 4.5)
   if (t.ink) for (const c of ['c1', 'c2', 'c3', 'c4', 'c5']) need('ink', c, 4.5)
-  if (t.bar) { need('barmu', 'bar', 4.5); need('barfg', 'bar', 4.5) }
+  need('nav-mu', 'nav', 4.5); need('nav-on', 'nav', 4.5); need('nav-ink', 'nav-on', 4.5)
 }
 
 let css = '/* Generado por scripts/temas.mjs: no editar a mano. */\n'

@@ -18,15 +18,21 @@
 .t-pills li.more{background:none;color:var(--muted);font-weight:400}
 .t-none{margin:0;padding:var(--sp-4);color:var(--muted)}
 .t-pills + .row,.t-none + .row{border-top:1px solid var(--sep)}
-.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));list-style:none;padding:var(--sp-3) var(--sp-2);gap:2px}
-.group.wk{margin:0 var(--gutter)}
-.wk-b{width:100%;border:0;background:none;padding:6px 2px;display:grid;justify-items:center;gap:5px;border-radius:12px;color:var(--fg);min-height:44px}
+.wk{width:100%;table-layout:fixed;border-collapse:collapse;margin:var(--sp-2) 0 var(--sp-3)}
+.wk thead td,.wk tbody th{width:58px}
+.wk th{font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px;text-align:center}
+.wk tbody th{text-align:left;padding-left:var(--sp-3);font-weight:550}
+.wk thead b{color:var(--fg);font-weight:650}
+.wk td{padding:0;vertical-align:top}
+.wk th.on,.wk th.on b{color:var(--accent);font-weight:800}
+.wk td.on{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.wk-b{width:100%;border:0;background:none;padding:6px 2px;display:grid;justify-items:center;gap:4px;border-radius:12px;color:var(--fg);min-height:52px}
 .wk-b:hover{background:var(--press)}
-.wk-b b{font-size:13px;font-weight:600;color:var(--muted)}
-.wk-b small{font-size:13px}
-.wk-b .plate{max-width:54px}
-.wk-b i{width:100%;max-width:44px;aspect-ratio:1;margin:4px 0;border-radius:50%;border:2px dashed var(--control);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:18px;color:var(--accent)}
-.wk-b.on :is(b,small){color:var(--accent);font-weight:750}
+.wk-b .plate{max-width:62px}
+.wk-b i{width:min(100%,40px);aspect-ratio:1;margin:4px 0;border-radius:50%;border:2px dashed var(--control);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:18px;color:var(--accent)}
+.wk-n{display:none}
+@media (min-width:900px){.wk-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;line-height:1.25;text-align:center}}
+@media (max-width:420px){.wk thead td,.wk tbody th{width:44px}.wk tbody th{font-size:11.5px;padding-left:8px}.wk th{font-size:12px}}
 
 /* Postal */
 @media (min-width:900px){
@@ -91,7 +97,7 @@
   :root[data-skin="revista"] .is-today .hoy-head{border-radius:28px 28px 0 0;padding:0 var(--sp-8)}
   :root[data-skin="revista"] .is-today .large{display:block}
   :root[data-skin="revista"] .is-today .large-acts{margin-top:var(--sp-4)}
-  :root[data-skin="revista"] .is-today .large-acts .hbtn{background:var(--herofg);color:var(--hero)}
+  :root[data-skin="revista"] .is-today .large-acts .hbtn{background:var(--herofg);color:var(--hero)!important}
   :root[data-skin="revista"] .is-today .td-grid{display:contents}
   :root[data-skin="revista"] .is-today .td-meals{grid-column:1;border-radius:0 0 28px 28px;padding:var(--sp-5) var(--sp-8) 0}
   :root[data-skin="revista"] .is-today .td-cena .td-dish{width:min(440px,96%);margin-bottom:-60px}

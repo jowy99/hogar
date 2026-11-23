@@ -10,7 +10,6 @@
 .eyebrow{font-size:12px;font-weight:650;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
 .large h2{margin:2px 0 0;font-family:var(--display);font-size:clamp(2rem,1.6rem + 1.2vw,2.5rem);font-weight:750;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
 .large .sub{margin-top:2px}
-.large-acts{display:none}
 @media (min-width:900px){
   .ios-top .ctitle{visibility:hidden}
   .ios-top{padding-top:var(--sp-2)}

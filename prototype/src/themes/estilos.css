@@ -7,43 +7,52 @@
 .ghead{font-size:15px;font-weight:650;letter-spacing:0;text-transform:none}
 @media (min-width:900px){
   .shell{display:block}
-  .shell > .side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;gap:var(--sp-4);padding:var(--sp-4) max(var(--sp-8),calc(50vw - 580px));background:transparent;border:0;pointer-events:none}
+  .shell > .side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;gap:var(--sp-4);padding:var(--sp-4) max(var(--sp-8),calc(50% - 548px));background:transparent;border:0;pointer-events:none}
   .shell > .side > *{pointer-events:auto}
   .side .sh{margin:0 auto 0 0}
   .side .sh .abrand{font-size:16px;font-weight:700}
-  .side nav{display:flex;gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 10px 28px -10px var(--sh);backdrop-filter:blur(16px)}
-  .sitem{width:auto;border-radius:999px;padding:0 var(--sp-4);font-weight:600;color:var(--muted);gap:var(--sp-2)}
+  .side nav{display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--nav);box-shadow:0 10px 26px -10px rgb(0 0 0/.5),inset 0 0 0 1px rgb(255 255 255/.08)}
+  .sitem{width:auto;border-radius:999px;padding:0 var(--sp-4);font-weight:600;color:var(--nav-mu);gap:var(--sp-2)}
+  .sitem:hover{background:rgb(255 255 255/.1)}
   .sitem svg{color:inherit;width:19px;height:19px}
-  .sitem[aria-current="page"]{background:var(--tint-bg);color:var(--accent);box-shadow:none}
+  .sitem[aria-current="page"]{background:var(--nav-on);color:var(--nav-ink);box-shadow:none}
+  .sitem:focus-visible{outline-color:var(--nav-on)}
   .side-foot{margin:0;padding:0}
-  .homecard{width:auto;max-width:210px;min-height:52px;padding:6px 14px 6px 6px;border-radius:999px;border:0;background:color-mix(in srgb,var(--surface) 94%,transparent);box-shadow:0 10px 28px -10px var(--sh)}
-  .homecard.current{box-shadow:0 0 0 2px var(--accent)}
+  .homecard{width:auto;max-width:220px;min-height:56px;padding:6px 16px 6px 6px;border-radius:999px;border:0;background:var(--nav);color:#fff;box-shadow:0 10px 26px -10px rgb(0 0 0/.5),inset 0 0 0 1px rgb(255 255 255/.08)}
+  .homecard .home-txt small{color:var(--nav-mu)}
+  .homecard .home-av{background:var(--nav-on);color:var(--nav-ink)}
+  .homecard.current{box-shadow:0 0 0 2.5px var(--nav-on)}
   .content{max-width:1160px;padding:0 var(--sp-8) var(--sp-12)}
+  @media (min-width:1600px){.content{max-width:1320px}.shell > .side{padding-inline:calc(50% - 628px)}}
   .large{padding-top:var(--sp-4)}
 }
 .large h2,.td-title{font-family:var(--display);font-weight:var(--w-title);letter-spacing:var(--track-title)}
 .td-title{margin:2px 0 0;font-size:clamp(2.3rem,1.7rem + 2.4vw,3.5rem);line-height:1.04;text-wrap:balance}
 .eyebrow{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}
 
-/* ── Barra de pestañas en móvil ── */
+/* ── Barra de pestañas en móvil: anclada, opaca y con su propio color; nada asoma por debajo ── */
 @media (max-width:899px){
-  :root[data-skin="postal"] .tab4{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:4px 4px;border:0;border-radius:26px;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(16px);box-shadow:0 12px 30px -8px var(--sh)}
-  :root[data-skin="mosaico"] .tab4{background:var(--bar);border-top:0}
-  :root[data-skin="mosaico"] .tab4 button{color:var(--barmu)}
-  :root[data-skin="mosaico"] .tab4 button[aria-current="page"]{color:var(--barfg)}
+  .tab4{background:var(--nav);border-top:1px solid rgb(255 255 255/.1);box-shadow:0 -10px 30px -6px rgb(0 0 0/.35);padding-top:4px}
+  .tab4 button{color:var(--nav-mu);gap:3px;padding:6px 0 7px}
+  .tab4 button svg{box-sizing:content-box;padding:4px 16px;border-radius:999px}
+  .tab4 button[aria-current="page"]{color:#fff}
+  .tab4 button[aria-current="page"] svg{background:var(--nav-on);color:var(--nav-ink)}
+  .tab4 button:focus-visible{outline-color:var(--nav-on);outline-offset:-2px;border-radius:12px}
   .content{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-}
-@media (min-width:900px){
-  :root[data-skin="mosaico"] .side nav{background:var(--bar);box-shadow:none;backdrop-filter:none}
-  :root[data-skin="mosaico"] .sitem{color:var(--barmu)}
-  :root[data-skin="mosaico"] .sitem[aria-current="page"]{background:transparent;color:var(--barfg)}
-  :root[data-skin="mosaico"] .sitem:focus-visible{outline-color:var(--barfg)}
+  /* Acciones de pantalla: botones bajo el título, no texto suelto en la cabecera. */
+  .ios-nav .acts .hbtn{display:none}
+  .large-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3)}
+  .large-acts .hbtn{justify-content:center;min-height:48px;padding:0 var(--sp-4);border-radius:999px;font-size:16px;font-weight:650;background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .large-acts .hbtn.strong{background:var(--accent);color:var(--accent-fg);box-shadow:none}
+  /* Con la barra de añadir rápido, el «Añadir» de arriba sobra. */
+  .content:has(.qadd) .large-acts .hbtn.strong{display:none}
+  .content:has(.qadd) .large-acts:not(:has(.hbtn:not(.strong))){display:none}
+  .large:has(.large-acts){display:block}
 }
 
 /* ── Postal ── */
 :root[data-skin="postal"] .ios-top:not(.scrolled){background:transparent}
-:root[data-skin="postal"] .large :is(h2,.td-title,.eyebrow,.sub){color:var(--skyfg)}
-:root[data-skin="postal"] .ios-top:not(.scrolled) .hbtn{color:var(--skyfg)}
+:root[data-skin="postal"] .large :is(h2,.td-title,.eyebrow,.sub),:root[data-skin="postal"] .ios-top:not(.scrolled) .hbtn.back{color:var(--skyfg)}
 :root[data-skin="postal"] .large{padding-bottom:var(--sp-3)}
 :root[data-skin="postal"] .large-acts .hbtn:not(.strong){background:var(--surface);color:var(--fg)}
 :root[data-skin="postal"] .content > .segctl,:root[data-skin="postal"] .hoy-head > .segctl{background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(10px)}
@@ -69,8 +78,6 @@
 :root[data-skin="revista"] .ghead::before{display:none}
 :root[data-skin="revista"] .gsec > .group{border-width:1px 0;border-radius:0;background:transparent}
 :root[data-skin="revista"] .gsec > .group .row .front{background:var(--bg)}
-:root[data-skin="revista"] .side nav{box-shadow:0 0 0 1px var(--line)}
-:root[data-skin="revista"] .homecard{box-shadow:0 0 0 1px var(--line)}
 
 /* Sin desenfoque donde se pide menos transparencia. */
-@media (prefers-reduced-transparency:reduce){.side nav,.tab4,.homecard,.segctl{backdrop-filter:none!important}.side nav,.tab4,.homecard{background:var(--surface)!important}}
+@media (prefers-reduced-transparency:reduce){.segctl{backdrop-filter:none!important}}

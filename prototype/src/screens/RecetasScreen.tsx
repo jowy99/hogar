@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
 import { shoppingImpact, describeImpact, type ImpactLine } from '../core/shoppingImpact'
 import { TODAY } from '../state/dates'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, StatRow, StatTile, Stepper, SegmentedControl, BottomActions, Banner } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, StatRow, StatTile, Stepper, SegmentedControl, BottomActions, Banner, QuickAction } from '../ui'
 import { recipeAt } from '../core/recipeRevisions'
 import { dayLabel } from '../state/dates'
 import { CookMode } from './CookMode'
@@ -52,6 +52,7 @@ export function RecetasScreen() {
   return (
     <>
       <LargeTitleHeader title="Recetas" actions={<HeaderButton label="Añadir" hidden={{ after: 'receta' }} onClick={() => setCreating(true)} strong />} />
+      <QuickAction label="Receta" onClick={() => setCreating(true)} />
       <RecipeEditorSheet open={creating} onClose={() => setCreating(false)} onCreated={(id) => openRecipe(id, 'recetas')} />
       {s.recipes.length === 0 ? (
         <EmptyState text="Aún no hay recetas." action={<TextButton onClick={() => setCreating(true)}>Crear la primera</TextButton>} />

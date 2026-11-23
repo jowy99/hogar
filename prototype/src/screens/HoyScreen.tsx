@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, QuickAdd, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav } from '../ui'
 import { addDays, dayLabel, dueLabel, longDate, TODAY, WEEK } from '../state/dates'
 import { useWeek } from '../state/week'
-import { audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
+import { addTask, audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, updateTask, useStore, visibleEvents, type AppState } from '../state/store'
 import { openRecipe } from '../state/recipeOrigin'
 import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
@@ -52,6 +52,7 @@ export function HoyScreen() {
         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
       </div>
       {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} />}
+      {canEdit && <QuickAdd placeholder="Añadir tarea para hoy" what="tarea" onAdd={(t) => { const title = t.trim(); if (title) void addTask({ title, date: TODAY, assigneeId: s.members.find((m) => m.id === ME)?.id ?? s.members[0]?.id ?? ME }); return title || null }} onDetails={() => setSheet(true)} />}
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
     </div>
   )
@@ -116,26 +117,32 @@ function TodayMeal({ s, slot }: { s: AppState; slot: 'comida' | 'cena' }) {
   )
 }
 
-/** Cenas de la semana, con su plato; los huecos llevan al menú. */
-function WeekDinners({ s }: { s: AppState }) {
+/** Comidas y cenas de la semana, con su plato; los huecos llevan al menú. */
+function WeekMeals({ s }: { s: AppState }) {
+  const cell = (d: string, slot: 'comida' | 'cena') => {
+    const meal = s.meals.find((m) => m.date === d && m.slot === slot)
+    const recipe = meal?.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
+    return (
+      <td key={d} className={d === TODAY ? 'on' : undefined}>
+        <button type="button" className="wk-b" aria-label={`${dayLabel(d)}, ${slot}: ${meal?.title ?? 'sin elegir, abrir el menú'}`} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy', d); else location.hash = 'menu' }}>
+          {meal ? <><Plate kind={dishKind(recipe ?? { name: meal.title, ingredients: [] })} /><span className="wk-n" aria-hidden="true">{meal.title}</span></> : <i aria-hidden="true">+</i>}
+        </button>
+      </td>
+    )
+  }
   return (
     <section className="gsec td-week" data-area="menu" style={areaStyle('menu')} aria-labelledby="h-semana">
-      <h3 className="ghead" id="h-semana">Cenas de esta semana</h3>
-      <ul className="group wk">
-        {WEEK.map((d) => {
-          const meal = s.meals.find((m) => m.date === d && m.slot === 'cena')
-          const recipe = meal?.recipeId ? s.recipes.find((r) => r.id === meal.recipeId) : undefined
-          return (
-            <li key={d}>
-              <button type="button" className={cx('wk-b', d === TODAY && 'on')} aria-label={`${dayLabel(d)}: ${meal?.title ?? 'sin cena, elegir en el menú'}`} onClick={() => { if (recipe) openRecipe(recipe.id, 'hoy', d); else location.hash = 'menu' }}>
-                <b aria-hidden="true">{'LMXJVSD'[WEEK.indexOf(d)]}</b>
-                {meal ? <Plate kind={dishKind(recipe ?? { name: meal.title, ingredients: [] })} /> : <i aria-hidden="true">+</i>}
-                <small aria-hidden="true">{Number(d.slice(8))}</small>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      <h3 className="ghead" id="h-semana">Menú de esta semana</h3>
+      <div className="group">
+        <table className="wk">
+          <thead><tr><td />{WEEK.map((d) => <th key={d} scope="col" className={d === TODAY ? 'on' : undefined}><span aria-hidden="true">{'LMXJVSD'[WEEK.indexOf(d)]} <b>{Number(d.slice(8))}</b></span><span className="vh">{dayLabel(d)}</span></th>)}</tr></thead>
+          <tbody>
+            {(['comida', 'cena'] as const).map((slot) => (
+              <tr key={slot}><th scope="row">{slot === 'comida' ? 'Comida' : 'Cena'}</th>{WEEK.map((d) => cell(d, slot))}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }
@@ -209,7 +216,7 @@ function Today({ s, onEdit }: { s: AppState; onEdit?: (t: Task) => void }) {
         </div>
       </section>
 
-      <WeekDinners s={s} />
+      <WeekMeals s={s} />
       <Tomorrow s={s} onEdit={onEdit} />
       </div>
       <EventSheet open={!!eventSheet} event={eventSheet?.event} defaultDate={TODAY} onClose={() => setEventSheet(null)} />

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, SegmentedControl } from '../ui'
+import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, QuickAdd, SegmentedControl } from '../ui'
 import './columns.css'
-import { ME, useStore } from '../state/store'
+import { addTask, ME, useStore } from '../state/store'
 import { NewTaskSheet } from './NewTaskSheet'
 import { TODAY } from '../state/dates'
 import { TaskRow } from './HoyScreen'
@@ -47,6 +47,7 @@ export function TareasScreen() {
         }
         actions={<HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
       />
+      {canEdit && view === 'pendientes' && <QuickAdd placeholder="Añadir tarea para hoy" what="tarea" onAdd={(t) => { const title = t.trim(); if (title) void addTask({ title, date: TODAY, assigneeId: s.members.find((m) => m.id === ME)?.id ?? s.members[0]?.id ?? ME }); return title || null }} onDetails={() => setSheet(true)} />}
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
       <SegmentedControl
         label="Vista"
