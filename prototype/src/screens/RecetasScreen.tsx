@@ -149,11 +149,14 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
       <div className="rmeta">
         <div className="large"><h2 className="rname">{recipe.name}</h2></div>
         <div className="rmeta-row">
-          <span className="rmeta-item"><Icon name="clock" className="rmeta-ic" />{recipe.minutes} min</span>
-          <span className="rmeta-sep" aria-hidden="true"></span>
-          <span className="rmeta-item"><Icon name="person" className="rmeta-ic" /><span className="rmeta-stp"><span>Raciones</span><Stepper value={servings} min={1} max={20} onChange={setServings} label="Raciones" /></span></span>
-          <span className="rmeta-sep" aria-hidden="true"></span>
-          <span className="rmeta-item"><Icon name="fork" className="rmeta-ic" />{DISH_LABEL[dishKind(recipe)]}</span>
+          <div className="rmeta-row-top">
+            <span className="rmeta-item"><Icon name="clock" className="rmeta-ic" />{recipe.minutes} min</span>
+            <span className="rmeta-item"><Icon name="fork" className="rmeta-ic" />{DISH_LABEL[dishKind(recipe)]}</span>
+          </div>
+          <div className="rmeta-row-bottom">
+            <span className="rmeta-item"><Icon name="person" className="rmeta-ic" />Raciones</span>
+            <Stepper value={servings} min={1} max={20} onChange={setServings} label="Raciones" />
+          </div>
         </div>
       </div>
       </div>
