@@ -28,7 +28,9 @@
 .tpl-empty button{min-height:44px;border:0;background:var(--accent);color:var(--accent-fg);border-radius:var(--radius-sm);font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:0 var(--sp-4);display:flex;align-items:center;justify-content:center;gap:6px}
 
 /* ── AutoMenuSheet — filas de propuesta ── */
-.am-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);min-height:52px}
+.am-card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.am-card .am-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);min-height:auto;border-bottom:1px solid var(--sep)}
+.am-card .am-row:last-child{border-bottom:none}
 .am-day{width:56px;flex:none;font-size:14px;font-weight:600;color:var(--fg);text-align:center;flex-shrink:0}
 .am-plate{width:44px;height:44px;flex:none}
 .am-info{flex:1;min-width:0}

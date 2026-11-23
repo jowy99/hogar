@@ -6,4 +6,4 @@
 .issue-review { color: var(--fg); }
 .issue-review::before { content: "?" / ""; font-weight: 700; color: var(--muted); }
 
-.rc-bar{width:4px;align-self:stretch;min-height:36px;border-radius:2px;flex:none}
+.menu-list .front > .rc-bar{width:4px;align-self:stretch;min-height:36px;border-radius:2px;flex:none}
