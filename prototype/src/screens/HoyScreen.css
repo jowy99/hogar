@@ -1,5 +1,6 @@
 /* Hoy: un mismo contenido y tres composiciones (src/themes/estilos.css define el resto de cada estilo). */
 .hoy,.td-grid,.td-rest,.td-meals{min-width:0}
+.sheet .group,.sheet .frow{overflow:hidden}
 .td-rest{display:grid;grid-template-columns:minmax(0,1fr)}
 .td-rest > *{min-width:0}
 .td-meals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:var(--sp-4) var(--gutter) 0}
@@ -131,11 +132,11 @@
 .wk-col.today{background:var(--tint-bg);border-radius:var(--radius);padding:var(--sp-4);margin-bottom:var(--sp-4)}
 
 .wk-col-head{margin-bottom:var(--sp-3)}
-.wk-col-day{font-size:20px;font-weight:700;display:block}
-.wk-col-summary{font-size:14px;color:var(--muted);font-weight:400;display:block;margin-top:2px}
+.wk-col-day{font-size:20px;font-weight:700;display:block;overflow-wrap:anywhere}
+.wk-col-summary{font-size:14px;color:var(--muted);font-weight:400;display:block;margin-top:2px;overflow-wrap:anywhere}
 
-.wk-meals{display:flex;gap:var(--sp-3);margin-bottom:var(--sp-4)}
-.wk-plate{border:0;background:var(--surface);padding:var(--sp-3);border-radius:var(--radius);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer;min-height:44px;flex:1;color:var(--fg);box-shadow:var(--card-sh);border:var(--card-line)}
+.wk-meals{display:flex;gap:var(--sp-3);margin-bottom:var(--sp-4);overflow-x:auto}
+.wk-plate{border:0;background:var(--surface);padding:var(--sp-3);border-radius:var(--radius);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer;min-height:44px;min-width:0;flex:1;color:var(--fg);box-shadow:var(--card-sh);border:var(--card-line)}
 .wk-plate:disabled{cursor:default;opacity:.5}
 .wk-plate:active{background:var(--press)}
 .wk-plate .plate{flex:0 0 44px;flex:0 0 44px;height:44px}

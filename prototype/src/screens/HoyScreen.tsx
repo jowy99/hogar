@@ -294,6 +294,8 @@ function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; 
               key={d}
               ref={(el) => { dayRefs.current.set(d, el) }}
               className={cx('wk-col', isToday && 'today')}
+              data-drop={d}
+              data-accept="task event"
             >
               <header className="wk-col-head">
                 <span className="wk-col-day">{dayLabel(d)}</span>
