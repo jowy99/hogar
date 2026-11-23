@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
-import { HeaderButton } from '../HeaderButton/HeaderButton'
+import { Icon } from '../Icon/Icon'
 import './Sheet.css'
 
 export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guardar', children }: { open: boolean; title: string; onCancel: () => void; onConfirm?: () => void; confirmLabel?: string; children: ReactNode }) {
@@ -32,11 +32,20 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
       <div ref={ref} className={cx('sheet', open && 'open')} role="dialog" aria-modal="true" aria-labelledby={id} inert={!open} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
         <div className="grab" aria-hidden="true" />
         <div className="sheet-h">
-          <HeaderButton label="Cancelar" onClick={onCancel} />
           <h3 id={id}>{title}</h3>
-          {onConfirm ? <HeaderButton label={confirm.label} hidden={confirm.hidden} onClick={onConfirm} strong /> : <span />}
+          <button type="button" className="sh-close" aria-label="Cancelar" onClick={onCancel}>
+            <Icon name="close" />
+          </button>
         </div>
         <div className="sheet-body">{children}</div>
+        {onConfirm && (
+          <div className="sheet-footer">
+            <button type="button" className={cx('sheet-btn', confirm.hidden && 'has-hidden')} onClick={onConfirm}>
+              {confirm.label}
+              {confirm.hidden && <span className="hidden">{confirm.hidden.after}</span>}
+            </button>
+          </div>
+        )}
       </div>
     </>,
     document.body,
@@ -44,5 +53,5 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
 }
 
 export function FormRow({ label, hiddenLabel, children }: { label: string; hiddenLabel?: boolean; children: ReactNode }) {
-  return <label className="frow"><span className={hiddenLabel ? 'vh' : undefined}>{label}</span>{children}</label>
+  return <label className={cx('frow', hiddenLabel && 'vh')}><span>{label}</span>{children}</label>
 }
