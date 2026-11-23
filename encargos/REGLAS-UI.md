@@ -13,6 +13,7 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 - Preguntar o pedir permiso: nadie responde. Decide tú y acaba.
 - Leer archivos enteros de más de 250 líneas: usa Grep y Read con offset/limit.
 - Regla `vh` de clase global: oculta el elemento ENTERO. Solo en el `<span>` de la etiqueta, nunca en la fila.
+- `width:100%` en los `input`, `select` o `textarea` de `.frow`: congela la página en Chromium. Ya se estiran solos dentro de la columna.
 - Objetivos táctiles de menos de 44x44 (con Stepper y casillas incluidos): las E2E lo rechazan. `pointer-events:none` en un `::after` no amplía nada.
 
 ## Diseño
