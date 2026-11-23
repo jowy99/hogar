@@ -12,8 +12,8 @@ test('compra prevista desde el menú: muestra el impacto, conserva lo manual y m
   await expect(sheet.getByText('Detergente lavavajillas')).toHaveCount(0)
   await sheet.getByRole('button', { name: 'Aplicar cambios' }).click()
 
-  await expect(page.getByText('El menú ha cambiado.')).toHaveCount(0)
-  await expect(page.locator('main').getByText('Arroz bomba')).toBeVisible()
+  await expect(page.getByText(/^Según el menú/)).toHaveCount(0)
+  await expect(page.locator('main .row').getByText('Arroz bomba')).toBeVisible()
   await expect(page.getByText(/Revisar: Cantidad orientativa/).first()).toBeVisible()
   await expect(page.getByText('Detergente lavavajillas')).toBeVisible()
 
