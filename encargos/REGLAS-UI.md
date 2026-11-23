@@ -17,7 +17,9 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 - Leer archivos enteros de más de 250 líneas: usa Grep y Read con offset/limit.
 - Regla `vh` de clase global: oculta el elemento ENTERO. Solo en el `<span>` de la etiqueta, nunca en la fila.
 - No leas `state/store.ts`, `core/fixtures.ts`, `core/model.ts` ni pruebas enteras: llenan tu contexto. Usa Grep.
-- `width:100%` en los `input`, `select` o `textarea` de `.frow`: congela la página en Chromium. Ya se estiran solos dentro de la columna.
+- Campos con `width:100%` y relleno sin `box-sizing:border-box`: se salen y ensanchan la pantalla del móvil. Déjalos estirarse solos.
+- Redefinir clases compartidas (`.bactions`, `.bact`, `.sheet-footer`, `.large`, `.hint`, `.abtn`) en el CSS de una pantalla: rompe otras. Acota con un contenedor propio (`.rdetail .x`).
+- Borrar o reescribir reglas de otras partes de la pantalla (listas, buscador): edita solo las tuyas.
 - Objetivos táctiles de menos de 44x44 (con Stepper y casillas incluidos): las E2E lo rechazan. `pointer-events:none` en un `::after` no amplía nada.
 
 ## Diseño
