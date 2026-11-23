@@ -22,7 +22,7 @@ for N in "$@"; do
     P="Lee encargos/$N.md y haz exactamente lo que pide. No hagas preguntas."
     [[ $I -gt 1 ]] && P="$P Es el intento $I: tu trabajo anterior sigue en el árbol. Lee encargos/logs/fallos-$N.txt y corrige esos fallos en el código, nunca en las pruebas."
     ~/.local/bin/claude-local -p "$P" --max-turns 120 --permission-mode acceptEdits \
-      --allowedTools Read Write Edit Glob Grep "Bash(ls:*)" "Bash(grep:*)" "Bash(npm --prefix prototype run capturas:*)" "Bash(npm --prefix prototype run check:*)" "Bash(npm --prefix prototype run -s check:*)" \
+      --allowedTools Read Write Edit Glob Grep "Bash(ls:*)" "Bash(grep:*)" "Bash(npm --prefix prototype run capturas:*)" "Bash(npm --prefix prototype run check:*)" "Bash(npm --prefix prototype run -s check:*)" "Bash(npm run capturas:*)" "Bash(npm run check:*)" "Bash(cd prototype:*)" \
       --disallowedTools "Bash(npm run dev:*)" "Bash(git:*)" WebSearch WebFetch Agent < /dev/null > $L/$N-$I.log 2>&1 &
     PID=$!; T=0; while kill -0 $PID 2>/dev/null; do sleep 10; T=$((T+10)); [[ $T -ge $LIMITE ]] && { matar $PID; anota "$N intento $I: tiempo agotado"; break } done
     wait $PID 2>/dev/null; X=$?; : > $L/fallos-$N.txt; F=$L/fallos-$N.txt

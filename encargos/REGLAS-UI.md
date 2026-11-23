@@ -8,6 +8,9 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 3. Repite la captura en: `movil costa claro`, `movil oceano oscuro`, `mini azafran claro`, `pc bosque oscuro`. Abre como máximo dos imágenes por vuelta (`mini` y `pc` primero). Corrige todo aviso CONTRASTE, DESBORDE, PEGADOS o TÁCTIL que sea de tu vista y lo que se vea mal. Máximo 2 vueltas.
 4. `npm --prefix prototype run check`. Si una prueba falla, corrige el código, nunca la aserción. No cambies nombres accesibles (`aria-label`, textos de botones): hay pruebas E2E.
 
+## Órdenes permitidas (tal cual, desde la raíz, sin `cd`, tuberías ni `2>&1`)
+`npm --prefix prototype run capturas -- <vista> <tamaño> <tema> <modo>` y `npm --prefix prototype run check`. Cualquier otra forma se rechaza.
+
 ## Prohibido
 - Arrancar servidores (`npm run dev`, `preview`): la demo YA está en 5173. Crear scripts, pruebas o documentos. Tocar archivos que no estén en la lista «Archivos» del encargo (se descartan solos).
 - Preguntar o pedir permiso: nadie responde. Decide tú y acaba.
