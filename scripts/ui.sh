@@ -2,7 +2,8 @@
 # Uso: scripts/ui.sh TASK-026-F1 ... — un encargo cada vez, con el árbol limpio.
 # Solo se confirma si claude-local acaba, no se sale de sus archivos y pasan tipos, lint, pruebas y E2E.
 # Tres intentos con los fallos devueltos; si no, se guarda el parche y se deja todo como estaba.
-cd "$(dirname "$0")/.."; setopt null_glob; L=encargos/logs; R=$L/ui.log; LIMITE=2700
+cd "$(dirname "$0")/.."; setopt null_glob; export CLAUDE_CODE_MAX_OUTPUT_TOKENS=10000; # reserva menos salida: queda más contexto útil
+ L=encargos/logs; R=$L/ui.log; LIMITE=2700
 campo(){ sed -n "s/^$1: *//p" encargos/$2.md | head -1 }
 anota(){ echo "$(date +%H:%M) $*" >> $R }
 matar(){ local h; for h in $(pgrep -P $1); do matar $h; done; kill $1 2>/dev/null }
