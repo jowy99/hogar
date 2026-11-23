@@ -1,6 +1,6 @@
 /* ── List and search (from antes) ── */
 .stepper{display:inline-flex;align-items:center;gap:10px}
-.rsearch{margin:4px var(--gutter) 4px}
+.rsearch{margin:8px var(--gutter) 4px}
 .rsearch input{width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--fill);color:var(--fg);font:17px var(--text)}
 .rsearch input::placeholder{color:var(--muted)}
 .rsearch input:focus-visible{outline:2px solid transparent;box-shadow:inset 0 0 0 2px var(--accent)}
