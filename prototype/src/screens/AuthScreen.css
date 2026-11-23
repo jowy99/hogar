@@ -91,3 +91,5 @@
 :root[data-skin="mosaico"] .auth :is(.abrand,.auth-tag,.auth-sub){color:light-dark(var(--ink),var(--fg))}
 :root[data-skin="revista"] .auth{background:var(--hero)}
 :root[data-skin="revista"] .auth :is(.abrand,.auth-tag,.auth-sub){color:var(--herofg)}
+
+.hcode{display:block;font:700 26px/1.3 var(--num);letter-spacing:.08em;margin:var(--sp-2) 0;user-select:all;overflow-wrap:anywhere}
