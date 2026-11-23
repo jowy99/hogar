@@ -37,6 +37,13 @@ npm run dev
 
 Abre [http://localhost:5173](http://localhost:5173) en el navegador.
 
+### Con el servidor real en local
+
+```bash
+scripts/casa.sh          # app en http://localhost:5174, correos en http://localhost:8787/test/mailbox
+scripts/casa.sh limpio   # igual, borrando antes los datos guardados
+```
+
 ### Construir y previsualizar
 
 ```bash

@@ -101,3 +101,14 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Pruebas:** app 528, servidor 252, e2e 144/144 y 24/24 contra servidor.
 - **Aprendido:** los repasos de claude-local dan muchos falsos positivos (sobre todo en seguridad); cada hallazgo se verifica antes de arreglarlo.
 - **Pendiente del usuario:** limitar el contexto de claude-local a 65 536; si un menor puede editar su tarea o solo marcarla hecha.
+
+## Estado · 23 nov 2026
+- **Aspecto:** nueve temas en tres estilos (Postal, Mosaico, Revista), por persona, claro y oscuro. Colores generados y comprobados por `prototype/scripts/temas.mjs`; formas y composición en `src/themes/estilos.css`; paisaje en `ui/Scene`; platos en `ui/RecipeArt`. Referencia aprobada: `prototype/docs/bocetos/2026-11-23-estilos` (tag `estilos-v1`).
+- **Hecho:** editar tareas, rutinas personalizables (repetición, hora por día, turnos, excepciones), arrastrar en Menú, Tareas, Semana, Compra y editor de receta (`ui/drag`), añadir rápido en móvil, color por receta, Ajustes por secciones, volver al origen desde una receta.
+- **Hogar (CON-08):** @usuario, enlace directo, código con aprobación, avisos en app, correo y push, elegir hogar al abrir, sincronización automática cada 10 segundos.
+- **Probar con servidor real:** `scripts/casa.sh` → http://localhost:5174; correos en http://localhost:8787/test/mailbox. Datos en `server/.data`; `scripts/casa.sh limpio` los borra.
+- **Corregido de paso:** transacciones que se mezclaban entre peticiones (`server/src/db.ts`), modo cocina bajo la navegación, cucharadas y mililitros duplicados en la compra, cambios que nunca se enviaban solos.
+- **Pruebas:** 581 unitarias, 284 del servidor, 45 de contratos, 180 E2E (Chromium y WebKit) y 26 contra servidor real. Lighthouse: móvil 95/100/100/100, escritorio 100 en las cuatro.
+- **Sin probar:** push en un dispositivo real, lector de pantalla, iPhone, Android y Windows. El arrastre táctil se limita a los asideros del editor de receta: en el resto choca con desplazar y deslizar, y se usa «Pasar a…», «Subir» y «Bajar» o la hoja de edición.
+- **Siguiente:** `reviews/plan-mejora-2026-11-23.md`.
+- **claude-local:** bien en pantallas con patrón y lógica acotada; mal en fechas (mezcló local y UTC), pruebas entre cuentas (una base de datos por cuenta) y hooks de React (instantáneas nuevas en cada render). Los encargos de pruebas largas se le atascan: mejor menos de 10 casos.

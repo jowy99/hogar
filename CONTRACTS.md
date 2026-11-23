@@ -93,3 +93,31 @@ Reglas:
 - Quitar a un miembro o que salga corta su acceso en la siguiente petición; sus datos personales «Solo yo» de ese hogar se borran (CON-01, revocación).
 - Límite: 20 invitaciones creadas por hogar y día; 10 intentos de `preview`/`accept` por cuenta cada 15 minutos (`RATE_LIMITED`).
 - Cambio respecto a la ruta anterior de revocación: quitar al último admin devolvía `403 FORBIDDEN`; ahora es `409 LAST_ADMIN` (ningún cliente la usaba).
+
+## CON-08 · Personas: @usuario, códigos, solicitudes y avisos (23-11-2026; servidor y cliente implementados)
+
+Todas las rutas exigen sesión. Parentesco ∈ `partner` `parent` `child` `grandparent` `relative` `flatmate` `other`.
+
+| Ruta | Quién | Cuerpo | Respuesta | Errores |
+|---|---|---|---|---|
+| `GET /me` | cuenta | — | `{ account: { id, displayName, username, ageBand, isMinor, preferences }, memberships }` | — |
+| `POST /me/complete` | cuenta | `{ username, ageBand: 'adult' \| 'teen' }` | `200` | `USERNAME_TAKEN`, `ALREADY_COMPLETE`, `VALIDATION_FAILED` |
+| `GET /me/username-available?u=` | cuenta | — | `{ valid, available }` (30 por minuto) | `RATE_LIMITED` |
+| `PATCH /me/username` | cuenta | `{ username }` | `200` | `USERNAME_TAKEN`, `USERNAME_COOLDOWN` |
+| `PATCH /me/preferences` | cuenta | `{ theme?, mode?, askHousehold? }` | `{ preferences }` | `VALIDATION_FAILED` |
+| `POST /households/:id/codes` | admin verificado | — | `201` `{ code: { id, value, expiresAt } }` | `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED` |
+| `POST /join-requests` | cuenta completa y verificada | `{ code, kinship, role: 'adult' \| 'minor' }` | `202` `{ request: { id, status } }` | `INVALID_CODE`, `ALREADY_MEMBER`, `ALREADY_REQUESTED`, `PROFILE_INCOMPLETE`, `RATE_LIMITED` |
+| `GET /me/join-requests`, `DELETE /me/join-requests/:id` | cuenta | — | propias | `NOT_FOUND` |
+| `GET /households/:id/join-requests` | admin | — | `{ requests }` pendientes | `FORBIDDEN`, `NOT_FOUND` |
+| `POST /households/:id/join-requests/:rid/accept` \| `/reject` | admin | `{ role }` al aceptar | `204` | `MINOR_ROLE`, `NOT_FOUND` |
+| `GET /me/notifications`, `POST /me/notifications/read` | cuenta | — | avisos propios | — |
+| `GET /push/key`, `POST` y `DELETE /me/push` | cuenta | `{ endpoint }` | `204` | `PUSH_DISABLED`, `VALIDATION_FAILED` |
+
+Reglas:
+- **Enlace** (CON-07): entra directo con el rol que fijó el admin, guarda el parentesco y avisa a los admins. **Código:** 12 caracteres de un alfabeto de 30 (≈ 2^59), 48 horas, un uso; crea una solicitud de 14 días. Hasta aceptarla no se ve ni el nombre del hogar.
+- Código mal escrito, inexistente, caducado, anulado o usado: la misma respuesta. Máximo 10 intentos por cuenta y 30 por IP cada 15 minutos. Los límites viven en memoria.
+- Nadie entra como admin por código. Quien declara 14-17 años solo puede ser `minor` y no crea hogares; los menores de 14 no crean cuenta. **La edad es declarada: falta la revisión legal (REQ-16).**
+- Sin @usuario y edad no se crea ni se entra en un hogar. @usuario: `^[a-z][a-z0-9_]{2,19}$`, único, cambio cada 30 días, el anterior reservado 90.
+- Push sin contenido y solo a servicios conocidos (Google, Mozilla, Apple, Windows), para que el servidor no pueda usarse contra otras direcciones.
+- Un menor solo marca sus tareas y turnos como hechos (cambia CON-02).
+- `recipe.color`, `task.routineRef`, `shoppingItem.position` y `aisle`, y en `routine`: `endDate`, `month`, `weekday`, `time`, `times` y `exceptions`.

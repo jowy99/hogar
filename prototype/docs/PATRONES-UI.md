@@ -1,4 +1,16 @@
-# Patrones de interfaz · v3 (17-11-2026)
+# Patrones de interfaz · v4 (23-11-2026)
+
+**Vigente:** nueve temas en tres estilos. Lo que sigue en «v3» vale para componentes y jerarquía; los colores, la tipografía, la navegación y los radios los fija cada tema.
+- Colores: nunca a mano. `scripts/temas.mjs` genera `src/themes/temas.css` y falla si un par no cumple AA. Cada estilo se ajusta en `src/themes/estilos.css`.
+- Navegación: anclada, opaca y con su propio color (`--nav`, `--nav-mu`, `--nav-on`). Nada asoma por debajo.
+- Acciones de pantalla en móvil: botones bajo el título o barra de añadir rápido (`QuickAdd`). Nunca texto suelto en la cabecera.
+- Arrastrar: `useDragZone`, siempre con alternativa sin arrastrar. Táctil: solo con asidero.
+- Botones: `tabIndex={0}`, porque Safari los salta con Tab.
+- Clases globales: `grep` antes de crear una (`.today` chocó con el Menú).
+
+---
+
+# v3 (17-11-2026)
 
 **Dirección aprobada: «Mezcla»** (bocetos comparados con el usuario el 17-11-2026). Personalidad y paleta de «Despensa», tipografía de «Cuaderno» y marcas de color por área de «Imanes de nevera». Tokens en `src/styles/tokens.css`: no uses colores sueltos.
 

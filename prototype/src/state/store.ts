@@ -393,7 +393,10 @@ export const addRecipePhoto = (recipe: Recipe, file: File) => run(async () => {
 export const photosOf = (s: AppState, recipeId: string) => s.attachments.filter((a) => a.recipeId === recipeId)
 
 /* ---------- Sincronización y diagnóstico ---------- */
-export const syncNow = () => run(async () => {
+let inFlight: Promise<void> | null = null
+/** Una sola sincronización a la vez: la manual se une a la automática si ya está en marcha. */
+export const syncNow = (): Promise<void> => (inFlight ??= doSync().finally(() => { inFlight = null }))
+const doSync = () => run(async () => {
   await engine.syncNow(adapter, deviceId(), 8000)
   const result = await pullNow(adapter, deviceId(), SCOPE)
   if (result === 'revoked') emit({ accessRevoked: true, copyExpired: false })
