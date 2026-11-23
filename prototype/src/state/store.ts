@@ -160,7 +160,7 @@ async function run(fn: () => Promise<void>): Promise<void> {
 
 /* ---------- Sincronización automática (solo con servidor) ---------- */
 const SYNC_DELAY = 1200
-const PULL_EVERY = 20_000
+const PULL_EVERY = 10_000
 let syncTimer = 0
 let syncing = false
 const canAuto = () => REMOTE && CAN_SYNC && navigator.onLine && document.visibilityState === 'visible' && !state.accessRevoked
@@ -175,6 +175,8 @@ async function autoSync(): Promise<void> {
   if (!canAuto() || syncing) return
   syncing = true
   try { await syncNow() } finally { syncing = false }
+  // Lo que se cambió mientras tanto.
+  scheduleSync()
 }
 
 /* Versión optimista: cada cambio local sube la versión y la operación lleva la anterior como baseVersion. */
