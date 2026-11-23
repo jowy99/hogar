@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { Banner, Chip, ChipBar, EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAdd, Sheet, TextButton, HeaderButton } from '../ui'
 import './columns.css'
 import { formatAmount } from '../core/amount'
-import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased } from '../state/store'
+import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased, updateShoppingItem } from '../state/store'
 import { parseItem } from '../core/quickAdd'
-import { groupByAisle } from '../core/aisles'
+import { aisleOf, groupByAisle } from '../core/aisles'
+import { sortShopping, reorder } from '../core/shoppingOrder'
+import { useDragZone } from '../ui/drag/useDragZone'
 import type { ShoppingItem } from '../core/model'
 import './CompraScreen.css'
 
@@ -34,7 +36,7 @@ export function CompraScreen() {
   const [showPurchased, setShowPurchased] = useState(false)
   const [byAisle, setByAisle] = useState(() => { try { return localStorage.getItem('compra-pasillos') === '1' } catch { return false } })
 
-  const porComprar = s.shopping.filter((i) => !i.purchased)
+  const porComprar = sortShopping(s.shopping.filter((i) => !i.purchased))
   const comprado = s.shopping.filter((i) => i.purchased)
 
   useEffect(() => {
@@ -64,29 +66,68 @@ export function CompraScreen() {
   const plan = shoppingPlanOf(s)
   const planChanges = plan.create.length + plan.update.length + plan.remove.length
 
-  const itemRow = (item: ShoppingItem) => (
-    <ListRow
-      key={item.id}
-      title={item.name}
-      subtitle={item.source === 'menu' || (item.review && !item.purchased) ? (
-        <>
-          {item.source === 'menu' && 'Del menú'}
-          {item.review && !item.purchased && <span className="review">{item.source === 'menu' ? ' · ' : ''}Revisar: {item.review}</span>}
-        </>
-      ) : undefined}
-      trailing={<span className="sub">{formatAmount(item)}</span>}
-      checked={item.purchased}
-      onCheck={() => void togglePurchased(item)}
-      swipeActions={[
-        ...(item.purchased ? [{ label: 'Deshacer', tone: 'ok' as const, onSelect: () => void togglePurchased(item) }] : []),
-        { label: 'Borrar', tone: 'del', onSelect: () => void deleteShoppingItem(item) },
-      ]}
-      menuItems={[
-        ...(item.purchased ? [{ label: 'Deshacer', icon: 'check' as const, onSelect: () => void togglePurchased(item) }] : []),
-        { label: 'Borrar', icon: 'trash', danger: true, onSelect: () => void deleteShoppingItem(item) },
-      ]}
-    />
-  )
+  const zone = useDragZone<HTMLDivElement>(({ type, id, target, before }) => {
+    if (type !== 'item') return
+    const dragged = porComprar.find((i) => i.id === id)
+    // Soltar sobre un pasillo
+    if (target.startsWith('aisle:')) {
+      const aisle = target.slice(6) as ShoppingItem['aisle']
+      if (dragged && aisle !== (dragged.aisle ?? aisleOf(dragged.name))) {
+        void updateShoppingItem(dragged, { aisle })
+      }
+      return
+    }
+    // Soltar sobre otro artículo
+    const targetItem = porComprar.find((i) => i.id === target)
+    if (!targetItem || !dragged) return
+    const changes = reorder(porComprar, id, target, before)
+    if (!changes.length) return
+    // Por pasillos, soltar sobre un artículo de otro pasillo también lo cambia de pasillo.
+    const aisle = (i: ShoppingItem) => i.aisle ?? aisleOf(i.name)
+    const targetAisle = byAisle && aisle(targetItem) !== aisle(dragged) ? aisle(targetItem) : undefined
+    void Promise.all(
+      changes.map((c) => {
+        const patch: Partial<ShoppingItem> = { position: c.position }
+        if (targetAisle && c.item.id === id) patch.aisle = targetAisle
+        return updateShoppingItem(c.item, patch)
+      })
+    )
+  }, porComprar.length > 1)
+
+  const itemRow = (item: ShoppingItem, index: number) => {
+    const menu: { label: string; icon: 'check' | 'trash' | 'chev'; danger?: boolean; onSelect: () => void }[] = []
+    if (item.purchased) {
+      menu.push({ label: 'Deshacer', icon: 'check', onSelect: () => void togglePurchased(item) })
+      menu.push({ label: 'Borrar', icon: 'trash', danger: true, onSelect: () => void deleteShoppingItem(item) })
+    } else {
+      if (index > 0) menu.push({ label: 'Subir', icon: 'chev', onSelect: () => { const changes = reorder(porComprar, item.id, porComprar[index - 1].id, true); if (changes.length) void Promise.all(changes.map((c) => updateShoppingItem(c.item, { position: c.position }))) } })
+      if (index < porComprar.length - 1) menu.push({ label: 'Bajar', icon: 'chev', onSelect: () => { const changes = reorder(porComprar, item.id, porComprar[index + 1].id, false); if (changes.length) void Promise.all(changes.map((c) => updateShoppingItem(c.item, { position: c.position }))) } })
+      menu.push({ label: 'Borrar', icon: 'trash', danger: true, onSelect: () => void deleteShoppingItem(item) })
+    }
+    return (
+      <ListRow
+        key={item.id}
+        title={item.name}
+        subtitle={item.source === 'menu' || (item.review && !item.purchased) ? (
+          <>
+            {item.source === 'menu' && 'Del menú'}
+            {item.review && !item.purchased && <span className="review">{item.source === 'menu' ? ' · ' : ''}Revisar: {item.review}</span>}
+          </>
+        ) : undefined}
+        trailing={<span className="sub">{formatAmount(item)}</span>}
+        checked={item.purchased}
+        onCheck={() => void togglePurchased(item)}
+        drag={item.purchased ? undefined : `item:${item.id}`}
+        drop={item.purchased ? undefined : item.id}
+        accept={item.purchased ? undefined : 'item'}
+        swipeActions={[
+          ...(item.purchased ? [{ label: 'Deshacer', tone: 'ok' as const, onSelect: () => void togglePurchased(item) }] : []),
+          { label: 'Borrar', tone: 'del', onSelect: () => void deleteShoppingItem(item) },
+        ]}
+        menuItems={menu}
+      />
+    )
+  }
 
   return (
     <>
@@ -114,8 +155,8 @@ export function CompraScreen() {
             <p className="hint" role="status">La pantalla se mantiene encendida mientras compras.</p>
           )}
           {byAisle
-            ? <div className="cols">{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra">{g.items.map(itemRow)}</GroupedSection>)}</div>
-            : <div className="compra-list"><GroupedSection header="Por comprar" area="compra">{porComprar.map(itemRow)}</GroupedSection></div>}
+            ? <div className="cols" ref={zone}>{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra" drop={`aisle:${g.aisle}`} accept="item">{g.items.map((item) => itemRow(item, porComprar.indexOf(item)))}</GroupedSection>)}</div>
+            : <div className="compra-list" ref={zone}><GroupedSection header="Por comprar" area="compra">{porComprar.map((item, i) => itemRow(item, i))}</GroupedSection></div>}
         </>
       )}
       {porComprar.length === 0 && (

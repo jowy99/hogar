@@ -313,6 +313,7 @@ export const togglePurchased = (i: ShoppingItem) => run(async () => {
 export const addShoppingItem = (input: { name: string; qty: number; unit: string }) =>
   run(() => saveCreate('shoppingItem', { ...input, id: crypto.randomUUID(), purchased: false, source: 'manual' as const, version: 1 }))
 export const deleteShoppingItem = (i: ShoppingItem) => run(() => saveDelete('shoppingItem', i))
+export const updateShoppingItem = (i: ShoppingItem, patch: Partial<ShoppingItem>) => run(() => saveUpdate('shoppingItem', i, patch))
 
 /** Cambios previstos en la compra a partir del menú (se muestran antes de aplicarlos). */
 export const shoppingPlanOf = (s: AppState) => mergeShoppingList(s.shopping, planShopping(s.meals, s.recipes))
