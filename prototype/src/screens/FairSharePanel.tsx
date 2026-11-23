@@ -1,5 +1,5 @@
 import { fairShare } from '../core/fairShare'
-import { useStore, routineTurns } from '../state/store'
+import { useStore, routineTurns, turnDone } from '../state/store'
 import { useWeek } from '../state/week'
 import { WeekNav } from '../ui'
 import './FairSharePanel.css'
@@ -13,10 +13,11 @@ function formatMin(m: number): string {
 export function FairSharePanel() {
   const s = useStore()
   const week = useWeek()
-  const turns = routineTurns(s, week.dates[0], week.dates[6]).map((t) => ({
+  // Un turno hecho ya cuenta como su tarea terminada.
+  const turns = routineTurns(s, week.dates[0], week.dates[6]).filter((t) => !turnDone(s, t)).map((t) => ({
     assignee: t.occurrence.assignee,
     date: t.occurrence.date,
-    durationMin: t.routine.durationMin,
+    durationMin: t.occurrence.durationMin,
   }))
   const r = fairShare({
     members: s.members,

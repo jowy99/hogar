@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import './RutinasView.css'
-import { ME, acceptSwap, cancelSwap, rejectSwap, routineTurns, useStore } from '../state/store'
-import { dayLabel } from '../state/dates'
+import { ME, acceptSwap, cancelSwap, rejectSwap, routineTurns, useStore, type RoutineTurn } from '../state/store'
+import { dayLabel, TODAY } from '../state/dates'
 import { useWeek } from '../state/week'
 import { GroupedSection, ListRow, TextButton, WeekNav } from '../ui'
 import './columns.css'
 import { PlannerSheet } from './PlannerSheet'
+import { TurnSheet } from './TurnSheet'
+import { TurnRow } from './TurnRow'
+import { NewTaskSheet } from './NewTaskSheet'
 import { SwapSheet } from './SwapSheet'
 import type { Routine, Swap } from '../core/model'
 
@@ -17,6 +20,9 @@ export function RutinasView() {
   const [swapId, setSwapId] = useState<string | null>(null)
 
   const week = useWeek()
+  const [editing, setEditing] = useState<RoutineTurn | null>(null)
+  const [creating, setCreating] = useState(false)
+  const canEdit = s.members.find((m) => m.id === ME)?.role !== 'menor'
 
   const turns = routineTurns(s, week.dates[0], week.dates[6])
 
@@ -56,7 +62,9 @@ export function RutinasView() {
 
   return (
     <>
-      <div className="toolbar-actions"><TextButton onClick={() => setPlanOpen(true)}>Proponer horarios</TextButton></div>
+      <div className="toolbar-actions">{canEdit && <TextButton onClick={() => setCreating(true)}>Nueva rutina</TextButton>}<TextButton onClick={() => setPlanOpen(true)}>Proponer horarios</TextButton></div>
+      <NewTaskSheet open={creating} repeat onClose={() => setCreating(false)} defaultDate={TODAY} />
+      <TurnSheet turn={editing} onClose={() => setEditing(null)} />
       <PlannerSheet open={planOpen} onClose={() => setPlanOpen(false)} />
       {error && <p className="hint form-error" role="alert">{error}</p>}
       {requests.length > 0 && (
@@ -122,17 +130,7 @@ export function RutinasView() {
           return (
             <GroupedSection key={d} header={dayLabel(d)} area="tareas">
               {dayTurns.map((t) => (
-                <ListRow
-                  key={t.occurrence.occurrenceId}
-                  title={t.routine.title}
-                  subtitle={[
-                    t.occurrence.assignee === null ? 'Voluntaria, quien pueda' : name(t.occurrence.assignee),
-                    t.occurrence.swappedBy ? `cubre a ${name(t.occurrence.swappedBy)}` : null,
-                    t.routine.window ? `${t.routine.window.from}–${t.routine.window.to}` : null,
-                  ].filter(Boolean).join(' · ')}
-                  swipeActions={t.occurrence.assignee === ME ? [{ label: 'Ceder', tone: 'ok', onSelect: () => handleCeder(t.routine, t.occurrence.date) }] : []}
-                  menuItems={t.occurrence.assignee === ME ? [{ label: 'Ceder turno', icon: 'arrow', onSelect: () => handleCeder(t.routine, t.occurrence.date) }] : []}
-                />
+                <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={canEdit ? setEditing : undefined} onYield={t.occurrence.assignee === ME ? () => handleCeder(t.routine, t.occurrence.date) : undefined} note={t.occurrence.swappedBy ? `cubre a ${name(t.occurrence.swappedBy)}` : undefined} />
               ))}
             </GroupedSection>
           )

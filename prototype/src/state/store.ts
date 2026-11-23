@@ -24,7 +24,8 @@ import { mergeShoppingList, planShopping } from '../core/shopping'
 import { withRevision } from '../core/recipeRevisions'
 import { canSeeEvent, type AudienceMember, type HouseholdRole } from '../core/audience'
 import { acceptOutcome, newSuggestion, respond } from '../core/suggestions'
-import { canConfirmSwap, occurrences, type Occurrence } from '../core/routines'
+import { canConfirmSwap, occurrences, splitRoutine, type Occurrence, type Routine as RoutineRule, type RoutineException } from '../core/routines'
+import { buildRoutine, isFirstTurn, withException, type RepeatDraft } from '../core/repeat'
 
 const DEVICE_KEY = 'organizador-device-id'
 
@@ -234,7 +235,42 @@ export interface RoutineTurn { routine: Routine; occurrence: Occurrence }
 export function routineTurns(s: AppState, from: string, to: string): RoutineTurn[] {
   return s.routines
     .flatMap((routine) => occurrences(routine.id, routine, from, to, s.swaps).map((occurrence) => ({ routine, occurrence })))
-    .sort((a, b) => a.occurrence.date.localeCompare(b.occurrence.date) || a.routine.title.localeCompare(b.routine.title))
+    .sort((a, b) => a.occurrence.date.localeCompare(b.occurrence.date) || (a.occurrence.time ?? '99').localeCompare(b.occurrence.time ?? '99') || a.routine.title.localeCompare(b.routine.title))
+}
+
+/** Tarea que da por hecho un turno. */
+const doneTask = (s: AppState, t: RoutineTurn) => s.tasks.find((x) => x.done && x.routineRef?.routineId === t.routine.id && x.routineRef.date === t.occurrence.date)
+export const turnDone = (s: AppState, t: RoutineTurn): boolean => !!doneTask(s, t)
+/** Marca o desmarca un turno. El hecho queda como tarea terminada: se ve en «Hechas» y cuenta en el reparto. */
+export const markTurn = (s: AppState, t: RoutineTurn) => run(async () => {
+  const done = doneTask(s, t)
+  // Un menor no borra tareas: si se equivoca, la reabre un adulto.
+  if (done) return saveDelete('task', done)
+  const o = t.occurrence
+  await saveCreate('task', {
+    id: crypto.randomUUID(), title: o.title, date: o.date, ...(o.time ? { time: o.time } : {}), durationMin: o.durationMin,
+    assigneeId: o.assignee ?? ME, done: true, routineRef: { routineId: t.routine.id, date: o.date }, version: 1,
+  })
+})
+
+export const addRoutine = (rule: RoutineRule) => run(() => saveCreate('routine', { ...rule, id: crypto.randomUUID(), version: 1 }))
+export const editTurn = (r: Routine, ex: RoutineException) => run(() => saveUpdate('routine', r, { exceptions: withException(r, ex).exceptions }))
+export const skipTurn = (r: Routine, date: string) => editTurn(r, { date, skip: true })
+export const endRoutine = (r: Routine, date: string) => run(() => (isFirstTurn(r, date) ? saveDelete('routine', r) : replaceRoutine(r, splitRoutine(r, date).before)))
+
+/** Cambia una rutina desde un turno. Si es el primero, es la rutina entera; si no, la anterior acaba y empieza otra. */
+export const saveRoutineFrom = (r: Routine, date: string, draft: RepeatDraft, base: { title: string; durationMin: number }) => run(async () => {
+  const { before, after } = splitRoutine(r, date)
+  const next = buildRoutine(draft, { ...base, startDate: date }, { window: r.window, exceptions: after.exceptions })
+  if (isFirstTurn(r, date)) return replaceRoutine(r, next)
+  await replaceRoutine(r, before)
+  await saveCreate('routine', { ...next, id: crypto.randomUUID(), version: 1 })
+})
+/** Sustituye la regla entera: los campos que ya no están desaparecen. */
+const replaceRoutine = (r: Routine, rule: RoutineRule) => {
+  const { id, version } = r
+  const next = { ...rule, id, version: version + 1 }
+  return repo.save({ type: 'routine', data: next } as unknown as Entity, updateOp(SCOPE, id, 'routine', version, next))
 }
 
 function turnOwner(s: AppState, routineId: string, date: string, excludeSwapId?: string): string | null {
