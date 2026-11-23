@@ -137,6 +137,8 @@ test.describe('responsive', () => {
           )
           const result: string[] = []
           for (const el of elements) {
+            // Texto solo para lectores de pantalla: mide 1 px a propósito.
+            if (el.classList.contains('vh')) continue
             if (el.scrollWidth > el.clientWidth + 1) {
               const cs = window.getComputedStyle(el)
               if (cs.textOverflow !== 'ellipsis') {

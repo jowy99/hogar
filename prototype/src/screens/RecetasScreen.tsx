@@ -52,7 +52,7 @@ export function RecetasScreen() {
   return (
     <>
       <LargeTitleHeader title="Recetas" actions={<HeaderButton label="Añadir" hidden={{ after: 'receta' }} onClick={() => setCreating(true)} strong />} />
-      <QuickAction label="Receta" onClick={() => setCreating(true)} />
+      <QuickAction label="Añadir receta" onClick={() => setCreating(true)} />
       <RecipeEditorSheet open={creating} onClose={() => setCreating(false)} onCreated={(id) => openRecipe(id, 'recetas')} />
       {s.recipes.length === 0 ? (
         <EmptyState text="Aún no hay recetas." action={<TextButton onClick={() => setCreating(true)}>Crear la primera</TextButton>} />
