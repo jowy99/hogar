@@ -390,3 +390,27 @@ describe('mergeShoppingList: duplicados', () => {
     expect(res.remove.map(i => i.id)).toEqual(['a', 'b']);
   });
 });
+
+describe('planShopping: cucharada y ml se unifican', () => {
+  it('2 cucharadas + 100 ml de "Aceite de oliva" → una necesidad de 130 ml sin review', () => {
+    const receta1: Recipe = {
+      id: 'r1', name: 'Salsa', servings: 2, minutes: 5, ingredients: [{ name: 'Aceite de oliva', qty: 2, unit: 'cucharada' }], steps: [], photoIds: [], version: 1,
+    };
+    const receta2: Recipe = {
+      id: 'r2', name: 'Ensalada', servings: 2, minutes: 5, ingredients: [{ name: 'Aceite de oliva', qty: 100, unit: 'ml' }], steps: [], photoIds: [], version: 1,
+    };
+
+    const meals: Meal[] = [
+      { id: 'm1', date: '2026-11-11', slot: 'comida', recipeId: 'r1', title: 'Salsa', servings: 2, version: 1 },
+      { id: 'm2', date: '2026-11-11', slot: 'cena', recipeId: 'r2', title: 'Ensalada', servings: 2, version: 1 },
+    ];
+
+    const result = planShopping(meals, [receta1, receta2]);
+
+    const aceites = result.filter((n) => n.key.includes('aceite de oliva'));
+    expect(aceites).toHaveLength(1);
+    expect(aceites[0].qty).toBe(130);
+    expect(aceites[0].unit).toBe('ml');
+    expect(aceites[0].review).toBeNull();
+  });
+});

@@ -101,6 +101,23 @@ export function planShopping(meals: Meal[], recipes: Recipe[]): PlannedNeed[] {
     }
   }
 
+  // Unificar cucharada → ml para el mismo ingrediente (1 cucharada = 15 ml)
+  const cucharadaKeys: string[] = [];
+  for (const [key, acc] of map) {
+    const normalizedName = acc.name.trim().toLowerCase();
+    if (acc.unit === 'cucharada') {
+      const mlKey = `${normalizedName}|ml`;
+      const mlAcc = map.get(mlKey);
+      if (mlAcc) {
+        mlAcc.qty += acc.qty * 15;
+        if (acc.hasNonMeasurable) mlAcc.hasNonMeasurable = true;
+        if (acc.hasZeroQty) mlAcc.hasZeroQty = true;
+        cucharadaKeys.push(key);
+      }
+    }
+  }
+  for (const k of cucharadaKeys) map.delete(k);
+
   // Detectar nombres que aparecen con múltiples unidades base
   const nameBaseUnits = new Map<string, Set<string>>();
   for (const acc of map.values()) {
