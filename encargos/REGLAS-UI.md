@@ -3,7 +3,7 @@
 Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.md` y `/Users/sagittarius/.claude/skills/frontend-director/references/visual-audit.md`. Son obligatorias. El tipo de tarea es «C. Ajuste»: no propongas direcciones ni pidas aprobación.
 
 ## Método (no te lo saltes)
-1. `npm --prefix prototype run capturas -- <vista> movil costa claro` y **abre el PNG con Read: puedes ver imágenes**. Escribe en 3 líneas qué está mal.
+1. `npm --prefix prototype run capturas -- <vista> movil costa claro` y **abre la imagen con Read: puedes ver imágenes**. Escribe en 3 líneas qué está mal.
 2. Cambia el código. Solo los archivos del encargo.
 3. Repite la captura en: `movil costa claro`, `movil oceano oscuro`, `mini azafran claro`, `pc bosque oscuro`. Abre como máximo dos imágenes por vuelta (`mini` y `pc` primero). Corrige todo aviso CONTRASTE, DESBORDE, PEGADOS o TÁCTIL que sea de tu vista y lo que se vea mal. Máximo 2 vueltas.
 4. `npm --prefix prototype run check`. Si una prueba falla, corrige el código, nunca la aserción. No cambies nombres accesibles (`aria-label`, textos de botones): hay pruebas E2E.
@@ -13,6 +13,7 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 
 ## Prohibido
 - Arrancar servidores (`npm run dev`, `preview`): la demo YA está en 5173. Crear scripts, pruebas o documentos. Tocar archivos que no estén en la lista «Archivos» del encargo (se descartan solos).
+- Abrir más de 4 imágenes en total: llenan tu contexto. No abras dos veces la misma ni los `.png` antiguos.
 - Preguntar o pedir permiso: nadie responde. Decide tú y acaba.
 - Leer archivos enteros de más de 250 líneas: usa Grep y Read con offset/limit.
 - Regla `vh` de clase global: oculta el elemento ENTERO. Solo en el `<span>` de la etiqueta, nunca en la fila.

@@ -1,5 +1,5 @@
 // Captura una vista y avisa de contraste, desbordes y separaciones. Uso: npm run capturas -- <vista> [movil|mini|pc] [tema] [claro|oscuro]
-// Guarda prototype/.capturas/<vista>-<tamaño>-<tema>-<modo>.png. Necesita la demo en http://localhost:5173.
+// Guarda prototype/.capturas/<vista>-<tamaño>-<tema>-<modo>.jpg. Necesita la demo en http://localhost:5173.
 import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 const [vista, tam = 'movil', tema = 'costa', modo = 'claro'] = process.argv.slice(2)
@@ -20,15 +20,15 @@ if (!(vista in V)) { console.error('Vistas:', Object.keys(V).join(' ')); process
 const acceso = vista === 'login' || vista === 'registro'
 const [width, height] = SIZE[tam]
 const b = await chromium.launch()
-const p = await (await b.newContext({ viewport: { width, height }, colorScheme: modo === 'oscuro' ? 'dark' : 'light', serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage()
+const p = await (await b.newContext({ viewport: { width, height }, deviceScaleFactor: tam === 'pc' ? 0.7 : 1, colorScheme: modo === 'oscuro' ? 'dark' : 'light', serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage()
 p.on('pageerror', (e) => console.log('ERROR JS:', e.message))
 await p.addInitScript(([t, s, a]) => { localStorage.setItem('aspecto', `${t}|${s}`); if (!a) localStorage.setItem('sesion', JSON.stringify({ accountId: 'a1a1a1a1-0000-0000-0000-000000000001', name: 'Ana', email: 'prueba@ejemplo.es', method: 'password', since: '2026-11-11T08:00:00.000Z' })) }, [tema, SKIN[tema], acceso])
 await p.goto('http://localhost:5173/'); await p.waitForTimeout(900)
 if (V[vista]) await V[vista](p)
 await p.waitForTimeout(900)
 mkdirSync(new URL('../.capturas', import.meta.url), { recursive: true })
-const file = new URL(`../.capturas/${vista}-${tam}-${tema}-${modo}.png`, import.meta.url).pathname
-await p.screenshot({ path: decodeURIComponent(file) })
+const file = new URL(`../.capturas/${vista}-${tam}-${tema}-${modo}.jpg`, import.meta.url).pathname
+await p.screenshot({ path: decodeURIComponent(file), type: 'jpeg', quality: 60 })
 console.log('CAPTURA:', decodeURIComponent(file))
 console.log((await p.evaluate(() => {
   const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
