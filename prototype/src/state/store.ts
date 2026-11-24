@@ -26,6 +26,7 @@ import { canSeeEvent, type AudienceMember, type HouseholdRole } from '../core/au
 import { acceptOutcome, newSuggestion, respond } from '../core/suggestions'
 import { canConfirmSwap, occurrences, splitRoutine, type Occurrence, type Routine as RoutineRule, type RoutineException } from '../core/routines'
 import { buildRoutine, isFirstTurn, withException, type RepeatDraft } from '../core/repeat'
+import { singleFlight } from '../core/sync/singleFlight'
 
 const DEVICE_KEY = 'organizador-device-id'
 
@@ -393,9 +394,6 @@ export const addRecipePhoto = (recipe: Recipe, file: File) => run(async () => {
 export const photosOf = (s: AppState, recipeId: string) => s.attachments.filter((a) => a.recipeId === recipeId)
 
 /* ---------- Sincronización y diagnóstico ---------- */
-let inFlight: Promise<void> | null = null
-/** Una sola sincronización a la vez: la manual se une a la automática si ya está en marcha. */
-export const syncNow = (): Promise<void> => (inFlight ??= doSync().finally(() => { inFlight = null }))
 const doSync = () => run(async () => {
   await engine.syncNow(adapter, deviceId(), 8000)
   const result = await pullNow(adapter, deviceId(), SCOPE)
@@ -405,6 +403,9 @@ const doSync = () => run(async () => {
   if (http && result === 'ok') await uploadPendingPhotos(http, photoStore, SCOPE)
   if (ACTIVE && result === 'ok') await refreshMembers()
 })
+
+/** Una sola sincronización a la vez; la manual repite si quedó algo sin enviar. */
+export const syncNow = singleFlight(doSync, () => state.sync.pending > 0)
 
 const ROLE_TO_LOCAL = { admin: 'admin', adult: 'adulto', minor: 'menor' } as const
 /** Miembros del hogar real (CON-07), guardados en local para verlos sin red. */
