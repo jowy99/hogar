@@ -158,17 +158,17 @@ export function CompraScreen() {
           <div className="compra-count">
             <span className="count-num">{porComprar.length}</span>
             <span className="count-label">por comprar</span>
+            <button
+              type="button"
+              className={`toggle-aisle ${byAisle ? 'on' : ''}`}
+              onClick={() => setByAisle((v) => !v)}
+              aria-pressed={byAisle}
+              aria-label="Mostrar por pasillos"
+            >
+              <Icon name="list" />
+              <span>Pasillos</span>
+            </button>
           </div>
-          <button
-            type="button"
-            className={`toggle-aisle ${byAisle ? 'on' : ''}`}
-            onClick={() => setByAisle((v) => !v)}
-            aria-pressed={byAisle}
-            aria-label="Mostrar por pasillos"
-          >
-            <Icon name="list" />
-            <span>Pasillos</span>
-          </button>
           {total > 0 && (
             <div className="compra-progress" role="progressbar" aria-valuenow={comprados} aria-valuemin={0} aria-valuemax={total} aria-label={`${comprados} de ${total} comprados`}>
               <div className="compra-progress-fill" style={{ width: `${total > 0 ? (comprados / total) * 100 : 0}%` }} />

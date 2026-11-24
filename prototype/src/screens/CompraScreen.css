@@ -12,8 +12,8 @@
 .compra-count {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-1);
+  flex-wrap: wrap;
+  gap: var(--sp-4);
 }
 
 .compra-count .count-num {
@@ -104,7 +104,7 @@
 }
 
 .plan-notice-btn {
-  width: 100%;
+  align-self: flex-start;
   padding: var(--sp-2) var(--sp-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
