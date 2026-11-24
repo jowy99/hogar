@@ -96,6 +96,7 @@ function Home() {
       {look.skin === 'postal' && tab === 'hoy' && <Scene place={look.id as Place} tall />}
       <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
       <main className="content">
+        {!s.accessRevoked && !s.copyExpired && <button type="button" tabIndex={0} className="askbar" onClick={() => setAsking(true)}><AskMark /><span>Pide o apunta algo…</span><kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></button>}
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
         {s.accessRevoked || s.copyExpired ? (
           <LockedScreen reason={s.accessRevoked ? 'revoked' : 'expired'} online={s.sync.online} onRetry={() => void syncNow()} />

@@ -12,6 +12,8 @@
   :root:not([data-theme="light"]) .scene .foam{opacity:.2}:root:not([data-theme="light"]) .scene .snow{opacity:.35}
 }
 @media (min-width:900px){.scene{height:256px}.scene:not(.tall) > .sc{margin-top:-14px}.scene.tall{height:400px}}
+@media (min-width:900px){.shell > .scene.tall{left:232px;border-radius:0 0 0 32px}}
+@media (min-width:1200px){.shell > .scene.tall{left:264px}}
 @media (prefers-reduced-motion:no-preference){
   .scene .cloud{animation:sc-drift 70s ease-in-out infinite alternate}
   .scene .bob{animation:sc-bob 5s ease-in-out infinite alternate}

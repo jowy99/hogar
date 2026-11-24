@@ -7,8 +7,6 @@
   .content{padding-bottom:calc(var(--tab-h) + var(--sp-4))}
 }
 @media (min-width:900px){
-  .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh}
-  .shell > .side{display:flex;position:sticky;top:0;height:100dvh}
-  .content{width:100%;max-width:1160px;margin:0 auto;padding:var(--sp-2) var(--sp-10) var(--sp-12)}
+  .content{width:100%;box-sizing:border-box}
 }
 

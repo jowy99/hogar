@@ -1,35 +1,36 @@
 /* Composición y formas de cada estilo. Los colores vienen siempre de los tokens. */
 
-/* ── Común: barra superior en escritorio, en lugar de la barra lateral ── */
+/* ── Común: barra lateral en escritorio ── */
 .shell{position:relative}
 /* Sin z-index: un contexto de apilado propio dejaba el modo cocina por debajo de la navegación. */
 .content{position:relative}
 .group,.rcard,.meal4{border:0;box-shadow:none}
 .ghead{font-size:20px;font-weight:700;letter-spacing:-.02em;text-transform:none}
 .ghead::before{display:none}
-@media (min-width:900px){.mr-switch{display:none}
-.shell{display:block}
-  .shell > .side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;gap:var(--sp-4);padding:var(--sp-4) max(var(--sp-8),calc(50% - 548px));background:transparent;border:0;pointer-events:none}
-  .shell > .side > *{pointer-events:auto}
-  .side .sh{margin:0 auto 0 0;transition:opacity .15s}
-  .side[data-scrolled] .sh{opacity:0;visibility:hidden}
-  .side .sh .abrand{font-size:16px;font-weight:700}
-  .side nav{display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--gl-tint);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:var(--gl-sh),0 0 0 .5px var(--gl-edge),inset 0 1px 0 var(--gl-rim-b)}
-  .sitem{width:auto;border-radius:999px;padding:0 var(--sp-4);font-weight:600;color:var(--gl-ink);gap:var(--sp-2)}
-  .sitem:hover{background:var(--press)}
-  .sitem svg{color:inherit;width:19px;height:19px}
-  .sitem[aria-current="page"]{background:var(--gl-lens);color:var(--gl-on);box-shadow:none}
-  .sitem:focus-visible{outline-color:var(--gl-on)}
-  .side-foot{margin:0;padding:0}
-  .homecard{width:auto;max-width:220px;min-height:56px;padding:6px 16px 6px 6px;border-radius:999px;border:0;background:var(--gl-tint);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);color:var(--fg);box-shadow:var(--gl-sh),0 0 0 .5px var(--gl-edge),inset 0 1px 0 var(--gl-rim-b)}
-  .homecard .home-txt small{color:var(--gl-ink)}
-  .homecard .home-av{background:var(--accent);color:var(--accent-fg)}
-  .homecard.current{box-shadow:0 0 0 2.5px var(--accent)}
-  @media (prefers-reduced-transparency:reduce){.side nav,.homecard{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
-  .content{max-width:1160px;padding:0 var(--sp-8) var(--sp-12)}
-  @media (min-width:1600px){.content{max-width:1320px}.shell > .side{padding-inline:calc(50% - 628px)}}
-  .large{padding-top:var(--sp-4)}
+@media (min-width:900px){
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh}
+.shell > .side{position:sticky;top:0;z-index:6;display:flex;flex-direction:column;gap:var(--sp-3);height:100dvh;box-sizing:border-box;padding:var(--sp-5) var(--sp-3) var(--sp-4) var(--sp-4);background:transparent;border:0;overflow-y:auto}
+.side .sh{margin:0 var(--sp-2) var(--sp-2)}
+.side .sh .abrand{font-size:16px;font-weight:700;white-space:normal}
+.side nav{display:grid;gap:2px;padding:8px;border-radius:24px;background:var(--gl-tint);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:var(--gl-sh),0 0 0 .5px var(--gl-edge),inset 0 1px 0 var(--gl-rim-b)}
+.sitem{width:100%;min-height:46px;border-radius:16px;padding:0 var(--sp-4);gap:var(--sp-3);font-size:16px;font-weight:600;color:var(--gl-ink)}
+.sitem svg{color:inherit;width:20px;height:20px}
+.sitem:hover{background:var(--press)}
+.sitem[aria-current="page"]{background:var(--gl-lens);color:var(--gl-on);box-shadow:none}
+.sitem:focus-visible{outline-color:var(--gl-on)}
+.side-foot{margin-top:auto;padding:0}
+.homecard{width:100%;min-height:56px;padding:6px 14px 6px 6px;border:0;border-radius:999px;background:var(--gl-tint);color:var(--fg);box-shadow:var(--gl-sh),0 0 0 .5px var(--gl-edge)}
+.homecard .home-txt small{color:var(--gl-ink)}
+.homecard .home-av{background:var(--accent);color:var(--accent-fg)}
+.homecard.current{box-shadow:0 0 0 2.5px var(--accent)}
+.content{max-width:1440px;margin:0;padding:var(--sp-5) clamp(24px,3vw,56px) var(--sp-12) var(--sp-4)}
+.large{padding-top:var(--sp-4)}
 }
+
+@media (min-width:1200px){.shell{grid-template-columns:264px minmax(0,1fr)}}
+@media (prefers-reduced-transparency:reduce){.side nav,.homecard{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+@media (min-width:900px){.mr-switch{display:none}}
 .large h2,.td-title{font-family:var(--display);font-weight:var(--w-title);letter-spacing:var(--track-title)}
 .td-title{margin:2px 0 0;font-size:clamp(2.3rem,1.7rem + 2.4vw,3.5rem);line-height:1.04;text-wrap:balance}
 .eyebrow{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
