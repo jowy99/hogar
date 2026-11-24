@@ -29,6 +29,7 @@ interface MembershipRow {
 }
 
 import { registerPeople } from './people/routes.ts';
+import { registerCalendar } from './calendar/routes.ts';
 import { profileOf } from './people/store.ts';
 import type { Pusher } from './people/push.ts';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -157,7 +158,7 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
       await reply.status(403).send({ code: 'FORBIDDEN_ORIGIN' });
       return;
     }
-    if (request.url.startsWith('/auth/') || (allowTestIdentity && request.url.startsWith('/test/'))) return;
+    if (request.url.startsWith('/auth/') || request.method === 'GET' && request.url.startsWith('/calendar/') || (allowTestIdentity && request.url.startsWith('/test/'))) return;
 
     let accountId: string | undefined;
     const testHeader = request.headers['x-test-account'] as string | undefined;
@@ -185,6 +186,8 @@ export function buildApp({ db, minRetainedSeq = 0, corsOrigins, allowTestIdentit
   });
 
   registerPeople(app, { db, mailer: auth?.mailer, pusher, appUrl: auth?.appUrl ?? 'http://localhost:5173', allowTestIdentity });
+
+  registerCalendar(app, { db });
 
   const perAccount = Number(process.env.HOUSEHOLDS_PER_ACCOUNT ?? 3);
   registerHouseholds(app, {
