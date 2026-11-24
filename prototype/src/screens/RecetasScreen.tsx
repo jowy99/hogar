@@ -68,6 +68,7 @@ export function RecetasScreen() {
               {(Object.keys(FILTER_LABEL) as RecipeFilter[]).map((f) => <Chip key={f} label={FILTER_LABEL[f]} selected={filter === f} onToggle={() => setFilter(f)} />)}
             </ChipBar>
           </div>
+          <div className="group radd"><button type="button" tabIndex={0} className="ask-add" onClick={() => setCreating(true)}><i aria-hidden="true"><Icon name="plus" /></i>Añadir receta</button></div>
           <div className="rlist">
             {shown.map((recipe) => {
               const photos = photosOf(s, recipe.id)

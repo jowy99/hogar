@@ -33,22 +33,10 @@ export function weekDates(monday: string): string[] {
 
 /** Etiqueta de rango semanal en español */
 export function weekRangeLabel(monday: string): string {
-  const [monY, monM, monD] = monday.split('-').map(Number)
-  const sun = addDaysIso(monday, 6)
-  const [sunY, sunM, sunD] = sun.split('-').map(Number)
-
-  const meses = [
-    'enero','febrero','marzo','abril','mayo','junio',
-    'julio','agosto','septiembre','octubre','noviembre','diciembre',
-  ]
-
-  const monStr = monM === sunM && monY === sunY
-    ? `${monD} – ${sunD} de ${meses.at(monM - 1)}`
-    : monY === sunY
-      ? `${monD} de ${meses.at(monM - 1)} – ${sunD} de ${meses.at(sunM - 1)}`
-      : `${monD} de ${meses.at(monM - 1)} de ${monY} – ${sunD} de ${meses.at(sunM - 1)} de ${sunY}`
-
-  return monStr
+  const [, m1, d1] = monday.split('-').map(Number)
+  const [, m2, d2] = addDaysIso(monday, 6).split('-').map(Number)
+  const mes = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
+  return m1 === m2 ? `${d1} – ${d2} ${mes[m1 - 1]}` : `${d1} ${mes[m1 - 1]} – ${d2} ${mes[m2 - 1]}`
 }
 
 /** Días entre dos fechas (`b − a`) */

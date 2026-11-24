@@ -1,6 +1,11 @@
-.wnav{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-4) var(--gutter) 0;flex-wrap:wrap}
-.wnav-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;padding:0}
+/* Semana: fechas a la izquierda y flechas juntas a la derecha, siempre en una línea. */
+.wnav{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-4) var(--gutter) 0}
+.wnav-label{flex:1;min-width:0;font:700 20px/1.2 var(--display);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wnav-pair{display:flex;flex:none;border-radius:999px;background:var(--surface)}
+.wnav-btn{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--fg);display:grid;place-items:center;padding:0}
+.wnav-btn:active{background:var(--press)}
 .wnav-btn svg{width:18px;height:18px}
 .wnav .flip{transform:scaleX(-1)}
-.wnav-label{min-width:12ch;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
-.wnav-today{min-height:44px;padding:0 var(--sp-4);border-radius:999px;border:0;background:var(--tint-bg);color:var(--accent);font-weight:600}
+.wnav-today{flex:none;min-height:44px;padding:0 var(--sp-4);border:0;border-radius:999px;background:var(--tint-bg);color:var(--accent);font:600 16px var(--text)}
+@media (max-width:359px){.wnav-label{font-size:17px}.wnav-today{padding:0 12px}}
+@media (min-width:900px){.wnav{justify-content:flex-start;gap:var(--sp-3)}.wnav-label{flex:none}}

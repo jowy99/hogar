@@ -71,16 +71,16 @@ describe('weekDates', () => {
 })
 
 describe('weekRangeLabel', () => {
-  it('mismo mes: "9 – 15 de noviembre"', () => {
-    expect(weekRangeLabel('2026-11-09')).toBe('9 – 15 de noviembre')
+  it('mismo mes: "9 – 15 nov"', () => {
+    expect(weekRangeLabel('2026-11-09')).toBe('9 – 15 nov')
   })
 
-  it('mes distinto (mismo año): "30 de noviembre – 6 de diciembre"', () => {
-    expect(weekRangeLabel('2026-11-30')).toBe('30 de noviembre – 6 de diciembre')
+  it('mes distinto (mismo año): "30 nov – 6 dic"', () => {
+    expect(weekRangeLabel('2026-11-30')).toBe('30 nov – 6 dic')
   })
 
-  it('año distinto: "29 de diciembre de 2025 – 4 de enero de 2026"', () => {
-    expect(weekRangeLabel('2025-12-29')).toBe('29 de diciembre de 2025 – 4 de enero de 2026')
+  it('año distinto: "29 dic – 4 ene"', () => {
+    expect(weekRangeLabel('2025-12-29')).toBe('29 dic – 4 ene')
   })
 })
 

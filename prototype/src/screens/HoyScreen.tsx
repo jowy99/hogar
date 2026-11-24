@@ -35,8 +35,10 @@ export function HoyScreen() {
   const [sheet, setSheet] = useState(false)
   const [editing, setEditing] = useState<Task | undefined>()
   const [turn, setTurn] = useState<RoutineTurn | null>(null)
+  const [day, setDay] = useState(TODAY)
   const look = useLook()
   const canEdit = s.members.find((m) => m.id === ME)?.role !== 'menor'
+  const add = (d: string) => { setDay(d); setSheet(true) }
 
   const display = view === 'semana' ? undefined
     : look.skin === 'postal' ? greeting(readSession()?.name)
@@ -49,14 +51,14 @@ export function HoyScreen() {
           eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
           title={view === 'hoy' ? 'Hoy' : 'Semana'}
           display={display}
-          actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
+          actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => add(TODAY)} strong />}
         />
         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
       </div>
       <NoticesBanner />
-      {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} onAdd={canEdit ? () => setSheet(true) : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} />}
+      {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} onAdd={canEdit ? () => add(TODAY) : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} onAdd={canEdit ? add : undefined} />}
       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
-      <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
+      <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={day} />
     </div>
   )
 }
@@ -248,7 +250,7 @@ function Today({ s, onEdit, onTurn, onAdd }: { s: AppState; onEdit?: (t: Task) =
   )
 }
 
-function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; onTurn?: (t: RoutineTurn) => void }) {
+function Week({ s, onEdit, onTurn, onAdd }: { s: AppState; onEdit?: (t: Task) => void; onTurn?: (t: RoutineTurn) => void; onAdd?: (d: string) => void }) {
   const week = useWeek()
   const start = week.dates.includes(TODAY) ? TODAY : week.dates[0]
   const [picked, setPicked] = useState(start)
@@ -321,6 +323,7 @@ function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; 
               <header className="wk-col-head">
                 <span className="wk-col-day">{dayLabel(d)}</span>
                 {summary && <span className="wk-col-summary">{summary}</span>}
+                {onAdd && <button type="button" tabIndex={0} className="wk-add" aria-label={`Añadir tarea, ${dayLabel(d)}`} onClick={() => onAdd(d)}><Icon name="plus" /></button>}
               </header>
 
               {meals.length > 0 && (
