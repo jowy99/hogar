@@ -77,7 +77,7 @@ test('Tab recorre los botones principales (también en Safari/WebKit)', async ({
     })
     seen.add(label)
   }
-  for (const name of ['Añadir tarea con detalles', 'Semana']) expect([...seen]).toContain(name)
+  for (const name of ['Añadir tarea', 'Semana']) expect([...seen]).toContain(name)
   expect([...seen].some((l) => l.includes('Abrir ajustes'))).toBe(true)
   expect([...seen].some((l) => l.includes('Tareas'))).toBe(true)
 })

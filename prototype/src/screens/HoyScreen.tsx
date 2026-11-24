@@ -1,9 +1,9 @@
 import { useState, useRef, useCallback } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, QuickAdd, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav, useDragZone } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, QuickAction, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav, useDragZone } from '../ui'
 import { addDays, dayLabel, dueLabel, longDate, TODAY, WEEK } from '../state/dates'
 import { useWeek } from '../state/week'
-import { addTask, audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, routineTurns, updateEvent, updateTask, useStore, visibleEvents, type AppState, type RoutineTurn } from '../state/store'
+import { audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, routineTurns, updateEvent, updateTask, useStore, visibleEvents, type AppState, type RoutineTurn } from '../state/store'
 import { openRecipe } from '../state/recipeOrigin'
 import { describeAudience } from '../core/audience'
 import { NewTaskSheet } from './NewTaskSheet'
@@ -57,7 +57,7 @@ export function HoyScreen() {
       </div>
       <NoticesBanner />
       {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} />}
-      {canEdit && <QuickAdd placeholder="Añadir tarea para hoy" what="tarea" onAdd={(t) => { const title = t.trim(); if (title) void addTask({ title, date: TODAY, assigneeId: s.members.find((m) => m.id === ME)?.id ?? s.members[0]?.id ?? ME }); return title || null }} onDetails={() => setSheet(true)} />}
+      {canEdit && <QuickAction label="Añadir tarea" onClick={() => setSheet(true)} />}
       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
     </div>

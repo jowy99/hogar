@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, QuickAdd, SegmentedControl, useDragZone } from '../ui'
+import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, QuickAction, SegmentedControl, useDragZone } from '../ui'
 import './columns.css'
-import { addTask, ME, routineTurns, turnDone, updateTask, useStore, type RoutineTurn } from '../state/store'
+import { ME, routineTurns, turnDone, updateTask, useStore, type RoutineTurn } from '../state/store'
 import { NewTaskSheet } from './NewTaskSheet'
 import { addDays, TODAY } from '../state/dates'
 import { TaskRow } from './HoyScreen'
@@ -53,7 +53,7 @@ export function TareasScreen() {
         }
         actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
       />
-      {canEdit && view === 'pendientes' && <QuickAdd placeholder="Añadir tarea para hoy" what="tarea" onAdd={(t) => { const title = t.trim(); if (title) void addTask({ title, date: TODAY, assigneeId: s.members.find((m) => m.id === ME)?.id ?? s.members[0]?.id ?? ME }); return title || null }} onDetails={() => setSheet(true)} />}
+      {canEdit && view === 'pendientes' && <QuickAction label="Añadir tarea" onClick={() => setSheet(true)} />}
       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
       <SegmentedControl

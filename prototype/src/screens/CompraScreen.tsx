@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAdd, Sheet, TextButton, HeaderButton } from '../ui'
+import { EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAction, Sheet, TextButton, HeaderButton } from '../ui'
 import './columns.css'
 import { formatAmount } from '../core/amount'
 import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased, updateShoppingItem, updateShoppingItems } from '../state/store'
-import { parseItem } from '../core/quickAdd'
 import { aisleOf, groupByAisle } from '../core/aisles'
 import { sortShopping, reorder } from '../core/shoppingOrder'
 import { useDragZone } from '../ui/drag/useDragZone'
@@ -217,7 +216,7 @@ export function CompraScreen() {
       </div>
 
       <PlanSheet open={planOpen} plan={plan} onClose={() => setPlanOpen(false)} />
-      <QuickAdd placeholder="Añadir a la compra" what="artículo" onAdd={(t) => { const item = parseItem(t); if (item) void addShoppingItem(item); return item && item.name }} onDetails={() => setSheet(true)} />
+      <QuickAction label="Añadir artículo" onClick={() => setSheet(true)} />
       <NewItemSheet open={sheet} onClose={() => setSheet(false)} />
     </>
   )
