@@ -80,5 +80,13 @@ test('menú y recetas comparten pestaña y se alternan con el selector', async (
 })
 ```
 Comprueba con `npm --prefix prototype run check`.
+PISTA DEL DIRECTOR: casi todo está hecho y bien; NO rehagas nada. Falta solo: (1) `RecetasScreen.tsx` línea 54: quitar la propiedad `add={…}` de `LargeTitleHeader`; (2) paso 7, `e2e/offline.spec.ts` línea 15; (3) paso 8, crear `e2e/pedir.spec.ts` con el texto exacto. Después `npm --prefix prototype run check` y acaba.
+
+PISTA DEL DIRECTOR (2), corrige a la anterior: FALTA el paso 6. Se quitaron los botones «Añadir» de la cabecera y no se pusieron las filas, por eso fallan `offline` y `teclado`. Haz solo esto:
+- `HoyScreen.tsx`: `function Today({ s, onEdit, onTurn }` pasa a `function Today({ s, onEdit, onTurn, onAdd }` con `onAdd?: () => void` en su tipo; en `<Today …/>` añade `onAdd={canEdit ? () => setSheet(true) : undefined}`. Justo después de `<GroupedSection header="Tareas de hoy"…>` (primer hijo): `{onAdd && <button type="button" tabIndex={0} className="ask-add" onClick={onAdd}><i aria-hidden="true"><Icon name="plus" /></i>Añadir tarea</button>}`. En la rama sin tareas, justo antes de `<EmptyState text="Nada pendiente para hoy." />`: `{onAdd && <div className="group"><button …igual…>Añadir tarea</button></div>}`. Añade `Icon` al import de `../ui` si falta.
+- `TareasScreen.tsx`: primer hijo de `<GroupedSection key={member.id} …>`: `{canEdit && member.id === ME && <button type="button" tabIndex={0} className="ask-add" onClick={() => setSheet(true)}><i aria-hidden="true"><Icon name="plus" /></i>Añadir tarea</button>}` (añade `Icon` al import).
+- `CompraScreen.tsx`: primer hijo del `GroupedSection header="Por comprar"` y, por pasillos, del primer grupo (índice 0 del map): el mismo botón con «Añadir artículo».
+- `App.tsx`, atajo: la condición de salida es `if (document.querySelector('.sheet.open, .cook')) return` (mira el documento, no el foco), y va después de comprobar la tecla.
+
 Tu respuesta final es un mensaje de 4 líneas (no lo escribas en ningún archivo) y la última debe ser exactamente:
 ESTADO: HECHO
