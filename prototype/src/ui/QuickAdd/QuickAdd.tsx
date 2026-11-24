@@ -43,5 +43,5 @@ export function QuickAdd({ placeholder, what, onAdd, onDetails }: {
 
 /** Acción única en el mismo sitio, para pantallas donde no se escribe (Menú, Recetas). */
 export function QuickAction({ label, onClick }: { label: string; onClick: () => void }) {
-  return <div className="qadd qadd-one"><button tabIndex={0} type="button" className="qadd-full" onClick={onClick}><Icon name="plus" />{label}</button></div>
+  return <div className="qadd qadd-one"><button tabIndex={0} type="button" className="qadd-full" aria-label={label} onClick={onClick}><Icon name="plus" /></button></div>
 }

@@ -60,11 +60,14 @@ export function RecetasScreen() {
         <>
           <div className="rsearch">
             <label className="vh" htmlFor="rq">Buscar recetas</label>
+            <Icon name="search" className="rsearch-ic" />
             <input id="rq" type="search" placeholder="Buscar por nombre o ingrediente" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" enterKeyHint="search" />
           </div>
-          <ChipBar label="Filtrar recetas">
-            {(Object.keys(FILTER_LABEL) as RecipeFilter[]).map((f) => <Chip key={f} label={FILTER_LABEL[f]} selected={filter === f} onToggle={() => setFilter(f)} />)}
-          </ChipBar>
+          <div className="rfilters">
+            <ChipBar label="Filtrar recetas">
+              {(Object.keys(FILTER_LABEL) as RecipeFilter[]).map((f) => <Chip key={f} label={FILTER_LABEL[f]} selected={filter === f} onToggle={() => setFilter(f)} />)}
+            </ChipBar>
+          </div>
           <div className="rlist">
             {shown.map((recipe) => {
               const photos = photosOf(s, recipe.id)
