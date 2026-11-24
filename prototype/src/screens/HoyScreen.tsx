@@ -277,7 +277,7 @@ function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; 
 
   const scrollToDay = useCallback((d: string) => {
     const el = dayRefs.current.get(d)
-    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [])
 
   return (
