@@ -54,7 +54,7 @@
   :root[data-skin="revista"] .td-meals{grid-template-columns:1fr}
   :root[data-skin="revista"] .td-comida .td-meal-b{display:grid;justify-items:start;gap:2px;text-align:left;width:100%}
   :root[data-skin="revista"] .td-comida .td-meal-b .td-name{width:100%}
-  :root[data-skin="revista"] .td-cena .td-meal-b small{justify-self:center}
+  :root[data-skin="revista"] .td-cena .td-meal-b small{justify-self:start}
 }
 
 /* Postal */
@@ -77,7 +77,7 @@
 :root[data-skin="mosaico"] .td-meal-b{justify-items:start;text-align:left;position:static}
 :root[data-skin="mosaico"] .td-meal-b .td-name{font-size:24px;font-weight:750;letter-spacing:-.03em;line-height:1.03;max-width:6.5em;position:relative;z-index:1}
 :root[data-skin="mosaico"] .td-cena .td-meal-b .td-name{font-size:30px}
-@media (max-width:379px){:root[data-skin="mosaico"] .td-cena .td-meal-b .td-name{font-size:24px;max-width:5em}}
+@media (max-width:379px){:root[data-skin="mosaico"] .td-cena .td-meal-b .td-name{font-size:24px;max-width:5em}:root[data-skin="mosaico"] .td-cena .td-dish{width:150px;right:-40px;bottom:-40px}:root[data-skin="mosaico"] .td-cena .td-meal-b small{z-index:1}}
 :root[data-skin="mosaico"] .td-meal-b::after{content:"";position:absolute;inset:0;border-radius:inherit}
 :root[data-skin="mosaico"] .td-meal-b small{color:var(--ink);font-weight:550;position:relative}
 :root[data-skin="mosaico"] .td-dish{position:absolute;width:210px;right:-34px;bottom:-44px;margin:0}
@@ -137,6 +137,8 @@
   :is(:root[data-skin="mosaico"],:root[data-skin="revista"]) .td-cena .plate{animation:td-serve .7s cubic-bezier(.2,.7,.2,1) both}
 }
 @keyframes td-serve{from{rotate:-24deg;opacity:0}}
+
+@media (max-width:359px){:root[data-skin="revista"] .td-cena .td-h{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:var(--sp-3) 0 0}}
 
 /* Semana: tira de días (móvil) y una tarjeta por día. En ancho, tantas columnas iguales como quepan sin apretar. */
 .wk-bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--sp-1);padding:var(--sp-2) var(--gutter) var(--sp-4)}
