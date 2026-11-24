@@ -9,7 +9,7 @@ const go = (h) => (p) => p.evaluate((x) => { location.hash = x }, h)
 const click = (p, name) => p.getByRole('button', { name }).filter({ visible: true }).first().click()
 const V = {
   login: null, registro: async (p) => click(p, 'Crea tu cuenta'),
-  'menu-hoy': async (p) => { await go('hoy')(p); await p.waitForTimeout(500); await p.locator('.td-week').scrollIntoViewIfNeeded() },
+  'menu-hoy': async (p) => { await go('hoy')(p); await p.waitForTimeout(500); await p.locator('.td-week').evaluate((e) => e.scrollIntoView({ block: 'start' })) },
   hoy: go('hoy'), semana: async (p) => { await go('hoy')(p); await click(p, 'Semana') },
   tareas: go('tareas'), 'nueva-tarea': async (p) => { await go('tareas')(p); await p.waitForTimeout(400); await click(p, /^Añadir( tarea( con detalles)?)?$/) },
   menu: go('menu'), plantillas: async (p) => { await go('menu')(p); await p.waitForTimeout(400); await click(p, 'Plantillas') }, proponer: async (p) => { await go('menu')(p); await p.waitForTimeout(400); await click(p, /Proponer/) },
