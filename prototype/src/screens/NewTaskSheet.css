@@ -271,3 +271,8 @@
     transition: none;
   }
 }
+
+/* Campos del mismo alto, fondo y relleno; 20 px entre grupos. */
+.nt-title-input{box-sizing:border-box;padding-inline:16px;border-radius:var(--radius-sm)}
+.nt-time-dur{margin-top:20px}
+.nt-field input[type="time"]{background:var(--surface);min-height:52px}
