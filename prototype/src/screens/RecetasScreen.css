@@ -90,5 +90,5 @@
 }
 
 @media(max-width:767px){
-  body:has(.rdetail) .content > .bactions{bottom:calc(66px + env(safe-area-inset-bottom,0px));margin:0;box-shadow:0 -6px 16px -8px var(--sh);padding-bottom:12px}
+  body:has(.rdetail) .content > .bactions{bottom:var(--tab-h);margin:0;box-shadow:0 -6px 16px -8px var(--sh);padding-bottom:12px}
 }

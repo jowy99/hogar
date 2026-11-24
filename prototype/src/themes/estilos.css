@@ -40,7 +40,7 @@
   .tab4 button[aria-current="page"]{color:#fff}
   .tab4 button[aria-current="page"] svg{background:var(--nav-on);color:var(--nav-ink)}
   .tab4 button:focus-visible{outline-color:var(--nav-on);outline-offset:-2px;border-radius:12px}
-  .content{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+  .content{padding-bottom:calc(var(--tab-h) + var(--sp-12))}
   /* Acciones de pantalla: botones bajo el título, no texto suelto en la cabecera. */
   .ios-nav .acts .hbtn{display:none}
   .large-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--sp-2);margin-top:var(--sp-3)}
