@@ -4,3 +4,5 @@
 .sheet-open .qadd-one{visibility:hidden}
 @media (max-width:899px){.content:has(.qadd-one){padding-bottom:calc(var(--tab-h) + 84px)}}
 @media (min-width:900px){.qadd-one{display:none}}
+@media (max-width:899px) and (min-height:481px){:root.tab-min .qadd-one{translate:0 calc(64px + var(--sp-4) - 4px)}}
+@media (prefers-reduced-motion:no-preference){.qadd-one{transition:translate .42s var(--gl-spring)}}
