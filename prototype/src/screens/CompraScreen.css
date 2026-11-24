@@ -238,5 +238,5 @@
 }
 
 /* Artículos añadidos sin cerrar la hoja */
-.ni-added{min-height:1.4em;margin:var(--sp-3) var(--sp-8) 0;color:var(--ok);overflow-wrap:anywhere}
+.ni-added{min-height:1.4em;margin:var(--sp-3) var(--sp-4) 0;color:var(--ok);overflow-wrap:anywhere}
 

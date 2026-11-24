@@ -5,7 +5,7 @@
 .ing-unit{grid-area:unit}
 .ing-row .icon-btn{grid-area:del;align-self:center}
 .ing-handle{grid-area:handle}
-.ing-row .ing-qty,.ing-row .ing-unit{padding-block:6px;background:var(--fill);border-radius:8px;padding-inline:10px;min-height:44px;box-sizing:border-box}
+.ing-row .ing-qty,.ing-row .ing-unit{background:var(--surface);border:1.5px solid var(--control);border-radius:var(--radius-sm);padding-block:6px;padding-inline:10px;min-height:48px;box-sizing:border-box}
 .ing-row:not(:last-child)::after,.step-row:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--sep)}
 .ing-row input,.ing-row select,.step-row textarea{border:0;background:none;font:inherit;font-size:max(1rem,17px);color:var(--fg);padding:12px 0;min-width:0}
 .ing-row :is(input,select):focus-visible,.step-row textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}

@@ -5,7 +5,7 @@
 .grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:6px auto 0;flex:none}
 
 /* Cabecera: título izquierda, botón cerrar derecha */
-.sheet-h{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0;padding:12px 16px 8px;flex:none}
+.sheet-h{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--sp-3);padding:12px 16px 8px;flex:none}
 .sheet-h h3{margin:0;font-family:var(--display);font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh-close{width:44px;height:44px;border:0;background:var(--surface);border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;flex:none;color:var(--fg)}
 .sh-close svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;line-height:1}
@@ -19,7 +19,7 @@
 
 /* Pie fijo de confirmar */
 .sheet-footer{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
-.sheet-btn{width:calc(100% - 32px);min-height:52px;border:0;background:var(--accent);color:var(--accent-fg);font:inherit;font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);margin:0 auto}
+.sheet-btn{width:100%;min-height:52px;border:0;background:var(--accent);color:var(--accent-fg);font:inherit;font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);margin:0}
 
 /* FormRow: etiqueta arriba, control abajo */
 .frow{display:flex;flex-direction:column;gap:8px;padding:0 16px;box-sizing:border-box;min-width:0;max-width:100%}
@@ -27,12 +27,24 @@
 .frow input:not([type="checkbox"]),.frow select,.frow textarea{min-height:52px;background:var(--surface);border:1.5px solid var(--control);border-radius:var(--radius-sm);font:inherit;font-size:max(1rem,17px);color:var(--fg);padding:14px 16px;outline:none}
 .frow :is(input,textarea)::placeholder{color:var(--muted)}
 .frow input:focus-visible,.frow select:focus-visible{box-shadow:inset 0 0 0 2px var(--accent);outline:2px solid transparent}
-.frow select{max-width:65%;text-overflow:ellipsis}
-.frow select,.frow input[type="time"],.frow input[type="date"],.frow input[type="number"]{background:var(--fill);font-size:16px;padding:6px 10px;min-height:52px;width:auto;text-align:right}
-/* WebKit da a los campos numéricos un ancho propio enorme que no encoge: a 320 px se salían de la fila. */
-.frow input[type="number"]{width:6em}
-.frow input[type="checkbox"]{width:22px;height:22px;margin:0;flex:none}
-.frow input:is([inputmode="numeric"],[inputmode="decimal"]){text-align:right}
+/* Dentro de una hoja los campos van al mismo margen que el título. */
+.sheet .group .frow{padding:0}
+.frow select,.frow input:is([type="time"],[type="date"],[type="number"]){width:100%;max-width:100%;min-width:0;text-align:left;box-sizing:border-box}
+.frow select{appearance:none;-webkit-appearance:none;padding-right:48px;text-overflow:ellipsis}
+.frow:has(> select){position:relative}
+.frow:has(> select)::after{content:"";position:absolute;right:20px;bottom:24px;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;rotate:45deg;pointer-events:none}
+/* Casilla como interruptor, a la derecha de su texto. */
+.frow:has(> input[type="checkbox"]){flex-direction:row;align-items:center;justify-content:space-between;gap:var(--sp-4);min-height:52px}
+.group > .frow:has(> input[type="checkbox"]){padding-inline:16px}
+.sheet .group > .frow:has(> input[type="checkbox"]){padding-inline:0}
+.frow:has(> input[type="checkbox"]) > span{font-size:17px;color:var(--fg)}
+.frow.frow.frow > input[type="checkbox"]{appearance:none;-webkit-appearance:none;position:relative;flex:none;inline-size:52px;min-block-size:0;block-size:32px;width:52px;height:32px;margin:0;border-radius:999px;background:var(--control);cursor:pointer;transition:background-color .2s}
+.frow.frow.frow > input[type="checkbox"]::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0/.3);transition:translate .2s cubic-bezier(.32,.72,0,1)}
+.frow.frow.frow > input[type="checkbox"]:checked{background:var(--accent)}
+.frow.frow.frow > input[type="checkbox"]:checked::after{translate:20px 0;background:var(--accent-fg)}
+.frow.frow.frow > input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.frow.frow.frow > input[type="checkbox"],.frow.frow.frow > input[type="checkbox"]::after{transition:none}}
+@media (forced-colors:active){.frow.frow.frow > input[type="checkbox"]{border:1px solid ButtonText}.frow.frow.frow > input[type="checkbox"]::after{background:ButtonText}}
 
 /* Oculto visualmente pero accesible para lectores de pantalla */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
