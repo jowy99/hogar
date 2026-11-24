@@ -89,7 +89,7 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
   const hasGaps = result.gaps.length > 0
 
   return (
-    <Sheet open={open} title="Proponer semana" onCancel={cancelar} onConfirm={n === 0 && hasGaps && !allowRepeat ? () => setAllowRepeat(true) : aplicar} confirmLabel={busy ? 'Añadiendo…' : n > 0 ? `Añadir ${n}` : hasGaps && !allowRepeat ? 'Permitir repetir platos' : 'Cerrar'}>
+    <Sheet open={open} title="Proponer semana" onCancel={cancelar} onConfirm={n === 0 && hasGaps && !allowRepeat ? () => setAllowRepeat(true) : aplicar} confirmLabel={busy ? 'Añadiendo…' : n > 0 ? `Añadir ${n}` : hasGaps && !allowRepeat ? 'Completar repitiendo platos' : 'Cerrar'}>
       <p className="hint">Sale de tu recetario, en este dispositivo y sin gastar cupo: evita alérgenos de la casa y no repite platos. No cambia las comidas que ya tienes.</p>
       <ChipBar label="Opciones"><Chip label="Permitir repetir platos" selected={allowRepeat} onToggle={() => setAllowRepeat((v) => !v)} /></ChipBar>
       {hasProposals && (
