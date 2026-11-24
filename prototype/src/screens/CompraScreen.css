@@ -48,6 +48,7 @@
 
 .toggle-aisle.on {
   background: var(--tint-bg);
+  color: var(--accent);
 }
 
 .toggle-aisle svg {
@@ -77,6 +78,7 @@
   padding: var(--sp-4);
   margin-bottom: var(--sp-4);
   border: 0;
+  border-radius: var(--radius);
   background: var(--surface);
   font-size: 0.875rem;
   line-height: 1.4;
