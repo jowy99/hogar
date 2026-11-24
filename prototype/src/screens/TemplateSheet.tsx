@@ -101,12 +101,6 @@ export function TemplateSheet({ open, onClose }: { open: boolean; onClose: () =>
             <div className="tpl-empty">
               <Plate kind="otro" className="rart-sm" />
               <p>Guarda una semana con comidas para crear tu primera plantilla.</p>
-              <button type="button" onClick={handleSave}>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path d="M8 3v10M3 8h10" />
-                </svg>
-                Guardar esta semana
-              </button>
             </div>
           ) : (
             list.map((t) => {
