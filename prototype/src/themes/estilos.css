@@ -32,14 +32,8 @@
 .td-title{margin:2px 0 0;font-size:clamp(2.3rem,1.7rem + 2.4vw,3.5rem);line-height:1.04;text-wrap:balance}
 .eyebrow{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}
 
-/* ── Barra de pestañas en móvil: anclada, opaca y con su propio color; nada asoma por debajo ── */
+/* ── Móvil ── */
 @media (max-width:899px){
-  .tab4{background:var(--nav);border-top:1px solid rgb(255 255 255/.1);box-shadow:0 -10px 30px -6px rgb(0 0 0/.35);padding-top:4px}
-  .tab4 button{color:var(--nav-mu);gap:3px;padding:6px 0 7px}
-  .tab4 button svg{box-sizing:content-box;padding:4px 16px;border-radius:999px}
-  .tab4 button[aria-current="page"]{color:#fff}
-  .tab4 button[aria-current="page"] svg{background:var(--nav-on);color:var(--nav-ink)}
-  .tab4 button:focus-visible{outline-color:var(--nav-on);outline-offset:-2px;border-radius:12px}
   .content{padding-bottom:calc(var(--tab-h) + var(--sp-12))}
   /* Acciones de pantalla: botones bajo el título, no texto suelto en la cabecera. */
   .ios-nav .acts .hbtn{display:none}

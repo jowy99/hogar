@@ -90,5 +90,6 @@
 }
 
 @media(max-width:767px){
-  body:has(.rdetail) .content > .bactions{bottom:var(--tab-h);margin:0;box-shadow:0 -6px 16px -8px var(--sh);padding-bottom:12px}
+  body:has(.rdetail) .content > .bactions{bottom:calc(var(--tab-h) + var(--sp-3));z-index:4;margin:0;padding:0 var(--gutter);background:none;border:0;box-shadow:none}
+  body:has(.rdetail) .content > .bactions .bact{box-shadow:0 10px 24px -10px var(--sh)}
 }

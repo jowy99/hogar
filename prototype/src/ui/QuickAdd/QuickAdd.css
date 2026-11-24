@@ -1,4 +1,4 @@
-.qadd-one{position:fixed;right:16px;left:auto;bottom:calc(var(--tab-h) + var(--sp-4));z-index:3;padding:0;background:none;border:0;box-shadow:none;display:block}
+.qadd-one{position:fixed;right:16px;left:auto;bottom:calc(var(--tab-h) + var(--sp-4));z-index:4;padding:0;background:none;border:0;box-shadow:none;display:block}
 .qadd-one .qadd-full{width:56px;height:56px;padding:0;background:var(--accent);color:var(--accent-fg);border-radius:999px;border:0;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 18px -6px var(--sh)}
 .qadd-one .qadd-full svg{width:26px;height:26px;stroke-width:2}
 .sheet-open .qadd-one{visibility:hidden}
