@@ -6,6 +6,7 @@
 .ing-row .icon-btn{grid-area:del;align-self:center}
 .ing-handle{grid-area:handle}
 .ing-row .ing-qty,.ing-row .ing-unit{background:var(--surface);border:1.5px solid var(--control);border-radius:var(--radius-sm);padding-block:6px;padding-inline:10px;min-height:48px;box-sizing:border-box}
+.ing-row .ing-unit{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(-45deg,transparent 50%,var(--muted) 50%);background-size:6px 6px;background-position:right 17px center,right 11px center;background-repeat:no-repeat}
 .ing-row:not(:last-child)::after,.step-row:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;background:var(--sep)}
 .ing-row input,.ing-row select,.step-row textarea{border:0;background:none;font:inherit;font-size:max(1rem,17px);color:var(--fg);padding:12px 0;min-width:0}
 .ing-row :is(input,select):focus-visible,.step-row textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -18,11 +19,11 @@
 .step-row .icon-btn{margin-top:4px}
 .sheet-body > .tbtn{margin:8px 24px 0}
 
-.rc-pick{border:0;margin:var(--sp-4) var(--gutter) 0;padding:0;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.rc-pick legend{padding:0 0 4px;font-size:14px;color:var(--muted)}
+.rc-pick{border:0;margin:var(--sp-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:0;min-width:0}
+.rc-pick legend{padding:0 0 4px;font-size:14px;color:var(--muted);justify-self:start}
 .rc-item{position:relative;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
 .rc-item input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.rc-dot{width:30px;height:30px;border-radius:50%}
+.rc-dot{width:30px;height:30px;border-radius:50%;max-width:100%}
 .rc-auto{background:linear-gradient(135deg,var(--c-menu) 50%,var(--surface) 50%);box-shadow:inset 0 0 0 2px var(--c-menu)}
 .rc-item:has(:checked) .rc-dot{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--fg)}
 .rc-item:has(:focus-visible) .rc-dot{outline:2px solid var(--accent);outline-offset:7px}
