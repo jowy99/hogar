@@ -125,5 +125,7 @@ export function registerCalendar(app: FastifyInstance, deps: { db: Db; now?: () 
    h. Un evento borrado (`deleted=true`) y otro de hace más de 90 días no salen.
    i. Tras 30 direcciones inexistentes desde la misma IP, la siguiente da 429 con `retry-after`.
 
+PISTA DEL DIRECTOR (causa de los 9 fallos): `POST /households` devuelve `{ household: { id, name }, role }`, no el hogar suelto. En la prueba, usa `const householdId = JSON.parse(hh.body).household.id` en todos los casos. Quien lo crea ya es admin: borra los INSERT de su membresía y los ayudantes `createHousehold` y `addMember`. Para Leo basta un INSERT en `memberships (account_id, household_id, role)` con su `id` de `signUp`. Los identificadores de `entities` deben ser UUID distintos en cada caso (`crypto.randomUUID()`). Las fechas: usa una calculada desde hoy, no fija.
+
 Tu respuesta final es un mensaje de 4 líneas (no lo escribas en ningún archivo) y la última debe ser exactamente:
 ESTADO: HECHO
