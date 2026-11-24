@@ -52,7 +52,9 @@
 /* Revista (tema azafran): platos apilados a 320 px y botón pulsado en --fg. */
 @media (max-width: 359px){
   :root[data-skin="revista"] .td-meals{grid-template-columns:1fr}
-  :root[data-skin="revista"] .td-meal .td-meal-b .td-name{text-align:center;width:100%}
+  :root[data-skin="revista"] .td-comida .td-meal-b{display:grid;justify-items:start;gap:2px;text-align:left;width:100%}
+  :root[data-skin="revista"] .td-comida .td-meal-b .td-name{width:100%}
+  :root[data-skin="revista"] .td-cena .td-meal-b small{justify-self:center}
 }
 
 /* Postal */
@@ -73,6 +75,9 @@
 :root[data-skin="mosaico"] .td-cena{grid-column:1/-1;order:-1}
 :root[data-skin="mosaico"] .td-h{color:var(--ink);font-size:15px;font-weight:650}
 :root[data-skin="mosaico"] .td-meal-b{justify-items:start;text-align:left;position:static}
+:root[data-skin="mosaico"] .td-meal-b .td-name{font-size:24px;font-weight:750;letter-spacing:-.03em;line-height:1.03;max-width:6.5em;position:relative;z-index:1}
+:root[data-skin="mosaico"] .td-cena .td-meal-b .td-name{font-size:30px}
+@media (max-width:379px){:root[data-skin="mosaico"] .td-cena .td-meal-b .td-name{font-size:24px;max-width:5em}}
 :root[data-skin="mosaico"] .td-meal-b::after{content:"";position:absolute;inset:0;border-radius:inherit}
 :root[data-skin="mosaico"] .td-meal-b small{color:var(--ink);font-weight:550;position:relative}
 :root[data-skin="mosaico"] .td-dish{position:absolute;width:210px;right:-34px;bottom:-44px;margin:0}
@@ -84,7 +89,7 @@
   :root[data-skin="mosaico"] :is(.td-meals,.td-rest){display:contents}
   :root[data-skin="mosaico"] .td-grid .gsec:not(.gsec + .gsec){margin-top:0}
   :root[data-skin="mosaico"] .td-cena{grid-column:1/3;grid-row:1/3;min-height:430px}
-  :root[data-skin="mosaico"] .td-cena .td-name{font-size:54px}
+  :root[data-skin="mosaico"] .td-cena .td-meal-b .td-name{font-size:54px}
   :root[data-skin="mosaico"] .td-cena .td-dish{width:min(400px,80%);right:-40px;bottom:-70px}
   :root[data-skin="mosaico"] .td-comida{grid-column:3/5;grid-row:1;min-height:200px}
   :root[data-skin="mosaico"] .td-comida .td-dish{width:200px;right:-30px;bottom:-44px}
