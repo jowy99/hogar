@@ -125,3 +125,6 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Menores:** ya solo podían marcar sus tareas (`onlyDoneChanged`, P-07).
 - **Conocido:** quien sale del hogar y vuelve recupera su enlace de calendario anterior; `danger` sobre `fill` en Océano oscuro (4,38) necesita `temas.mjs`.
 - **Siguiente:** respuestas a `reviews/estudio-mejoras-2026-11-24.md` §5; F3; E3, E4, N6; repaso de Hoy.
+- **Noche del 24, dirección «Aire» (aprobada por el usuario: paisaje solo en Hoy, nueve acentos sobre la misma base, una tipografía, Apple oculto en el acceso):** N7 barra compacta, H1 y H1B hojas, C2 formulario de artículo, K4 y K4B botones de marca, A1 a A4 color y apariencia, P2 y P2B Semana y Proponer semana. El patrón de color (tokens y Hoy) lo hizo el director en una copia y se integró como parche; `RecipeEditorSheet.css` (`b3951ca`), una línea directa.
+- **Pruebas:** E2E 182/182; con servidor, 25 de 26: `agenda.spec.ts` falla a veces en WebKit dentro del conjunto y pasó 3 de 3 sola. Contraste mínimo de la barra 4,63 (9 temas, claro y oscuro, Chromium y WebKit).
+- **Pendiente:** visto bueno de Hoy; después Tareas, Menú (texto pequeño en escritorio), Compra y Recetas (E3). Prueba intermitente de agenda. Botón + sobre el contenido. `ui.sh` y el estado `stash@{0}` (copia de E6, ya confirmado) se pueden limpiar.

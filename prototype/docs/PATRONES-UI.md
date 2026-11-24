@@ -1,8 +1,20 @@
-# Patrones de interfaz · v4 (23-11-2026)
+# Patrones de interfaz · v5 «Aire» (24-11-2026)
+
+**Vigente** (aprobada por el usuario). Lo de v4 y v3 vale solo donde no choque con esto.
+- **Color:** base neutra común (`scripts/temas.mjs`); cada tema pone un acento y, si es Postal, el paisaje, solo en Hoy. El color fuerte queda para los platos y la acción principal. Sin cuadraditos de sección, sin color por área, sin tarjetas de colores.
+- **Tarjetas:** `--surface` sobre `--bg`, sin borde ni sombra, radio 24. **Cabeceras de sección:** 20 px, negrita.
+- **Botones:** uno principal relleno por pantalla, en píldora; secundarios en `--surface` o `--tint-bg` con texto de acento; rojo solo para borrar. Apple en negro y Google en blanco (`ui/BrandButton`).
+- **Navegación:** cápsula de cristal (`TabBar.css`, tokens `--gl-*`), también en escritorio. Al bajar se compacta de 64 a 54 px sin esconder pestañas. Altura en `--tab-h`.
+- **Hojas:** un solo eje de 16 px; selectores con flecha propia; casillas como interruptor.
+- **Tipografía:** Onest. Títulos con remates, opcionales en Apariencia (`data-type="serif"`).
+- Nombres `hero`, `ink` y `c1`-`c5`: neutros por compatibilidad; se retiran al repasar cada pantalla.
+
+---
+
+# v4 (23-11-2026)
 
 **Vigente:** nueve temas en tres estilos. Lo que sigue en «v3» vale para componentes y jerarquía; los colores, la tipografía, la navegación y los radios los fija cada tema.
 - Colores: nunca a mano. `scripts/temas.mjs` genera `src/themes/temas.css` y falla si un par no cumple AA. Cada estilo se ajusta en `src/themes/estilos.css`.
-- Navegación: anclada, opaca y con su propio color (`--nav`, `--nav-mu`, `--nav-on`). Nada asoma por debajo.
 - Acciones de pantalla en móvil: botones bajo el título o barra de añadir rápido (`QuickAdd`). Nunca texto suelto en la cabecera.
 - Arrastrar: `useDragZone`, siempre con alternativa sin arrastrar. Táctil: solo con asidero.
 - Botones: `tabIndex={0}`, porque Safari los salta con Tab.

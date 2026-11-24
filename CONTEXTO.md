@@ -53,7 +53,7 @@ Aplicación para preparar la semana de una casa: tareas y turnos, agenda con pri
 | REQ-19 a 22 | Menú automático, súper, cocina, reparto | Hechos [D] | — |
 | REQ-23 Plantillas | Guardar y aplicar semanas | Solo en el dispositivo [D] | Guardarlas en el servidor |
 
-Pestañas de la app: Hoy, Tareas, Menú, Compra y Recetas [C]. Aspecto: nueve temas en tres estilos (Postal, Mosaico, Revista), claro y oscuro [D].
+Pestañas de la app: Hoy, Tareas, Menú, Compra y Recetas [C]. Aspecto: dirección «Aire», base neutra con nueve acentos, claro y oscuro; paisaje solo en Hoy [C].
 
 ### Técnica y salida a producción
 

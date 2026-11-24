@@ -29,7 +29,7 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 - Colores: solo variables (`--bg --surface --fg --muted --accent --accent-fg --tint-bg --line --sep --fill --control --warn --danger --ok --c-*`). Prohibido `#hex`, `rgb()` y `white`. Así funciona en los 9 temas, claro y oscuro.
 - Una acción principal por pantalla, rellena (`--accent`). Las demás con borde o `--fill`. Nunca texto suelto como botón.
 - Jerarquía: título grande, dato importante en negrita, detalle en `--muted` 14 px. Nada de «Etiqueta: valor».
-- Elementos fijos abajo: fondo opaco, sombra corta hacia arriba y separados del contenido; nada se transparenta ni queda cortado detrás.
+- Elementos fijos abajo: la navegación es de cristal (no la cambies); el resto, fondo opaco y separado del contenido. Nada tapa texto.
 - Iconos de `ui/Icon` con 20-24 px. Platos con `<Plate kind>`. Sin emojis.
 - Objetivos de 44 px. Foco visible. `prefers-reduced-motion`.
 - El CSS es global: busca la clase con grep antes de crearla y usa un prefijo.
