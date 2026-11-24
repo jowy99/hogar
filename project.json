@@ -175,6 +175,54 @@
         "AC-18"
       ],
       "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-19",
+      "mandatory": true,
+      "acceptance": [
+        "AC-19"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-20",
+      "mandatory": true,
+      "acceptance": [
+        "AC-20"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-21",
+      "mandatory": true,
+      "acceptance": [
+        "AC-21"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-22",
+      "mandatory": true,
+      "acceptance": [
+        "AC-22"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-23",
+      "mandatory": true,
+      "acceptance": [
+        "AC-23"
+      ],
+      "source": "SPEC.md"
+    },
+    {
+      "id": "REQ-24",
+      "mandatory": true,
+      "acceptance": [
+        "AC-24"
+      ],
+      "source": "SPEC.md"
     }
   ],
   "acceptance": [
@@ -284,6 +332,42 @@
       "id": "AC-18",
       "requirement": "REQ-18",
       "method": "Instalar por enlace en los cuatro destinos. Probar actualización y reinicio en modo avión en iPhone real.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-19",
+      "requirement": "REQ-19",
+      "method": "Ver SPEC.md.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-20",
+      "requirement": "REQ-20",
+      "method": "Ver SPEC.md.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-21",
+      "requirement": "REQ-21",
+      "method": "Ver SPEC.md.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-22",
+      "requirement": "REQ-22",
+      "method": "Ver SPEC.md.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-23",
+      "requirement": "REQ-23",
+      "method": "Ver SPEC.md.",
+      "source": "SPEC.md"
+    },
+    {
+      "id": "AC-24",
+      "requirement": "REQ-24",
+      "method": "Ver SPEC.md.",
       "source": "SPEC.md"
     }
   ],

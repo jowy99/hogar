@@ -58,6 +58,12 @@ Los cambios quedan guardados al cerrar la app y se sincronizan al recuperar red 
 - **Menú y compra.** Alternar plan publicado y propuestas. Resumir el cambio de receta o raciones antes de recalcular la compra. Dar acceso rápido a marcar, desmarcar o revisar existencias.
 - **Estados comunes.** Mostrar vacío, carga, error recuperable, cambios locales y conflicto con acciones concretas. Usar texto además del color. Probar lector de pantalla, foco, navegación por teclado y tamaños de letra ampliados.
 
+### Decisiones de IA (24-11-2026)
+
+- **Confirmado.** La IA entra en la primera beta: solo adultos y con cupo por hogar. Primero apuntar cosas y proponer el menú; después, importar recetas. Sin nombre ni personaje.
+- **Confirmado.** Un único botón sirve para pedir y para apuntar. No se muestra IA que no funcione: hasta conectar un proveedor, el texto lo interpreta el dispositivo.
+- **Pendiente.** Proveedor, precio y cupo (`Q-15`, `Q-17`). Las alergias no se envían al proveedor salvo decisión expresa. Los menores, fuera hasta la revisión legal (`Q-08`).
+
 ## Requisitos y aceptación
 
 | Requisito | Resultado | Aceptación propuesta |
@@ -90,5 +96,6 @@ Los cambios quedan guardados al cerrar la app y se sincronizan al recuperar red 
 | `REQ-21` | Modo cocina. | `AC-21` Una receta se abre a pantalla completa, paso a paso, con letra grande, raciones escaladas y temporizadores detectados en el texto («20 min»). Funciona sin red. |
 | `REQ-22` | Reparto justo de tareas. | `AC-22` Un panel muestra los minutos asignados y completados por persona en la semana, con texto además del color, y respeta la audiencia de cada tarea. |
 | `REQ-23` | Plantillas de semana. | `AC-23` Guardar el menú de una semana como plantilla y aplicarla a otra crea comidas nuevas sin tocar las existentes salvo confirmación. |
+| `REQ-24` | Pedir o apuntar con lenguaje natural (aprobado el 24-11-2026). | `AC-24` «Falta leche, el jueves cenamos tortilla y que Leo pasee al perro mañana» propone tres cosas editables. Nada se guarda sin confirmar. Sin conexión o sin cupo, el dispositivo interpreta lo sencillo y siguen los accesos a mano. Un hueco de menú ocupado avisa. Un menor solo puede añadir a la compra. |
 
 España está confirmado como mercado inicial. El alta y el tratamiento de datos reales siguen pendientes. Ver preguntas en [ARCHITECTURE.md](ARCHITECTURE.md). Los casos de menores se ensayan con perfiles ficticios hasta resolver el flujo.
