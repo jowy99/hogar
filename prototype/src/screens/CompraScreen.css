@@ -237,6 +237,6 @@
   margin-left: auto;
 }
 
-/* ── NewItemSheet: added items hint ─────────────── */
-.ni-added{min-height:1.4em;margin:var(--sp-3) 0 0;color:var(--ok);overflow-wrap:anywhere}
+/* Artículos añadidos sin cerrar la hoja */
+.ni-added{min-height:1.4em;margin:var(--sp-3) var(--sp-8) 0;color:var(--ok);overflow-wrap:anywhere}
 
