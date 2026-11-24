@@ -2,7 +2,9 @@
 .cfeed p{margin:0;line-height:1.45;text-wrap:pretty}
 .cfeed .cfeed-mu{color:var(--muted);font-size:14px}
 .cfeed-btn{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 var(--sp-5);border:0;border-radius:999px;background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--line);font:600 16px var(--text);text-decoration:none;text-align:center}
-.cfeed-btn.strong{background:var(--accent);color:var(--accent-fg);box-shadow:none}
 .cfeed-btn.danger{color:var(--danger)}
 .cfeed-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.cfeed-url{padding:var(--sp-3);border-radius:var(--radius-sm);background:var(--fill);font-size:13px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.cfeed-link{display:flex;align-items:center;gap:8px;padding:var(--sp-3);border-radius:var(--radius-sm);background:var(--fill);font-size:13px}
+.cfeed-link code{flex:1;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.cfeed-link button{border:0;background:none;cursor:pointer;font:600 14px var(--text);color:var(--accent);padding:4px 8px;border-radius:6px;white-space:nowrap}
+.cfeed-link button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

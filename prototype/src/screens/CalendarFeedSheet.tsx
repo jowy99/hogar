@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { calendarLinks, reachable } from '../core/calendarLinks'
 import type { HouseholdApi } from '../state/householdApi'
-import { Sheet } from '../ui'
+import { Sheet, BrandLogo, brandClass } from '../ui'
 import './CalendarFeedSheet.css'
 
 /** Enlace privado para ver la agenda de casa en Google Calendar o Apple Calendario (CON-09). */
@@ -47,24 +47,24 @@ export function CalendarFeedSheet({ open, api, householdId, base, onClose }: { o
   }
 
   return (
-    <Sheet open={open} title="Calendario en Google y Apple" onCancel={close} onConfirm={active === null || links ? undefined : () => void create()} confirmLabel={busy ? 'Creando…' : active ? 'Crear otro enlace' : 'Crear enlace'}>
+    <Sheet open={open} title="Tu calendario" onCancel={close} onConfirm={active === null || links ? undefined : () => void create()} confirmLabel={busy ? 'Creando…' : active ? 'Crear otro enlace' : 'Crear enlace'}>
       <div className="cfeed">
         <p>Verás los eventos de casa en tu calendario, también los tuyos de «Solo yo». Se cambian aquí; allí solo se leen.</p>
         {active === null && !error && <p className="cfeed-mu" aria-busy="true">Comprobando…</p>}
         {links && (
           <>
-            <a className="cfeed-btn strong" href={links.apple}>Añadir a Apple Calendario</a>
-            <a className="cfeed-btn" href={links.google} target="_blank" rel="noreferrer">Añadir a Google Calendar</a>
-            <button type="button" tabIndex={0} className="cfeed-btn" onClick={() => void copy()}>Copiar enlace</button>
-            <code className="cfeed-url">{links.https}</code>
+            <a className={brandClass('apple')} href={links.apple}><BrandLogo brand="apple" />Añadir a Apple Calendario</a>
+            <a className={brandClass('google')} href={links.google} target="_blank" rel="noreferrer"><BrandLogo brand="google" />Añadir a Google Calendar</a>
+            <div className="cfeed-link"><code>{links.https}</code><button type="button" tabIndex={0} aria-label="Copiar enlace" onClick={() => void copy()}>Copiar</button></div>
             {!reachable(links.https) && <p className="cfeed-mu">Este servidor es de pruebas: Google no puede leerlo hasta que la app esté publicada.</p>}
           </>
         )}
         {active && !links && <p>Tienes un enlace activo. Por seguridad no se puede volver a ver: si creas otro, el anterior deja de funcionar.</p>}
-        <p className="cfeed-mu">Es un enlace secreto: quien lo tenga verá esos eventos. Google puede tardar alrededor de un día en mostrar los cambios. Lo que ya hayan descargado no se borra al desactivarlo.</p>
+        <p className="cfeed-mu">Es secreto: quien lo tenga verá estos eventos. Google puede tardar alrededor de un día en actualizarse.</p>
+        {active && <p className="cfeed-mu">Si lo desactivas, lo que ya se haya descargado no se borra.</p>}
         {active && <button type="button" tabIndex={0} className="cfeed-btn danger" disabled={busy} onClick={() => void remove()}>Desactivar enlace</button>}
         {error && <p className="hint form-error" role="alert">{error}</p>}
-        <p className="vh" role="status">{said}</p>
+        <p className="cfeed-mu" role="status">{said}</p>
       </div>
     </Sheet>
   )
