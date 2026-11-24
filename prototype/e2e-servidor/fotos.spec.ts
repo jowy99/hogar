@@ -36,7 +36,7 @@ test('foto de receta: se guarda sin red en el dispositivo, se sube en dos pasos 
   // Sin red: la foto se guarda en el dispositivo.
   await page.context().setOffline(true)
   await page.locator('input[type="file"]').setInputFiles({ name: 'plato.png', mimeType: 'image/png', buffer: PNG })
-  await expect(page.locator('.gallery .photo')).toBeVisible()
+  await expect(page.locator('.gallery .rphoto')).toBeVisible()
   await expect(page.getByRole('img', { name: 'Pendiente de enviar' })).toHaveCount(1)
 
   // Con red: se sincroniza y la foto queda disponible.
@@ -44,7 +44,7 @@ test('foto de receta: se guarda sin red en el dispositivo, se sube en dos pasos 
   await page.goto('/#ajustes/datos')
   await page.getByText('Sincronizar ahora').click()
   await page.goto(`/#recetas/${recipeId}`)
-  await expect(page.locator('.gallery .photo')).toHaveCount(1)
+  await expect(page.locator('.gallery .rphoto')).toHaveCount(1)
   await expect(page.getByRole('img', { name: 'Pendiente de enviar' })).toHaveCount(0)
 
   // El servidor la tiene: Leo (miembro) la descarga como JPEG; Carla (otro hogar) no.
