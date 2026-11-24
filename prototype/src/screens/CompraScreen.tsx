@@ -154,62 +154,66 @@ export function CompraScreen() {
       />
 
       <div className="compra-body">
-        <div className="compra-summary">
-          <div className="compra-count">
-            <span className="count-num">{porComprar.length}</span>
-            <span className="count-label">por comprar</span>
-            <button
-              type="button"
-              className={`toggle-aisle ${byAisle ? 'on' : ''}`}
-              onClick={() => setByAisle((v) => !v)}
-              aria-pressed={byAisle}
-              aria-label="Mostrar por pasillos"
-            >
-              <Icon name="list" />
-              <span>Pasillos</span>
-            </button>
+        <div className="compra-side">
+          <div className="compra-summary">
+            <div className="compra-count">
+              <span className="count-num">{porComprar.length}</span>
+              <span className="count-label">por comprar</span>
+              <button
+                type="button"
+                className={`toggle-aisle ${byAisle ? 'on' : ''}`}
+                onClick={() => setByAisle((v) => !v)}
+                aria-pressed={byAisle}
+                aria-label="Mostrar por pasillos"
+              >
+                <Icon name="list" />
+                <span>Pasillos</span>
+              </button>
+            </div>
+            {total > 0 && (
+              <div className="compra-progress" role="progressbar" aria-valuenow={comprados} aria-valuemin={0} aria-valuemax={total} aria-label={`${comprados} de ${total} comprados`}>
+                <div className="compra-progress-fill" style={{ width: `${total > 0 ? (comprados / total) * 100 : 0}%` }} />
+              </div>
+            )}
           </div>
-          {total > 0 && (
-            <div className="compra-progress" role="progressbar" aria-valuenow={comprados} aria-valuemin={0} aria-valuemax={total} aria-label={`${comprados} de ${total} comprados`}>
-              <div className="compra-progress-fill" style={{ width: `${total > 0 ? (comprados / total) * 100 : 0}%` }} />
+
+          {planChanges > 0 && (
+            <div className="plan-notice" role="note">
+              <Icon name="fork" className="plan-notice-icon" aria-hidden="true" />
+              <span>{planSummary(plan)}</span>
+              <button type="button" className="plan-notice-btn" onClick={() => setPlanOpen(true)}>Revisar la compra prevista</button>
             </div>
           )}
         </div>
 
-        {planChanges > 0 && (
-          <div className="plan-notice" role="note">
-            <Icon name="fork" className="plan-notice-icon" aria-hidden="true" />
-            <span>{planSummary(plan)}</span>
-            <button type="button" className="plan-notice-btn" onClick={() => setPlanOpen(true)}>Revisar la compra prevista</button>
-          </div>
-        )}
+        <div className="compra-main">
+          {porComprar.length > 0 && (
+            <>
+              {byAisle && 'wakeLock' in navigator && (
+                <p className="hint" role="status">La pantalla se mantiene encendida mientras compras.</p>
+              )}
+              {byAisle
+                ? <div className="cols" ref={zone}>{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra" drop={`aisle:${g.aisle}`} accept="item">{g.items.map((item) => itemRow(item, porComprar.indexOf(item)))}</GroupedSection>)}</div>
+                : <div className="compra-list" ref={zone}><GroupedSection header="Por comprar" area="compra">{porComprar.map((item, i) => itemRow(item, i))}</GroupedSection></div>}
+            </>
+          )}
+          {porComprar.length === 0 && (
+            <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />
+          )}
 
-        {porComprar.length > 0 && (
-          <>
-            {byAisle && 'wakeLock' in navigator && (
-              <p className="hint" role="status">La pantalla se mantiene encendida mientras compras.</p>
-            )}
-            {byAisle
-              ? <div className="cols" ref={zone}>{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra" drop={`aisle:${g.aisle}`} accept="item">{g.items.map((item) => itemRow(item, porComprar.indexOf(item)))}</GroupedSection>)}</div>
-              : <div className="compra-list" ref={zone}><GroupedSection header="Por comprar" area="compra">{porComprar.map((item, i) => itemRow(item, i))}</GroupedSection></div>}
-          </>
-        )}
-        {porComprar.length === 0 && (
-          <EmptyState text="No queda nada por comprar." action={<TextButton onClick={() => setSheet(true)}>Añadir artículo</TextButton>} />
-        )}
-
-        {comprado.length > 0 && (
-          <TextButton onClick={() => setShowPurchased((v) => !v)}>
-            {showPurchased ? `Ocultar comprado (${comprado.length})` : `Mostrar comprado (${comprado.length})`}
-          </TextButton>
-        )}
-        {showPurchased && comprado.length > 0 && (
-          <div className="compra-list">
-            <GroupedSection header="Comprado" area="compra">
-              {comprado.map(itemRow)}
-            </GroupedSection>
-          </div>
-        )}
+          {comprado.length > 0 && (
+            <TextButton onClick={() => setShowPurchased((v) => !v)}>
+              {showPurchased ? `Ocultar comprado (${comprado.length})` : `Mostrar comprado (${comprado.length})`}
+            </TextButton>
+          )}
+          {showPurchased && comprado.length > 0 && (
+            <div className="compra-list">
+              <GroupedSection header="Comprado" area="compra">
+                {comprado.map(itemRow)}
+              </GroupedSection>
+            </div>
+          )}
+        </div>
       </div>
 
       <PlanSheet open={planOpen} plan={plan} onClose={() => setPlanOpen(false)} />

@@ -123,9 +123,13 @@
 }
 
 /* ── Body ───────────────────────────────────────── */
-.compra-body {
-  padding: var(--sp-4);
-  margin-top: var(--sp-4);
+.compra-body{display:grid;gap:var(--sp-6);padding:0 var(--gutter) var(--sp-6);margin-top:var(--sp-4)}
+.compra-side,.compra-main{--gutter:0px;min-width:0}
+.compra-side{display:grid;gap:var(--sp-3);align-content:start}
+@media (min-width:900px){
+  .compra-body{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+  .compra-main{grid-column:1;grid-row:1}
+  .compra-side{grid-column:2;grid-row:1}
 }
 
 /* ── List rows ──────────────────────────────────── */
@@ -203,10 +207,6 @@
   font-size: 0.8rem;
 }
 
-.sub {
-  color: var(--muted);
-}
-
 /* ── Purchased section ──────────────────────────── */
 .compra-list .grouped-section-header {
   font-size: 1rem;
@@ -215,34 +215,25 @@
   padding: var(--sp-3) var(--sp-4) var(--sp-1);
 }
 
-/* ── Aisle columns ──────────────────────────────── */
-.cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--sp-4);
-}
-
 /* ── Hint ───────────────────────────────────────── */
-.hint {
+.compra-body .hint {
   margin: var(--sp-2) var(--sp-4);
   font-size: 0.8rem;
   color: var(--muted);
 }
 
-.form-error {
-  color: var(--danger);
+/* ── Step 5: strip side margins inside compra-body ─ */
+.compra-body .gsec > .ghead {
+  margin-left: 0;
+  margin-right: 0;
+}
+.compra-body .group {
+  margin-left: 0;
+  margin-right: 0;
 }
 
-/* ── Desktop: two-column layout ─────────────────── */
-@media (min-width: 900px) {
-  .compra-body {
-    display: grid;
-    grid-template-columns: 1fr 320px;
-    gap: var(--sp-6);
-    align-items: start;
-  }
-
-  .compra-list {
-    max-width: none;
-  }
+/* ── Step 6: push "Pasillos" to the right edge ──── */
+.toggle-aisle {
+  margin-left: auto;
 }
+
