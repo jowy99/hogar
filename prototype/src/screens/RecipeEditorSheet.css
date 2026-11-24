@@ -19,7 +19,7 @@
 .step-row .icon-btn{margin-top:4px}
 .sheet-body > .tbtn{margin:8px 24px 0}
 
-.rc-pick{border:0;margin:var(--sp-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;gap:0;min-width:0}
+.rc-pick{border:0;margin:var(--sp-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));justify-items:center;gap:0;min-width:0}
 .rc-pick legend{padding:0 0 4px;font-size:14px;color:var(--muted);justify-self:start}
 .rc-item{position:relative;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
 .rc-item input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
