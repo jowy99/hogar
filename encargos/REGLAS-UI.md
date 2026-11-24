@@ -14,6 +14,7 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 ## Prohibido
 - Arrancar servidores (`npm run dev`, `preview`): la demo YA está en 5173. Crear scripts, pruebas o documentos, también `docs/PROGRESO.md` aunque lo pida `CLAUDE.md`: lo escribe el director. Tocar archivos que no estén en la lista «Archivos» del encargo (se descartan solos).
 - Abrir más de 4 imágenes en total: llenan tu contexto. No abras dos veces la misma ni los `.png` antiguos.
+- Usar git: los commits los hace el director.
 - Preguntar o pedir permiso: nadie responde. Decide tú y acaba.
 - Leer archivos enteros de más de 250 líneas: usa Grep y Read con offset/limit.
 - Regla `vh` de clase global: oculta el elemento ENTERO. Solo en el `<span>` de la etiqueta, nunca en la fila.
