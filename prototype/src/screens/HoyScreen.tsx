@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, QuickAction, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav, useDragZone } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav, useDragZone } from '../ui'
 import { addDays, dayLabel, dueLabel, longDate, TODAY, WEEK } from '../state/dates'
 import { useWeek } from '../state/week'
 import { audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, routineTurns, updateEvent, updateTask, useStore, visibleEvents, type AppState, type RoutineTurn } from '../state/store'
@@ -38,11 +38,9 @@ export function HoyScreen() {
   const look = useLook()
   const canEdit = s.members.find((m) => m.id === ME)?.role !== 'menor'
 
-  const dinner = s.meals.find((m) => m.date === TODAY && m.slot === 'cena')
   const display = view === 'semana' ? undefined
     : look.skin === 'postal' ? greeting(readSession()?.name)
-    : look.skin === 'mosaico' ? dayLabel(TODAY).split(' ')[0]
-    : dinner ? `Hoy se cena ${dinner.title.charAt(0).toLocaleLowerCase('es-ES')}${dinner.title.slice(1)}` : 'Hoy no hay cena elegida'
+    : dayLabel(TODAY).split(' ')[0]
 
   return (
     <div className={cx('hoy', view === 'hoy' && 'is-today')}>
@@ -51,13 +49,13 @@ export function HoyScreen() {
           eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
           title={view === 'hoy' ? 'Hoy' : 'Semana'}
           display={display}
+          add={canEdit ? { label: 'Añadir tarea', onClick: () => setSheet(true) } : undefined}
           actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
         />
         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
       </div>
       <NoticesBanner />
       {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} />}
-      {canEdit && <QuickAction label="Añadir tarea" onClick={() => setSheet(true)} />}
       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
     </div>

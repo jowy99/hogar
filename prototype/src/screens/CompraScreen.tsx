@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Product, QuickAction, Sheet, TextButton, HeaderButton, Icon } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Product, Sheet, TextButton, HeaderButton, Icon } from '../ui'
 import './columns.css'
 import { formatAmount } from '../core/amount'
 import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased, updateShoppingItem, updateShoppingItems } from '../state/store'
@@ -148,6 +148,7 @@ export function CompraScreen() {
     <>
       <LargeTitleHeader
         title="Compra"
+        add={{ label: 'Añadir artículo', onClick: () => setSheet(true) }}
         actions={<>
           <HeaderButton label="Desde el menú" hidden={{ before: 'Actualizar' }} onClick={() => setPlanOpen(true)} />
           <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} strong />
@@ -218,7 +219,6 @@ export function CompraScreen() {
       </div>
 
       <PlanSheet open={planOpen} plan={plan} onClose={() => setPlanOpen(false)} />
-      <QuickAction label="Añadir artículo" onClick={() => setSheet(true)} />
       <NewItemSheet open={sheet} onClose={() => setSheet(false)} />
     </>
   )
