@@ -257,7 +257,7 @@ function PlanSheet({ open, plan, onClose }: { open: boolean; plan: ReturnType<ty
   )
 }
 
-function NewItemSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function NewItemSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState('')
   const [qty, setQty] = useState('1')
   const [unit, setUnit] = useState<Unit>('ud')
