@@ -517,7 +517,7 @@ test('CON-08: rechazar solicitud → 204, estado rejected, aviso y household nul
   // solicitud queda rejected
   const myReqs = await call(app2, s.cookie, 'GET', '/me/join-requests')
   const reqsBody = JSON.parse(myReqs.body).requests
-  const req = reqsBody.find((r: { status: string }) => r.id === rid)
+  const req = reqsBody.find((r: { id: string; status: string }) => r.id === rid)
   assert.equal(req.status, 'rejected')
 
   // recibe aviso request_rejected
