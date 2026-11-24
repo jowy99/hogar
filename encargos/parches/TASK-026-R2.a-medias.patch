@@ -1,0 +1,211 @@
+diff --git a/prototype/e2e/actualizacion.spec.ts b/prototype/e2e/actualizacion.spec.ts
+index e995cce..5f11d1a 100644
+--- a/prototype/e2e/actualizacion.spec.ts
++++ b/prototype/e2e/actualizacion.spec.ts
+@@ -18,7 +18,7 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
+   const pendingRow = page.locator('.row', { hasText: 'Cambios sin enviar' }).locator('.sub')
+   await expect(pendingRow).toHaveText('1')
+   await page.goto('/#ajustes/acerca')
+-  const oldVersion = await page.locator('.row', { hasText: 'Versión' }).locator('.sub').textContent()
++  const oldVersion = await page.locator('meta[name="app-version"]').getAttribute('content')
+ 
+   // Se publica una versión nueva en la misma URL
+   await new Promise((r) => setTimeout(r, 1100)) // la versión lleva la hora al segundo
+@@ -37,11 +37,11 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
+ 
+   // Versión nueva y la cola intacta
+   // El service worker nuevo toma el control y recarga; según el navegador tarda un poco más
+-  const version = page.locator('.row', { hasText: 'Versión' }).locator('.sub')
++  const version = page.locator('meta[name="app-version"]')
+   await expect.poll(async () => {
+     try {
+       await page.goto('/#ajustes/acerca')
+-      const text = await version.textContent({ timeout: 3_000 })
++      const text = await version.getAttribute('content', { timeout: 3_000 })
+       return !!text && text !== oldVersion
+     } catch {
+       return false // la recarga del service worker puede cortar la navegación; se reintenta
+diff --git a/prototype/src/pwa.ts b/prototype/src/pwa.ts
+index 01bdaed..b093168 100644
+--- a/prototype/src/pwa.ts
++++ b/prototype/src/pwa.ts
+@@ -64,4 +64,6 @@ export async function storageInfo(): Promise<StorageInfo> {
+   return info
+ }
+ 
+-export const APP_VERSION: string = __APP_VERSION__
++const [version = '', build = '', builtAt = ''] = (document.querySelector('meta[name="app-version"]')?.getAttribute('content') ?? '').split('|')
++/** Versión instalada: la lleva el propio documento, así cambia con cada publicación. */
++export const APP_VERSION = { version, build, builtAt }
+diff --git a/prototype/src/screens/AjustesScreen.css b/prototype/src/screens/AjustesScreen.css
+index 8481378..6bc5515 100644
+--- a/prototype/src/screens/AjustesScreen.css
++++ b/prototype/src/screens/AjustesScreen.css
+@@ -20,3 +20,9 @@
+   /* El índice ya está a la vista: no hace falta volver. */
+   .content:has(.aj) .ios-top{display:none}
+ }
++.about{display:grid;justify-items:center;gap:4px;padding:var(--sp-6) var(--gutter) var(--sp-2);text-align:center}
++.about img{border-radius:23px;margin-bottom:var(--sp-3)}
++.about h3{margin:0;font:700 22px/1.2 var(--display);letter-spacing:-.02em}
++.about p{margin:0;color:var(--muted)}
++.about-btn{min-height:50px;margin-top:var(--sp-4);padding:0 var(--sp-8);border:0;border-radius:999px;background:var(--accent);color:var(--accent-fg);font:650 17px var(--text)}
++.about-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+diff --git a/prototype/src/screens/AjustesScreen.tsx b/prototype/src/screens/AjustesScreen.tsx
+index 1345b17..ee9cc74 100644
+--- a/prototype/src/screens/AjustesScreen.tsx
++++ b/prototype/src/screens/AjustesScreen.tsx
+@@ -140,10 +140,19 @@ export function AjustesScreen() {
+         )
+       case 'acerca':
+         return (
+-          <GroupedSection header="App" area="ajustes">
+-            <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
+-            {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
++          <>
++          <div className="about">
++            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width={96} height={96} />
++            <h3>Organizador del hogar</h3>
++            <p>{update ? 'Hay una versión nueva' : 'No hay actualizaciones pendientes'}</p>
++            {update && <button type="button" tabIndex={0} className="about-btn" onClick={() => void updateNow()}>Actualizar</button>}
++          </div>
++          <GroupedSection header="Detalles" area="ajustes">
++            <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION.version}</span>} />
++            <ListRow title="Compilación" trailing={<span className="sub">{APP_VERSION.build}</span>} />
++            <ListRow title="Fecha" trailing={<span className="sub">{APP_VERSION.builtAt ? new Date(APP_VERSION.builtAt).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Desconocida'}</span>} />
+           </GroupedSection>
++          </>
+         )
+       default:
+         return null
+@@ -153,8 +162,9 @@ export function AjustesScreen() {
+   return (
+     <>
+       <LargeTitleHeader
+-        eyebrow={HOUSEHOLD.name}
++        eyebrow={section ? undefined : HOUSEHOLD.name}
+         title={section ? SECTION_META[section].title : 'Ajustes'}
++        inline={!!section}
+         leading={section && <HeaderButton label="Ajustes" hidden={{ before: 'Volver a' }} onClick={() => { location.hash = 'ajustes' }} back />}
+       />
+ 
+diff --git a/prototype/src/ui/HeaderButton/HeaderButton.css b/prototype/src/ui/HeaderButton/HeaderButton.css
+index 1707e2e..eb109ba 100644
+--- a/prototype/src/ui/HeaderButton/HeaderButton.css
++++ b/prototype/src/ui/HeaderButton/HeaderButton.css
+@@ -2,7 +2,9 @@
+ .hbtn.strong{font-weight:600}
+ .hbtn:hover{background:var(--press)}
+ .hbtn:active{opacity:.55}
+-.hbtn.back{margin-left:-8px;padding-left:2px}
++.hbtn.back{display:grid;place-items:center;width:44px;height:44px;margin-left:-4px;padding:0;border-radius:50%;background:var(--gl-tint);color:var(--fg);box-shadow:var(--gl-sh),0 0 0 .5px var(--gl-edge),inset 0 1px 0 var(--gl-rim-b)}
++.hbtn.back .hbtn-chev{margin-right:2px}
++@media (prefers-reduced-transparency:reduce){.hbtn.back{background:var(--surface)}}
+ .hbtn-chev{width:20px;height:20px;transform:scaleX(-1);stroke-width:2.4}
+ .hbtn{white-space:nowrap}
+ /* Escritorio: las acciones de cabecera pasan a píldora (principal rellena, secundaria con borde). */
+diff --git a/prototype/src/ui/HeaderButton/HeaderButton.tsx b/prototype/src/ui/HeaderButton/HeaderButton.tsx
+index f6b1ed2..65bb7e5 100644
+--- a/prototype/src/ui/HeaderButton/HeaderButton.tsx
++++ b/prototype/src/ui/HeaderButton/HeaderButton.tsx
+@@ -11,8 +11,7 @@ export function HeaderButton({ label, hidden, onClick, back, strong }: { label:
+   return (
+     <button type="button" tabIndex={0} className={cx('hbtn', back && 'back', strong && 'strong')} onClick={onClick}>
+       {back && <Icon name="chev" className="hbtn-chev" />}
+-      {hidden?.before && <span className="vh">{hidden.before} </span>}
+-      {label}
++      {back ? <span className="vh">{label}</span> : label}
+       {hidden?.after && <span className="vh"> {hidden.after}</span>}
+     </button>
+   )
+diff --git a/prototype/src/ui/LargeTitleHeader/LargeTitleHeader.css b/prototype/src/ui/LargeTitleHeader/LargeTitleHeader.css
+index 0018c78..755109a 100644
+--- a/prototype/src/ui/LargeTitleHeader/LargeTitleHeader.css
++++ b/prototype/src/ui/LargeTitleHeader/LargeTitleHeader.css
+@@ -21,3 +21,6 @@
+   .large-text{min-width:0}
+   .large-acts{display:flex;gap:var(--sp-2);align-items:center;flex:none;padding-bottom:var(--sp-1)}
+ }
++/* Pantalla interior: título centrado en la barra, como en iOS. */
++.ios-top.inline .ctitle{opacity:1}
++@media (max-width:899px){.ios-top.inline + .large{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}}
+diff --git a/prototype/src/ui/LargeTitleHeader/LargeTitleHeader.tsx b/prototype/src/ui/LargeTitleHeader/LargeTitleHeader.tsx
+index 1c3f803..8f06a71 100644
+--- a/prototype/src/ui/LargeTitleHeader/LargeTitleHeader.tsx
++++ b/prototype/src/ui/LargeTitleHeader/LargeTitleHeader.tsx
+@@ -4,7 +4,7 @@ import { HomeButton } from '../HomeButton/HomeButton'
+ import './LargeTitleHeader.css'
+ 
+ /** `display`: titular que se ve en lugar del título; el título sigue siendo el encabezado para quien usa lector de pantalla. */
+-export function LargeTitleHeader({ eyebrow, title, display, subtitle, actions, leading }: { eyebrow?: string; title: string; display?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; leading?: ReactNode }) {
++export function LargeTitleHeader({ eyebrow, title, display, subtitle, actions, leading, inline }: { eyebrow?: string; title: string; display?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; leading?: ReactNode; inline?: boolean }) {
+   const [scrolled, setScrolled] = useState(false)
+   useEffect(() => {
+     const on = () => setScrolled(window.scrollY > 40)
+@@ -14,8 +14,8 @@ export function LargeTitleHeader({ eyebrow, title, display, subtitle, actions, l
+   }, [])
+   return (
+     <>
+-      <div className={cx('ios-top', scrolled && 'scrolled')}>
+-        <div className="ios-nav"><span className="lead">{leading}</span><span className="ctitle" aria-hidden="true">{title}</span><span className="acts">{actions}<HomeButton /></span></div>
++      <div className={cx('ios-top', scrolled && 'scrolled', inline && 'inline')}>
++        <div className="ios-nav"><span className="lead">{leading}</span><span className="ctitle" aria-hidden="true">{title}</span><span className="acts">{actions}{!leading && <HomeButton />}</span></div>
+       </div>
+       <header className="large">
+         <div className="large-text">
+diff --git a/prototype/src/vite-env.d.ts b/prototype/src/vite-env.d.ts
+index be5745d..fbe15f0 100644
+--- a/prototype/src/vite-env.d.ts
++++ b/prototype/src/vite-env.d.ts
+@@ -1,7 +1,5 @@
+ /// <reference types="vite-plugin-pwa/client" />
+ 
+-declare const __APP_VERSION__: string
+-
+ interface ImportMetaEnv {
+   /** URL del servidor de sincronización. Sin ella, la app usa el servidor simulado en memoria. */
+   readonly VITE_SYNC_URL?: string
+diff --git a/prototype/vite.config.ts b/prototype/vite.config.ts
+index 77457e0..ea5caca 100644
+--- a/prototype/vite.config.ts
++++ b/prototype/vite.config.ts
+@@ -3,17 +3,30 @@ import { VitePWA } from 'vite-plugin-pwa'
+ import { defineConfig } from 'vite'
+ import { readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
++import type { Plugin } from 'vite'
++import { execSync } from 'node:child_process'
+ 
+ const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf-8'))
+ // Ruta donde se publica la app. Por defecto la raíz; para una subcarpeta: APP_BASE=/hogar/ npm run build
+ const BASE = process.env.APP_BASE ?? '/'
+-const BUILD_TIME = new Date().toISOString().slice(0, 19).replace('T', ' ')
++
++const git = (args: string) => { try { return execSync(`git ${args}`, { cwd: import.meta.dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return '' } }
++/** Versión, compilación (número de commit) y fecha. En desarrollo se calcula en cada recarga. */
++const appVersion = (): Plugin => {
++  let serve = false
++  return {
++    name: 'app-version',
++    configResolved(c) { serve = c.command === 'serve' },
++    transformIndexHtml: () => [{ tag: 'meta', injectTo: 'head', attrs: { name: 'app-version', content: [pkg.version, git('rev-list --count HEAD') || '0', (serve && git('log -1 --format=%cI')) || new Date().toISOString()].join('|') } }],
++  }
++}
+ 
+ export default defineConfig({
+   base: BASE,
+   // La lógica compartida con el servidor vive en ../contracts/lib (p. ej. rutinas y relevos).
+   server: { fs: { allow: [resolve(import.meta.dirname, '..')] } },
+   plugins: [
++    appVersion(),
+     react(),
+     VitePWA({
+       registerType: 'prompt',
+@@ -54,7 +67,4 @@ export default defineConfig({
+       },
+     }),
+   ],
+-  define: {
+-    __APP_VERSION__: JSON.stringify(`${pkg.version} (${BUILD_TIME})`),
+-  },
+ })
