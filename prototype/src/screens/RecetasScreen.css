@@ -88,6 +88,7 @@
   .rdetail-side{position:sticky;top:var(--sp-4);padding:0}
   .rdetail-main{padding:0}
   .rhero{width:auto;margin-inline:0;max-width:100%;height:clamp(220px,34vh,320px);border-radius:24px}
+  .rhero .rart-lg{height:100%;aspect-ratio:auto}
   .rdetail .rmeta{margin-top:var(--sp-4)}
   .rdetail .large h2{font-size:28px;text-wrap:balance}
   .rcook{display:grid;place-items:center;width:100%;min-height:52px;margin-top:var(--sp-4);border:0;border-radius:999px;background:var(--accent);color:var(--accent-fg);font:650 17px var(--text);cursor:pointer}
