@@ -49,6 +49,12 @@
 
 :root[data-skin="mosaico"] .wm :is(.wm-l,.wm-slot,.wm-none){color:inherit}
 
+/* Revista (tema azafran): platos apilados a 320 px y botón pulsado en --fg. */
+@media (max-width: 359px){
+  :root[data-skin="revista"] .td-meals{grid-template-columns:1fr}
+  :root[data-skin="revista"] .td-meal .td-meal-b .td-name{text-align:center;width:100%}
+}
+
 /* Postal */
 @media (min-width:900px){
   :root[data-skin="postal"] .td-grid{display:grid;grid-template-columns:1.2fr 1fr .9fr;column-gap:var(--sp-5);align-items:start}
@@ -68,8 +74,6 @@
 :root[data-skin="mosaico"] .td-h{color:var(--ink);font-size:15px;font-weight:650}
 :root[data-skin="mosaico"] .td-meal-b{justify-items:start;text-align:left;position:static}
 :root[data-skin="mosaico"] .td-meal-b::after{content:"";position:absolute;inset:0;border-radius:inherit}
-:root[data-skin="mosaico"] .td-name{font-size:24px;font-weight:750;letter-spacing:-.03em;line-height:1.03;max-width:6.5em;position:relative}
-:root[data-skin="mosaico"] .td-cena .td-name{font-size:30px}
 :root[data-skin="mosaico"] .td-meal-b small{color:var(--ink);font-weight:550;position:relative}
 :root[data-skin="mosaico"] .td-dish{position:absolute;width:210px;right:-34px;bottom:-44px;margin:0}
 :root[data-skin="mosaico"] .td-comida .td-dish{width:126px;right:-30px;bottom:-36px}
@@ -96,6 +100,8 @@
 :root[data-skin="revista"] .is-today .hoy-head .segctl{--fill:color-mix(in srgb,var(--herofg) 14%,transparent)}
 :root[data-skin="revista"] .is-today .hoy-head .segctl button{color:var(--herofg)}
 :root[data-skin="revista"] .is-today .hoy-head .segctl button[aria-pressed="true"]{color:var(--accent)}
+/* Contraste del botón pulsado: --fg en vez de --accent */
+:root[data-skin="revista"] .is-today .hoy-head .segctl button[aria-pressed="true"]{color:var(--fg)}
 :root[data-skin="revista"] .td-meals{margin:0;padding:var(--sp-4) var(--sp-4) 0;grid-template-columns:1fr;gap:0;overflow:hidden}
 :root[data-skin="revista"] .td-meal{background:none;border:0;padding:0;box-shadow:none}
 :root[data-skin="revista"] .td-comida{grid-template-columns:auto 1fr;align-items:baseline;gap:var(--sp-2)}
