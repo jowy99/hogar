@@ -96,6 +96,7 @@
   .rphotos{padding:16px 0}
   body:has(.rdetail) .content > .bactions{display:none}
 }
+@media (min-width:768px) and (max-width:899px){.rdetail{padding-inline:var(--gutter)}}
 
 @media(max-width:767px){
   body:has(.rdetail) .content{padding-bottom:calc(var(--tab-h) + var(--sp-3))}
