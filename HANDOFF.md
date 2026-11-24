@@ -112,3 +112,10 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Sin probar:** push en un dispositivo real, lector de pantalla, iPhone, Android y Windows. El arrastre táctil se limita a los asideros del editor de receta: en el resto choca con desplazar y deslizar, y se usa «Pasar a…», «Subir» y «Bajar» o la hoja de edición.
 - **Siguiente:** `reviews/plan-mejora-2026-11-23.md`.
 - **claude-local:** bien en pantallas con patrón y lógica acotada; mal en fechas (mezcló local y UTC), pruebas entre cuentas (una base de datos por cuenta) y hooks de React (instantáneas nuevas en cada render). Los encargos de pruebas largas se le atascan: mejor menos de 10 casos.
+
+## Estado · 24 nov 2026
+- **Etapa:** auditoría y perfeccionamiento pantalla por pantalla. Inventario, hoja de ruta y seguimiento en `CONTEXTO.md`; bocetos del navbar en `prototype/docs/bocetos/2026-11-24-navbar/`.
+- **TASK-026 (E6), sin terminar y sin confirmar:** el botón redondo funciona, pero E2E completa: 176 pasan y 4 fallan (`offline.spec.ts:83` y `teclado.spec.ts:11`, en Chromium y WebKit): buscan «Añadir tarea» y el botón se llama ahora «Nueva tarea». También rompe la vista `nueva-tarea` de `scripts/capturas.mjs`. Corrección: E6B.
+- **TASK-026 (E7), sin ejecutar:** no lanzarlo tal cual (contraste de 2,99 a 3,76 en la pestaña activa de cítrico, sorbete y océano oscuros). Se sustituye por los encargos del navbar cuando el usuario apruebe la dirección.
+- **Sin ejecutar:** E3, E4, E5, E2B y D2B (D2B se inició y se detuvo).
+- **Lanzador:** `scripts/ui.sh` no arranca con `prototype/` sucio y solo vigila `prototype` y `scripts`: por eso el modelo local pudo escribir en este archivo.

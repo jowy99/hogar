@@ -1,0 +1,1 @@
+:root{--gl-tint:color-mix(in srgb,var(--nav) 86%,transparent);--gl-ink:color-mix(in srgb,#fff 86%,var(--nav-mu));--gl-on:var(--nav-ink);--gl-lens:var(--nav-on);--gl-rim-a:rgb(255 255 255/.5);--gl-rim-b:rgb(255 255 255/.1)}
