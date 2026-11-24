@@ -3,7 +3,7 @@
 import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 const [vista, tam = 'movil', tema = 'costa', modo = 'claro'] = process.argv.slice(2)
-const SKIN = { costa: 'postal', bosque: 'postal', lavanda: 'postal', citrico: 'mosaico', sorbete: 'mosaico', oceano: 'mosaico', azafran: 'revista', oliva: 'revista', cobalto: 'revista' }
+const SKIN = { costa: 'postal', bosque: 'postal', lavanda: 'postal', citrico: 'mosaico', sorbete: 'mosaico', oceano: 'mosaico', azafran: 'mosaico', oliva: 'mosaico', cobalto: 'mosaico' }
 const SIZE = { mini: [320, 700], tablet: [820, 1100], portatil: [1285, 820], ancho: [1920, 1080], movil: [390, 844], pc: [1440, 900] }
 const go = (h) => (p) => p.evaluate((x) => { location.hash = x }, h)
 const click = (p, name) => p.getByRole('button', { name }).filter({ visible: true }).first().click()

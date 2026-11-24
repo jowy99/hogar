@@ -106,7 +106,7 @@ export const LOOKS: Look[] = [
   },
   {
     "id": "azafran",
-    "skin": "revista",
+    "skin": "mosaico",
     "label": "Azafrán",
     "bg": "#f1eff1",
     "bgDark": "#090808",
@@ -123,7 +123,7 @@ export const LOOKS: Look[] = [
   },
   {
     "id": "oliva",
-    "skin": "revista",
+    "skin": "mosaico",
     "label": "Oliva",
     "bg": "#eeeff0",
     "bgDark": "#080908",
@@ -140,7 +140,7 @@ export const LOOKS: Look[] = [
   },
   {
     "id": "cobalto",
-    "skin": "revista",
+    "skin": "mosaico",
     "label": "Cobalto",
     "bg": "#edeff4",
     "bgDark": "#07080b",
