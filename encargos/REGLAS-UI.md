@@ -5,7 +5,7 @@ Lee además, en este orden: `/Users/sagittarius/.claude/skills/ui-spacing/SKILL.
 ## Método (no te lo saltes)
 1. `npm --prefix prototype run capturas -- <vista> movil costa claro` y **abre la imagen con Read: puedes ver imágenes**. Escribe en 3 líneas qué está mal.
 2. Cambia el código. Solo los archivos del encargo.
-3. Repite la captura en: `movil costa claro`, `movil oceano oscuro`, `mini azafran claro`, `pc bosque oscuro`. Abre como máximo dos imágenes por vuelta (`mini` y `pc` primero). Corrige todo aviso CONTRASTE, DESBORDE, PEGADOS o TÁCTIL que sea de tu vista y lo que se vea mal. Máximo 2 vueltas.
+3. Repite la captura en: `movil costa claro`, `movil oceano oscuro`, `mini azafran claro`, `pc bosque oscuro`. Abre como máximo dos imágenes por vuelta (`mini` y `pc` primero). Los avisos APRETADO y RECORTADO son siempre fallos tuyos. Corrige todo aviso CONTRASTE, DESBORDE, PEGADOS o TÁCTIL que sea de tu vista y lo que se vea mal. Máximo 2 vueltas.
 4. `npm --prefix prototype run check`. Si una prueba falla, corrige el código, nunca la aserción. No cambies nombres accesibles (`aria-label`, textos de botones): hay pruebas E2E.
 
 ## Órdenes permitidas (tal cual, desde la raíz, sin `cd`, tuberías ni `2>&1`)
