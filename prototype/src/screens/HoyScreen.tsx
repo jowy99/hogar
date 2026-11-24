@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
 import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, QuickAction, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav, useDragZone } from '../ui'
 import { addDays, dayLabel, dueLabel, longDate, TODAY, WEEK } from '../state/dates'
@@ -252,6 +252,10 @@ function Today({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void;
 
 function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; onTurn?: (t: RoutineTurn) => void }) {
   const week = useWeek()
+  const start = week.dates.includes(TODAY) ? TODAY : week.dates[0]
+  const [picked, setPicked] = useState(start)
+  const [showPast, setShowPast] = useState(false)
+  useEffect(() => { setPicked(start); setShowPast(false) }, [start])
   const zone = useDragZone<HTMLDivElement>(({ type, id, target }) => {
     if (type === 'task') {
       const t = s.tasks.find((x) => x.id === id)
@@ -278,13 +282,13 @@ function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; 
           const tasks = s.tasks.filter((t) => t.date === d && !t.routineRef)
           const turns = routineTurns(s, d, d)
           const hasContent = meals.length + events.length + tasks.length + turns.length > 0
-          const isToday = d === TODAY
           return (
             <button
               key={d}
               type="button"
-              className={cx('wk-pick', isToday && 'today')}
-              onClick={() => scrollToDay(d)}
+              className={cx('wk-pick', d === TODAY && 'today', d === picked && 'on')}
+              onClick={() => { setPicked(d); requestAnimationFrame(() => scrollToDay(d)) }}
+              aria-pressed={d === picked}
               aria-label={`${dayLabel(d)}${hasContent ? ', tiene contenido' : ', día libre'}`}
             >
               <span className="wk-pick-letter">{dayLabel(d).charAt(0)}</span>
@@ -294,6 +298,9 @@ function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; 
           )
         })}
       </div>
+      {picked > week.dates[0] && !showPast && (
+        <button type="button" tabIndex={0} className="wk-more" onClick={() => setShowPast(true)}>Ver los días anteriores</button>
+      )}
       <div className="wk-cols">
         {week.dates.map((d) => {
           const events = visibleEvents(s).filter((e) => e.date === d).sort((a, b) => a.start.localeCompare(b.start))
@@ -309,7 +316,7 @@ function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; 
             <div
               key={d}
               ref={(el) => { dayRefs.current.set(d, el) }}
-              className={cx('wk-col', isToday && 'today')}
+              className={cx('wk-col', isToday && 'today', d < picked && !showPast && 'past')}
               data-drop={d}
               data-accept="task event"
             >

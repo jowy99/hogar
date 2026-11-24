@@ -89,7 +89,7 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
   const hasGaps = result.gaps.length > 0
 
   return (
-    <Sheet open={open} title="Proponer semana" onCancel={cancelar} onConfirm={aplicar} confirmLabel={busy ? 'Añadiendo…' : n > 0 ? `Añadir ${n}` : 'Cerrar'}>
+    <Sheet open={open} title="Proponer semana" onCancel={cancelar} onConfirm={n === 0 && hasGaps && !allowRepeat ? () => setAllowRepeat(true) : aplicar} confirmLabel={busy ? 'Añadiendo…' : n > 0 ? `Añadir ${n}` : hasGaps && !allowRepeat ? 'Permitir repetir platos' : 'Cerrar'}>
       <p className="hint">Sale de tu recetario, en este dispositivo y sin gastar cupo: evita alérgenos de la casa y no repite platos. No cambia las comidas que ya tienes.</p>
       <ChipBar label="Opciones"><Chip label="Permitir repetir platos" selected={allowRepeat} onToggle={() => setAllowRepeat((v) => !v)} /></ChipBar>
       {hasProposals && (
@@ -121,16 +121,9 @@ export function AutoMenuSheet({ open, onClose }: { open: boolean; onClose: () =>
       )}
       {hasGaps && (
         <GroupedSection header="Sin propuesta">
-          {result.gaps.map((g) => {
-            const key = `${g.date}|${g.slot}`
-            return (
-              <ListRow
-                key={key}
-                title={`${dayLabel(g.date)} · ${g.slot === 'comida' ? 'Comida' : 'Cena'}`}
-                subtitle={g.reason}
-              />
-            )
-          })}
+          {[...new Set(result.gaps.map((g) => g.reason))].map((reason) => (
+            <ListRow key={reason} title={reason} subtitle={result.gaps.filter((g) => g.reason === reason).map((g) => `${dayLabel(g.date)} (${g.slot === 'comida' ? 'comida' : 'cena'})`).join(', ')} />
+          ))}
         </GroupedSection>
       )}
       {hasGaps && !allowRepeat && (
