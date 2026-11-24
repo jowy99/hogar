@@ -5,9 +5,9 @@ import './TabBar.css'
 
 export interface NavItem<T extends string> { id: T; label: string; icon: IconName }
 
-export function TabBar<T extends string>({ items, value, onChange, resetKey }: { items: NavItem<T>[]; value: T; onChange: (v: T) => void; resetKey?: string }) {
+export function TabBar<T extends string>({ items, value, onChange }: { items: NavItem<T>[]; value: T; onChange: (v: T) => void }) {
   const index = items.findIndex((it) => it.id === value)
-  const { min, expand } = useTabMin(resetKey ?? (value as string))
+  const { min, expand } = useTabMin(value, index >= 0)
   return (
     <div className="tab4">
       <nav aria-label="Secciones" onFocus={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) expand() }}>

@@ -37,14 +37,15 @@ describe('nextTabScroll', () => {
   })
 
   it('con maxY 200 nunca encoge', () => {
-    const prev = s(0)
-    const after = nextTabScroll(prev, 200, 200)
+    const prev = s(100)
+    const after = nextTabScroll(prev, 150, 200)
     expect(after.min).toBe(false)
   })
 
   it('rebote por debajo del final no expande', () => {
-    const prev = s(100)
-    const first = nextTabScroll(prev, 250, 400)
+    const prev = s(380, 40, true)
+    const first = nextTabScroll(prev, 430, 400)
+    expect(first.y).toBe(400)
     expect(first.min).toBe(true)
     const second = nextTabScroll(first, 400, 400)
     expect(second.min).toBe(true)

@@ -33,18 +33,19 @@
 .shell::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:2;height:calc(var(--tab-h) + 28px);pointer-events:none;background:linear-gradient(to top,var(--bg) 18%,color-mix(in srgb,var(--bg) 70%,transparent) 52%,transparent)}
 @media (max-width:359px){.tab4 button{font-size:10.5px}}
 /* Encogida al bajar: queda la pestaña activa y el botón añadir se coloca a su lado. */
-@media (max-width:899px) and (min-height:481px){
+@media (max-width:899px) and (min-height:481px){.shell::after{transition:opacity .25s}
   .tab4{--tw:min(440px,calc(100% - 32px));width:var(--tw);left:calc((100% - var(--tw))/2);right:auto;margin:0}
   .tab4 button{transition:scale .2s,opacity .16s}
   :root.tab-min .tab4{width:64px;left:16px}
   :root.tab-min .tab4 nav{display:block}
-  :root.tab-min .tab4 button{position:absolute;inset:0}
-  :root.tab-min .tab4 button:not([aria-current="page"]){opacity:0;pointer-events:none}
+  :root.tab-min .tab4 button{position:absolute;top:0;bottom:0;left:0;width:56px}
+  :root.tab-min .tab4 button:not([aria-current="page"]){opacity:0;pointer-events:none;transition:none}
   :root.tab-min .tab4 button span{position:absolute;opacity:0}
-  :root.tab-min .tab4-lens{width:100%;translate:0 0;transition:none}
+  :root.tab-min .tab4-lens{width:56px;translate:0 0;transition:none}
+  :root.tab-min .shell::after{opacity:.4}
 }
 @media (max-width:359px) and (min-height:481px){.tab4{--tw:calc(100% - 20px)}}
-@media (prefers-reduced-motion:no-preference) and (max-width:899px){.tab4{transition:width .42s var(--gl-spring),left .42s var(--gl-spring)}}
+@media (prefers-reduced-motion:no-preference) and (max-width:899px){.tab4{transition:width .38s cubic-bezier(.32,.72,0,1),left .38s cubic-bezier(.32,.72,0,1)}}
 /* Horizontal: icono y texto en línea, menos altura. */
 @media (max-height:480px) and (max-width:899px){:root{--tab-gap:10px;--tab-h:58px}.tab4{height:48px;padding:2px;max-width:560px}.tab4 button{grid-auto-flow:column;align-items:center;justify-content:center;gap:6px}.tab4 svg{width:20px;height:20px}}
 @media (prefers-reduced-transparency:reduce){.tab4{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.tab4::after{display:none}}
