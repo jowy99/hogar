@@ -120,3 +120,8 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Pendiente del navbar:** N5 (Cocinar, + en horizontal, iconos rellenos) y N6 (escritorio, `PATRONES-UI.md` y `REGLAS-UI.md`, que aún piden barra opaca).
 - **Vistos y sin corregir:** texto «Añadir foto» recortado en la receta; plato que tapa el nombre a 320 px en mosaico y azafrán mezclado (D2B); tipos del servidor (`people-routes.test.ts:520`); `ui.sh` no vigila la raíz.
 - **Pedido por el usuario:** enlazar el calendario con Google y Apple, estudio de mejoras con búsqueda en internet, repaso de espaciados y colores con las skills.
+- **Tarde del 24 (usuario fuera, avanzar con lo aprobado):** D2B y D2C (Hoy a 320 px), T1 (tipos del servidor), C1 y C1B (añadir varios artículos), K1-K3 (calendario CON-09: servidor y hoja en Ajustes › Cuenta), N5 (receta, horizontal, icono activo), E2B (filtros), P1 (fallos del repaso). `ui.sh` vigila también servidor y contratos y no deja editar documentos.
+- **Pruebas:** E2E 182/182; con servidor real, 23 de 26: `fotos.spec.ts` falla en los dos navegadores por un selector anterior al rediseño (F3) y `agenda.spec.ts` falló una vez en WebKit y pasó al repetir (vigilar). **Sin probar:** suscripción real en Google y Apple (hace falta HTTPS), hoja del calendario vista en pantalla.
+- **Menores:** ya solo podían marcar sus tareas (`onlyDoneChanged`, P-07).
+- **Conocido:** quien sale del hogar y vuelve recupera su enlace de calendario anterior; `danger` sobre `fill` en Océano oscuro (4,38) necesita `temas.mjs`.
+- **Siguiente:** respuestas a `reviews/estudio-mejoras-2026-11-24.md` §5; F3; E3, E4, N6; repaso de Hoy.
