@@ -34,5 +34,7 @@ Sustituye a E4. Problemas vistos por el usuario: el botón, los campos y el tít
 3. `TemplateSheet.css`: el botón «Guardar esta semana» ocupa todo el ancho (`width:100%`), 52 px de alto mínimo y sin borde (busca su clase con grep en `TemplateSheet.tsx`; no toques el TSX).
 4. `CompraScreen.css`: en `.ni-added`, `margin:var(--sp-3) var(--sp-8) 0` pasa a `margin:var(--sp-3) var(--sp-4) 0`.
 Capturas (ábrelas): `npm --prefix prototype run capturas -- editar-receta movil costa claro` y `npm --prefix prototype run capturas -- nueva-tarea mini azafran claro`. Sin DESBORDE, SOLAPADO ni TÁCTIL nuevos. Después `npm --prefix prototype run check`.
+PISTA DEL DIRECTOR (causa de los 2 fallos de `perfil.spec.ts`): `PerfilScreen.css` tiene `.perfil-switch .frow input[type="checkbox"]{inline-size:auto;min-block-size:28px;…}`, que gana por especificidad y deja el interruptor sin ancho (por eso no se puede desmarcar). `PerfilScreen.css` NO está en tu lista: si lo tocas, se descarta. Arréglalo en `Sheet.css`: en las cinco reglas que empiezan por `.frow > input[type="checkbox"]`, escribe `.frow.frow.frow > input[type="checkbox"]`, y en la primera añade `inline-size:52px;min-block-size:0;block-size:32px`.
+
 Tu respuesta final es un mensaje de 4 líneas y la última debe ser exactamente:
 ESTADO: HECHO
