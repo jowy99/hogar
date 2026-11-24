@@ -149,7 +149,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
           const isToday = d === TODAY
           const memberIds = s.members.map((m) => m.id)
           return (
-            <GroupedSection key={d} header={`${isToday ? 'Hoy, ' : ''}${dayLabel(d)}`} today={isToday} area="menu">
+            <GroupedSection key={d} header={isToday ? `Hoy, ${dayLabel(d).toLocaleLowerCase('es-ES')}` : dayLabel(d)} today={isToday} area="menu">
             {SLOTS.map(({ slot, label }) => {
               const meal = s.meals.find((m) => m.date === d && m.slot === slot)
               if (!meal) {

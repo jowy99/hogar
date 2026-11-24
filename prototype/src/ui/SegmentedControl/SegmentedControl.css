@@ -7,3 +7,4 @@
 
 @media (min-width:900px){.segctl{max-width:calc(var(--n) * 130px)}}
 .segctl + .group,.segctl + fieldset{margin-top:var(--sp-4)}
+@media (max-width:359px){.segctl button{padding-inline:2px;font-size:13px;letter-spacing:-.02em}}
