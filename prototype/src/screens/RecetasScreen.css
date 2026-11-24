@@ -70,6 +70,8 @@
 .rphoto-cloud{position:absolute;top:4px;right:4px;width:16px;height:16px;color:var(--muted)}
 .radd-photo{display:flex;align-items:center;justify-content:center;gap:6px;height:88px;border:2px dashed var(--line);border-radius:8px;color:var(--accent);font-size:14px;cursor:pointer;background:var(--tint-bg)}
 .radd-photo:active{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.radd-photo .kic-inline{width:22px;height:22px}
+.radd-photo span{display:inline-flex;align-items:center;gap:var(--sp-2)}
 .rdetail .hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
 
 /* Impact list */
@@ -90,6 +92,7 @@
 }
 
 @media(max-width:767px){
+  body:has(.rdetail) .content{padding-bottom:calc(var(--tab-h) + var(--sp-3))}
   body:has(.rdetail) .content > .bactions{bottom:calc(var(--tab-h) + var(--sp-3));z-index:4;margin:0;padding:0 var(--gutter);background:none;border:0;box-shadow:none}
   body:has(.rdetail) .content > .bactions .bact{box-shadow:0 10px 24px -10px var(--sh)}
 }

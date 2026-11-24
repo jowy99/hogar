@@ -25,7 +25,7 @@
 .tab4 button{position:relative;border:0;background:none;display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:44px;padding:0;border-radius:999px;font-size:11px;font-weight:600;line-height:1.2;color:var(--gl-ink);transition:scale .2s}
 .tab4 svg{width:24px;height:24px;stroke-width:1.8}
 .tab4 button[aria-current="page"]{color:var(--gl-on);font-weight:700}
-.tab4 button[aria-current="page"] svg{stroke-width:2.2}
+.tab4 button[aria-current="page"] svg{stroke-width:2.2;fill:color-mix(in srgb,currentColor 24%,transparent)}
 .tab4 button:active{scale:.95}
 .tab4 button:focus-visible{outline:2px solid var(--gl-on);outline-offset:-3px}
 :root.sheet-open .tab4{visibility:hidden}
@@ -47,7 +47,7 @@
 @media (max-width:359px) and (min-height:481px){.tab4{--tw:calc(100% - 20px)}}
 @media (prefers-reduced-motion:no-preference) and (max-width:899px){.tab4{transition:width .38s cubic-bezier(.32,.72,0,1),left .38s cubic-bezier(.32,.72,0,1)}}
 /* Horizontal: icono y texto en línea, menos altura. */
-@media (max-height:480px) and (max-width:899px){:root{--tab-gap:10px;--tab-h:58px}.tab4{height:48px;padding:2px;max-width:560px}.tab4 button{grid-auto-flow:column;align-items:center;justify-content:center;gap:6px}.tab4 svg{width:20px;height:20px}}
+@media (max-height:480px) and (max-width:899px){:root{--tab-gap:10px;--tab-h:58px}.tab4{height:48px;padding:2px;max-width:min(560px,calc(100% - 160px))}.tab4 button{grid-auto-flow:column;align-items:center;justify-content:center;gap:6px}.tab4 svg{width:20px;height:20px}}
 @media (prefers-reduced-transparency:reduce){.tab4{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}.tab4::after{display:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tab4{background:color-mix(in srgb,var(--surface) 94%,transparent)}}
 @media (prefers-contrast:more){.tab4{background:var(--surface);box-shadow:0 0 0 1.5px var(--fg)}.tab4::before,.tab4::after{display:none}.tab4 button[aria-current="page"]{box-shadow:inset 0 0 0 2px var(--gl-on)}}
