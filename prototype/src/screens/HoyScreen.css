@@ -162,7 +162,24 @@
 .wk-col :is(.wk-events,.wk-tasks,.wk-turns) + :is(.wk-tasks,.wk-turns),.wk-meals + :is(.wk-events,.wk-tasks,.wk-turns){border-top:1px solid var(--sep)}
 .wk-empty{padding:0 var(--sp-4) var(--sp-2);color:var(--muted);font-size:14px}
 
+.wk-nomeals{display:none}
+@media (max-width:379px){.wk-meals{grid-template-columns:minmax(0,1fr)}}
+/* Ancho: una fila por día. Fecha, comidas y, a la derecha, eventos y tareas. */
 @media (min-width:700px){
   .wk-bar{display:none}
-  .wk-cols{grid-template-columns:repeat(auto-fill,minmax(264px,1fr));margin-top:var(--sp-4)}
+  .wk-cols{gap:var(--sp-3);margin-top:var(--sp-4)}
+  .wk-col{display:grid;grid-template-columns:104px minmax(0,220px) minmax(0,1fr);align-items:start;padding:var(--sp-2) 0}
+  .wk-col-head{grid-column:1;padding:var(--sp-4) 0 var(--sp-4) var(--sp-5)}
+  .wk-meals,.wk-nomeals{grid-column:2;grid-row:1}
+  .wk-meals{grid-template-columns:minmax(0,1fr);gap:var(--sp-2);padding:var(--sp-2) var(--sp-3)}
+  .wk-nomeals{display:block;margin:0;padding:var(--sp-4) var(--sp-5);font-size:14px;color:var(--muted)}
+  .wk-items,.wk-empty{grid-column:3;grid-row:1}
+  .wk-empty{padding:var(--sp-4) var(--sp-5)}
+  .wk-col .wk-items > *{border-top:0}
+  .wk-col .row .front::after{display:none}
+}
+@media (min-width:1100px){
+  .wk-col{grid-template-columns:148px minmax(0,280px) minmax(0,1fr)}
+  .wk-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sp-4);padding-right:var(--sp-3)}
+  .wk-items > *{display:contents}
 }

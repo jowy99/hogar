@@ -349,23 +349,31 @@ function Week({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; 
                 </div>
               )}
 
-              {events.length > 0 && (
-                <div className="wk-events">
-                  {events.map((e) => (
-                    <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} leading={<span className="evbar" aria-hidden="true" />} drag={e.ownerId === ME ? `event:${e.id}` : undefined} />
-                  ))}
-                </div>
+              {meals.length === 0 && events.length + tasks.length + turns.length > 0 && (
+                <p className="wk-nomeals">Sin comidas</p>
               )}
 
-              {tasks.length > 0 && (
-                <div className="wk-tasks">
-                  {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}
-                </div>
-              )}
+              {(events.length + tasks.length + turns.length > 0) && (
+                <div className="wk-items">
+                  {events.length > 0 && (
+                    <div className="wk-events">
+                      {events.map((e) => (
+                        <ListRow key={e.id} title={e.title} subtitle={`${e.start} – ${e.end} · ${describeAudience(e.audience, e.ownerId, audienceMembers(s), ME)}`} leading={<span className="evbar" aria-hidden="true" />} drag={e.ownerId === ME ? `event:${e.id}` : undefined} />
+                      ))}
+                    </div>
+                  )}
 
-              {turns.length > 0 && (
-                <div className="wk-turns">
-                  {turns.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={onTurn} />)}
+                  {tasks.length > 0 && (
+                    <div className="wk-tasks">
+                      {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}
+                    </div>
+                  )}
+
+                  {turns.length > 0 && (
+                    <div className="wk-turns">
+                      {turns.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={onTurn} />)}
+                    </div>
+                  )}
                 </div>
               )}
 
