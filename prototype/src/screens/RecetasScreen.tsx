@@ -162,6 +162,7 @@ function RecipeDetail({ recipe, s, oldDate }: { recipe: Recipe; s: ReturnType<ty
           </div>
         </div>
       </div>
+      {hasSteps && <button type="button" tabIndex={0} className="rcook" onClick={() => setCooking(true)}>Cocinar</button>}
       </div>
 
       <div className="rdetail-main">
