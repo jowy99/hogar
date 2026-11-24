@@ -83,12 +83,12 @@ Debería haber una única versión al día. Contiene desajustes [C]:
 
 | Prueba | Resultado |
 | --- | --- |
-| App, unitarias | 581/581 [C] |
+| App, unitarias | 588/588 [C] |
 | App, tipos y lint | Tipos sin errores; lint sin errores, con avisos [C] |
 | Servidor | 284/284 [C] |
 | Servidor, tipos | **Falla**: `test/people-routes.test.ts:520`, falta `id` en el tipo [C] |
 | Contratos | 45/45 [C] |
-| E2E simuladas | **176 pasan, 4 fallan** con E6 sin confirmar [C]. Antes de E6, 180/180 a las 09:28 según `ui.log` [D] |
+| E2E simuladas | 180/180 tras N4B [C, 24-11] |
 | E2E con servidor | 26 [D, 23-11], sin repetir hoy |
 | Dispositivos reales, push, lector de pantalla | Sin probar [P] |
 
@@ -97,8 +97,7 @@ Las cifras de App y Contratos incluyen los cambios sin confirmar del apartado 5.
 ## 5. Trabajo en curso: TASK-026 (rediseño)
 
 - **Confirmados hoy:** V6E, F1B, D1, D2, D3, E1 y E2 [C].
-- **E6 sin confirmar:** botón redondo en lugar de la barra de añadir; 7 archivos. Rompe 4 E2E y la captura `nueva-tarea`; hace falta E6B [C].
-- **E7 sin ejecutar:** cápsula de cristal. No cumple contraste en tres temas oscuros; se sustituye por N1-N6 [C].
+- **E6 cerrado** con E6B; **E7 sustituido** por N1 a N4B [C].
 - **Sin ejecutar:** E3 (receta ancha), E4 (popups), E5 (nombres tapados), E2B (filtros) y D2B (nombres de plato y azafrán a 320 px, fallo visible) [C].
 
 ## 6. Decisiones que faltan (del usuario)
@@ -115,7 +114,7 @@ Tamaño: S menos de medio día, M uno o dos días, L más. 🔒 necesita decisi�
 
 | P | Elemento | Existe hoy | Terminado cuando | Tamaño · depende de |
 | --- | --- | --- | --- | --- |
-| P0 | Cerrar E6 | 4 E2E rotas | 180/180 y `nueva-tarea` capturable | S |
+| Hecho | Cerrar E6 | 180/180 y `nueva-tarea` capturable | — | S |
 | P0 | Tipos del servidor | Falla `people-routes.test.ts:520` | `npm --prefix server run typecheck` sin errores | S |
 | P0 | Lanzador `ui.sh` | Vigila `prototype` y `scripts` | Descarta cambios en cualquier otra ruta | S |
 | P0 | Copia local (S-10) | Sin cifrar; se oculta a los 30 días | Decisión tomada y probada | M 🔒 |
@@ -140,15 +139,13 @@ Tamaño: S menos de medio día, M uno o dos días, L más. 🔒 necesita decisi�
 
 **Camino crítico a la beta:** cerrar E6 → alojamiento y dominio 🔒 → base de producción → HTTPS y correo → borrado, exportación y textos → auditoría CON-08 → dispositivos reales → invitados. Sin menores ni IA puede salir una beta solo para adultos (propuesta 🔒).
 
-## 8. Navbar: dirección en estudio
+## 8. Navbar
 
-Bocetos y medidas: `prototype/docs/bocetos/2026-11-24-navbar/index.html`. Skills: `frontend-director` (prioridades, movimiento, WCAG), `modern-web-guidance` (`physics-based-easing`, `navbar`, guías locales), `ui-spacing` (reserva de altura y solapes); `color-system`, solo el criterio AA: el contraste se midió sobre píxeles. Apple HIG (Tab bars, Materials, Adopting Liquid Glass): barra flotante con etiquetas, solo navegación, sin cristal sobre cristal, efecto de borde al desplazar.
-Conflicto: `visual-audit` y `REGLAS-UI.md` piden barra opaca y `PATRONES-UI.md` la da por vigente; gana la petición del usuario y se actualizan al aprobar.
-Encargos previstos, uno cada vez: E6B (cerrar E6) → N1 token de altura → N2 material y forma → N3 lente deslizante → N4 iconos rellenos → N5 receta, añadir y horizontal → N6 escritorio y documentación.
+Dirección A aplicada el 24-11 (N1 a N4B); detalle y pendientes en `HANDOFF.md`, bocetos y medidas en `prototype/docs/bocetos/2026-11-24-navbar/`. Skills: `frontend-director`, `modern-web-guidance` (`physics-based-easing`, `scroll-position-aware-elements`), `ui-spacing` y `color-system` (peor caso 4,85 sin contar el desenfoque). Pendiente de aprobación del usuario.
 
 ## 9. Pantallas: estado de revisión
 
-Pendientes salvo que se indique. Navegación global: **en propuesta**.
+Pendientes salvo que se indique. Navegación global: **pendiente de aprobación**.
 
 | Bloque | Pantallas y flujos |
 | --- | --- |

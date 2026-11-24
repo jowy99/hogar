@@ -114,8 +114,9 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **claude-local:** bien en pantallas con patrón y lógica acotada; mal en fechas (mezcló local y UTC), pruebas entre cuentas (una base de datos por cuenta) y hooks de React (instantáneas nuevas en cada render). Los encargos de pruebas largas se le atascan: mejor menos de 10 casos.
 
 ## Estado · 24 nov 2026
-- **Etapa:** auditoría y perfeccionamiento pantalla por pantalla. Inventario, hoja de ruta y seguimiento en `CONTEXTO.md`; bocetos del navbar en `prototype/docs/bocetos/2026-11-24-navbar/`.
-- **TASK-026 (E6), sin terminar y sin confirmar:** el botón redondo funciona, pero E2E completa: 176 pasan y 4 fallan (`offline.spec.ts:83` y `teclado.spec.ts:11`, en Chromium y WebKit): buscan «Añadir tarea» y el botón se llama ahora «Nueva tarea». También rompe la vista `nueva-tarea` de `scripts/capturas.mjs`. Corrección: E6B.
-- **TASK-026 (E7), sin ejecutar:** no lanzarlo tal cual (contraste de 2,99 a 3,76 en la pestaña activa de cítrico, sorbete y océano oscuros). Se sustituye por los encargos del navbar cuando el usuario apruebe la dirección.
-- **Sin ejecutar:** E3, E4, E5, E2B y D2B (D2B se inició y se detuvo).
-- **Lanzador:** `scripts/ui.sh` no arranca con `prototype/` sucio y solo vigila `prototype` y `scripts`: por eso el modelo local pudo escribir en este archivo.
+- **Etapa:** auditoría y perfeccionamiento pantalla por pantalla. Inventario, hoja de ruta y seguimiento en `CONTEXTO.md`; bocetos en `prototype/docs/bocetos/2026-11-24-navbar/`.
+- **E6 cerrado** con E6B (`d74b493`). **Navbar, dirección A (elegida por el usuario):** N1 altura en un token (`2f98fc1`), N2 cristal (`788727b`), N3 lente (`c975372`), N4 y N4B encoger al bajar (`634ad58`, `a7e5aaa`). Sustituye a E7, que no se lanza. Pendiente de aprobación del usuario.
+- **Pruebas:** 588 unitarias y 180/180 E2E tras N4B. Revisado en Chromium y WebKit simulados: contraste mínimo 5,10 (pestaña activa) y 9,29 (9 temas, claro y oscuro, medido en N2), 320 a 820 px, teclado, movimiento reducido, colores forzados. Sin fotogramas largos con CPU x4 en Chromium. **Sin probar:** iPhone real, VoiceOver, Safari real.
+- **Pendiente del navbar:** N5 (Cocinar, + en horizontal, iconos rellenos) y N6 (escritorio, `PATRONES-UI.md` y `REGLAS-UI.md`, que aún piden barra opaca).
+- **Vistos y sin corregir:** texto «Añadir foto» recortado en la receta; plato que tapa el nombre a 320 px en mosaico y azafrán mezclado (D2B); tipos del servidor (`people-routes.test.ts:520`); `ui.sh` no vigila la raíz.
+- **Pedido por el usuario:** enlazar el calendario con Google y Apple, estudio de mejoras con búsqueda en internet, repaso de espaciados y colores con las skills.
