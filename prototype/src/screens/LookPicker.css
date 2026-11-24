@@ -1,4 +1,4 @@
-.lookp{margin:0 var(--gutter);display:grid;gap:var(--sp-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.lookp{margin:0 var(--gutter);display:grid;align-items:start;gap:var(--sp-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .lookp-set{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);min-width:0}
 .lookp-set legend{padding:0 0 var(--sp-2);font-size:14px;color:var(--muted)}
 .lookp-item{position:relative;display:grid;gap:6px;padding:6px 6px 10px;border-radius:18px;text-align:center;font-size:15px;font-weight:550;cursor:pointer;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
