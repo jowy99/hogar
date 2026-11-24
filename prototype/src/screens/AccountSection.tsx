@@ -4,6 +4,7 @@ import { HOUSEHOLD } from '../state/store'
 import { usernameShape } from '../core/entry'
 import { FormRow, GroupedSection, ListRow, Sheet } from '../ui'
 import { leaveToChooser } from './Entry'
+import { CalendarFeedSheet } from './CalendarFeedSheet'
 
 /** Cuenta real: @usuario, elegir hogar al abrir, cambiar de hogar y avisos en este dispositivo (CON-08). */
 export function AccountSection({ me }: { me: Me['account'] | null }) {
@@ -11,6 +12,10 @@ export function AccountSection({ me }: { me: Me['account'] | null }) {
   const [error, setError] = useState('')
   const [ask, setAsk] = useState(me?.preferences.askHousehold !== false)
   const [renaming, setRenaming] = useState(false)
+  const [feed, setFeed] = useState(false)
+  const base = import.meta.env.VITE_SYNC_URL
+    ? new URL(import.meta.env.VITE_SYNC_URL, location.origin).origin
+    : location.origin
   if (!HOUSEHOLD.real || !me) return null
 
   const toggleAsk = (next: boolean) => {
@@ -23,10 +28,12 @@ export function AccountSection({ me }: { me: Me['account'] | null }) {
         <ListRow title={`@${me.username}`} subtitle="Tu nombre de usuario" link onClick={() => setRenaming(true)} />
         <label className="frow"><span>Preguntar en qué hogar entrar al abrir</span><input type="checkbox" checked={ask} onChange={(e) => toggleAsk(e.target.checked)} /></label>
         <PushRow api={api} onError={setError} />
+        <ListRow title="Calendario en Google y Apple" subtitle="Ver la agenda de casa en tu calendario" link onClick={() => setFeed(true)} />
         <ListRow title="Cambiar de hogar" link onClick={leaveToChooser} />
       </GroupedSection>
       {error && <p className="hint form-error" role="alert">{error}</p>}
       <UsernameSheet open={renaming} current={me.username ?? ''} api={api} onClose={() => setRenaming(false)} />
+      <CalendarFeedSheet open={feed} api={api} householdId={HOUSEHOLD.id} base={base} onClose={() => setFeed(false)} />
     </>
   )
 }

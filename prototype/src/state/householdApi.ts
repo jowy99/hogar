@@ -39,6 +39,9 @@ export interface HouseholdApi {
   accept(token: string, kinship?: Kinship): Promise<ApiResult<{ household: { id: string; name: string }; role: HouseholdRole }>>
   setRole(householdId: string, accountId: string, role: HouseholdRole): Promise<ApiResult<{ accountId: string; name: string; role: HouseholdRole }>>
   remove(householdId: string, accountId: string): Promise<ApiResult<null>>
+  calendarFeed(householdId: string): Promise<ApiResult<{ active: boolean; createdAt: string | null }>>
+  createCalendarFeed(householdId: string): Promise<ApiResult<{ path: string }>>
+  deleteCalendarFeed(householdId: string): Promise<ApiResult<null>>
 }
 
 const OFFLINE = 'No hay conexión. Vuelve a probar cuando tengas red.'
@@ -168,6 +171,15 @@ export function createHouseholdApi(opts: { baseUrl: string; fetchFn?: typeof fet
     },
     async remove(householdId, accountId) {
       return request(`/households/${encodeURIComponent(householdId)}/members/${encodeURIComponent(accountId)}`, 'DELETE')
+    },
+    async calendarFeed(householdId) {
+      return request(`/households/${encodeURIComponent(householdId)}/calendar-feed`, 'GET')
+    },
+    async createCalendarFeed(householdId) {
+      return request(`/households/${encodeURIComponent(householdId)}/calendar-feed`, 'POST', {})
+    },
+    async deleteCalendarFeed(householdId) {
+      return request(`/households/${encodeURIComponent(householdId)}/calendar-feed`, 'DELETE')
     },
   }
 }
