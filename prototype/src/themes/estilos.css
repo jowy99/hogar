@@ -45,6 +45,12 @@
   /* Con la barra de añadir rápido, el «Añadir» de arriba sobra. */
   .content:has(.ask-add) .large-acts .hbtn.strong{display:none}
   .content:has(.ask-add) .large-acts:not(:has(.hbtn:not(.strong))){display:none}
+  .content:has(> .mr-switch){display:flex;flex-direction:column}
+  .content:has(> .mr-switch) > .large{display:contents}
+  .content:has(> .mr-switch) > .large > .large-text{order:1;padding:0 var(--gutter)}
+  .content:has(> .mr-switch) > .mr-switch{order:2}
+  .content:has(> .mr-switch) > .large > .large-acts{order:3;margin:0 var(--gutter) var(--sp-2)}
+  .content:has(> .mr-switch) > :not(.ios-top,.large,.mr-switch){order:4}
   .large:has(.large-acts){display:block}
 }
 

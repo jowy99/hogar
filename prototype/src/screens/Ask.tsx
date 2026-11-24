@@ -74,8 +74,8 @@ export function Ask({ open, onClose }: { open: boolean; onClose: () => void }): 
 
   const detail = (p: Proposal) => {
     if (p.kind === 'shopping') return `Compra · ${String(p.qty).replace('.', ',')} ${p.unit}`
-    if (p.kind === 'meal') return `${p.slot === 'cena' ? 'Cena' : 'Comida'} · ${dayLabel(p.date)}`
-    return [s.members.find((m) => m.id === p.assigneeId)?.name, dayLabel(p.date), p.time].filter(Boolean).join(' · ')
+    if (p.kind === 'meal') return `${p.slot === 'cena' ? 'Cena' : 'Comida'} · ${dayLabel(p.date).toLocaleLowerCase('es-ES')}`
+    return [s.members.find((m) => m.id === p.assigneeId)?.name, dayLabel(p.date).toLocaleLowerCase('es-ES'), p.time].filter(Boolean).join(' · ')
   }
 
   return (
@@ -84,7 +84,7 @@ export function Ask({ open, onClose }: { open: boolean; onClose: () => void }): 
         <div className="ask">
           <form className="ask-in" onSubmit={(e) => { e.preventDefault(); understand() }}>
             <label className="vh" htmlFor="ask-text">Pide o apunta algo</label>
-            <textarea id="ask-text" rows={items ? 2 : 3} value={text} maxLength={600} placeholder="Falta leche y el jueves cenamos tortilla" aria-invalid={!!error} aria-describedby={error ? 'ask-err' : 'ask-note'}
+            <textarea id="ask-text" rows={3} value={text} maxLength={600} placeholder="Falta leche y el jueves cenamos tortilla" aria-invalid={!!error} aria-describedby={error ? 'ask-err' : 'ask-note'}
               onChange={(e) => { setText(e.target.value); setError('') }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); understand() } }} />
             <button type="submit" tabIndex={0} aria-label="Entender" disabled={!text.trim()}><Icon name="arrow" /></button>

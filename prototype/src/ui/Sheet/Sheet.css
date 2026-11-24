@@ -6,7 +6,7 @@
 
 /* Cabecera: título izquierda, botón cerrar derecha */
 .sheet-h{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--sp-3);padding:12px 16px 8px;flex:none}
-.sheet-h h3{margin:0;font-family:var(--display);font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-h h3{margin:0;font-family:var(--display);font-size:22px;font-weight:700;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.2}
 .sh-close{width:44px;height:44px;border:0;background:var(--surface);border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;flex:none;color:var(--fg)}
 .sh-close svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;line-height:1}
 
