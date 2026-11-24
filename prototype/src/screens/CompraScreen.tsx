@@ -148,7 +148,6 @@ export function CompraScreen() {
     <>
       <LargeTitleHeader
         title="Compra"
-        add={{ label: 'Añadir artículo', onClick: () => setSheet(true) }}
         actions={<>
           <HeaderButton label="Desde el menú" hidden={{ before: 'Actualizar' }} onClick={() => setPlanOpen(true)} />
           <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} strong />
@@ -195,8 +194,8 @@ export function CompraScreen() {
                 <p className="hint" role="status">La pantalla se mantiene encendida mientras compras.</p>
               )}
               {byAisle
-                ? <div className="cols" ref={zone}>{groupByAisle(porComprar).map((g) => <GroupedSection key={g.aisle} header={g.label} area="compra" drop={`aisle:${g.aisle}`} accept="item">{g.items.map((item) => itemRow(item, porComprar.indexOf(item)))}</GroupedSection>)}</div>
-                : <div className="compra-list" ref={zone}><GroupedSection header="Por comprar" area="compra">{porComprar.map((item, i) => itemRow(item, i))}</GroupedSection></div>}
+                ? <div className="cols" ref={zone}>{groupByAisle(porComprar).map((g, i) => <GroupedSection key={g.aisle} header={g.label} area="compra" drop={`aisle:${g.aisle}`} accept="item">{i === 0 && <button type="button" tabIndex={0} className="ask-add" onClick={() => setSheet(true)}><i aria-hidden="true"><Icon name="plus" /></i>Añadir artículo</button>}{g.items.map((item) => itemRow(item, porComprar.indexOf(item)))}</GroupedSection>)}</div>
+                : <div className="compra-list" ref={zone}><GroupedSection header="Por comprar" area="compra">{<button type="button" tabIndex={0} className="ask-add" onClick={() => setSheet(true)}><i aria-hidden="true"><Icon name="plus" /></i>Añadir artículo</button>}{porComprar.map((item, i) => itemRow(item, i))}</GroupedSection></div>}
             </>
           )}
           {porComprar.length === 0 && (

@@ -32,6 +32,15 @@
 /* Fundido del contenido bajo la barra (scroll edge effect). */
 .shell::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:2;height:calc(var(--tab-h) + 28px);pointer-events:none;background:linear-gradient(to top,var(--bg) 18%,color-mix(in srgb,var(--bg) 70%,transparent) 52%,transparent)}
 @media (max-width:359px){.tab4 button{font-size:10.5px}}
+/* Barra con botón central: 2 + ask + 2 */
+.tab4 nav[data-center]{--ask:60px;grid-template-columns:repeat(2,minmax(0,1fr)) var(--ask) repeat(2,minmax(0,1fr))}
+.tab4 nav[data-center] .tab4-lens{width:calc((100% - var(--ask))/4)}
+.tab4 nav[data-center] .tab4-lens[data-after]{translate:calc(var(--i)*100% + var(--ask)) 0}
+.tab4 .tab4-ask i{display:grid;place-items:center;width:50px;height:46px;border-radius:999px;background:var(--accent);color:var(--accent-fg);transition:height .3s}
+.tab4 .tab4-ask svg{width:25px;height:25px}
+:root.tab-min .tab4 .tab4-ask i{height:40px}
+.tab4 .tab4-ask:active i{opacity:.82}
+@media (max-height:480px) and (max-width:899px){.tab4 .tab4-ask i{height:38px}}
 /* Al bajar se compacta un poco; las cinco pestañas siguen a la vista. */
 @media (max-width:899px) and (min-height:481px){.shell::after{transition:opacity .25s}
   .tab4{--tw:min(440px,calc(100% - 32px));width:var(--tw);left:calc((100% - var(--tw))/2);right:auto;margin:0}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { deleteMeal, updateMeal, useStore } from '../state/store'
 import { moveMeal } from '../core/mealMove'
 import { pendingFor } from '../core/suggestions'
-import { GroupedSection, Icon, LargeTitleHeader, ListRow, Banner, HeaderButton, WeekNav } from '../ui'
+import { GroupedSection, Icon, LargeTitleHeader, ListRow, Banner, HeaderButton, WeekNav, SegmentedControl } from '../ui'
 import { checkWeek } from '../core/menuCheck'
 import { dayLabel, TODAY } from '../state/dates'
 import { useWeek } from '../state/week'
@@ -136,6 +136,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
           <HeaderButton label="Proponer" hidden={{ after: 'semana' }} onClick={() => setProposing(true)} strong />
         </>
       } />
+      <div className="mr-switch"><SegmentedControl label="Menú o recetas" value="menu" onChange={(v) => { if (v === 'recetas') location.hash = 'recetas' }} options={[{ value: 'menu', label: 'Semana' }, { value: 'recetas', label: 'Recetas' }]} /></div>
       <WeekNav />
       {toCheck.length > 0 && (
         <Banner tone={withAllergen > 0 ? 'warn' : 'info'}>

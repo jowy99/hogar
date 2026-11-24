@@ -1,18 +1,26 @@
-import { type CSSProperties } from 'react'
+import { type CSSProperties, type ReactNode } from 'react'
 import { Icon, type IconName } from '../Icon/Icon'
 import { useTabMin } from './useTabMin'
 import './TabBar.css'
 
 export interface NavItem<T extends string> { id: T; label: string; icon: IconName }
 
-export function TabBar<T extends string>({ items, value, onChange }: { items: NavItem<T>[]; value: T; onChange: (v: T) => void }) {
+export function TabBar<T extends string>({ items, value, onChange, center }: { items: NavItem<T>[]; value: T; onChange: (v: T) => void; center?: { label: string; icon: ReactNode; onClick: () => void } }) {
   const index = items.findIndex((it) => it.id === value)
   const { expand } = useTabMin(value, index >= 0)
   return (
     <div className="tab4">
-      <nav aria-label="Secciones" onFocus={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) expand() }}>
-        <span className="tab4-lens" aria-hidden="true" data-off={index < 0 || undefined} style={{ '--i': Math.max(index, 0) } as CSSProperties} />
-        {items.map((it) => (
+      <nav aria-label="Secciones" onFocus={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) expand() }} data-center={center ? '' : undefined}>
+        <span className="tab4-lens" aria-hidden="true" data-off={index < 0 || undefined} data-after={(center && index > 1) || undefined} style={{ '--i': Math.max(index, 0) } as CSSProperties} />
+        {items.slice(0, 2).map((it) => (
+          <button type="button" tabIndex={0} key={it.id} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
+            <Icon name={it.icon} /><span>{it.label}</span>
+          </button>
+        ))}
+        {center && (
+          <button type="button" tabIndex={0} className="tab4-ask" aria-label={center.label} onClick={() => { expand(); center.onClick() }}><i aria-hidden="true">{center.icon}</i></button>
+        )}
+        {items.slice(2).map((it) => (
           <button type="button" tabIndex={0} key={it.id} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
             <Icon name={it.icon} /><span>{it.label}</span>
           </button>

@@ -51,7 +51,8 @@ export function RecetasScreen() {
 
   return (
     <>
-      <LargeTitleHeader title="Recetas" add={{ label: 'Añadir receta', onClick: () => setCreating(true) }} actions={<HeaderButton label="Añadir" hidden={{ after: 'receta' }} onClick={() => setCreating(true)} strong />} />
+      <LargeTitleHeader title="Recetas" actions={<HeaderButton label="Añadir" hidden={{ after: 'receta' }} onClick={() => setCreating(true)} strong />} />
+      <div className="mr-switch"><SegmentedControl label="Menú o recetas" value="recetas" onChange={(v) => { if (v === 'menu') location.hash = 'menu' }} options={[{ value: 'menu', label: 'Semana' }, { value: 'recetas', label: 'Recetas' }]} /></div>
       <RecipeEditorSheet open={creating} onClose={() => setCreating(false)} onCreated={(id) => openRecipe(id, 'recetas')} />
       {s.recipes.length === 0 ? (
         <EmptyState text="Aún no hay recetas." action={<TextButton onClick={() => setCreating(true)}>Crear la primera</TextButton>} />

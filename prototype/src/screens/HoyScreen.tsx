@@ -49,13 +49,12 @@ export function HoyScreen() {
           eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
           title={view === 'hoy' ? 'Hoy' : 'Semana'}
           display={display}
-          add={canEdit ? { label: 'Añadir tarea', onClick: () => setSheet(true) } : undefined}
           actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
         />
         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
       </div>
       <NoticesBanner />
-      {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} />}
+      {view === 'hoy' ? <Today s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} onAdd={canEdit ? () => setSheet(true) : undefined} /> : <Week s={s} onEdit={canEdit ? setEditing : undefined} onTurn={canEdit ? setTurn : undefined} />}
       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
     </div>
@@ -185,7 +184,7 @@ function Tomorrow({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => vo
   )
 }
 
-function Today({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void; onTurn?: (t: RoutineTurn) => void }) {
+function Today({ s, onEdit, onTurn, onAdd }: { s: AppState; onEdit?: (t: Task) => void; onTurn?: (t: RoutineTurn) => void; onAdd?: () => void }) {
   const turns = routineTurns(s, TODAY, TODAY)
   const events = visibleEvents(s).filter((e) => e.date === TODAY)
   const tasks = s.tasks.filter((t) => t.date === TODAY && !t.routineRef).sort(byTime)
@@ -201,10 +200,11 @@ function Today({ s, onEdit, onTurn }: { s: AppState; onEdit?: (t: Task) => void;
       <div className="td-tasks">
         {tasks.length + turns.length > 0 ? (
           <GroupedSection header="Tareas de hoy" area="tareas">
+            {onAdd && <button type="button" tabIndex={0} className="ask-add" onClick={onAdd}><i aria-hidden="true"><Icon name="plus" /></i>Añadir tarea</button>}
             {tasks.map((t) => <TaskRow key={t.id} task={t} s={s} onEdit={onEdit} />)}
             {turns.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} onEdit={onTurn} />)}
           </GroupedSection>
-        ) : <section className="gsec" data-area="tareas" style={areaStyle('tareas')}><h3 className="ghead">Tareas de hoy</h3><EmptyState text="Nada pendiente para hoy." /></section>}
+        ) : <section className="gsec" data-area="tareas" style={areaStyle('tareas')}><h3 className="ghead">Tareas de hoy</h3>{onAdd && <div className="group"><button type="button" tabIndex={0} className="ask-add" onClick={onAdd}><i aria-hidden="true"><Icon name="plus" /></i>Añadir tarea</button></div>}<EmptyState text="Nada pendiente para hoy." /></section>}
         <GroupedSection header="Agenda" area="agenda">
           {events.map((e) => {
             const canEdit = e.ownerId === ME

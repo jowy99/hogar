@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, SegmentedControl, useDragZone } from '../ui'
+import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, SegmentedControl, Icon, useDragZone } from '../ui'
 import './columns.css'
 import { ME, routineTurns, turnDone, updateTask, useStore, type RoutineTurn } from '../state/store'
 import { NewTaskSheet } from './NewTaskSheet'
@@ -51,7 +51,6 @@ export function TareasScreen() {
                 ? `${count} hechas`
                 : `${count} pendientes`
         }
-        add={canEdit && view === 'pendientes' ? { label: 'Añadir tarea', onClick: () => setSheet(true) } : undefined}
         actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
       />
       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
@@ -82,6 +81,7 @@ export function TareasScreen() {
                 const mine = turns.filter((t) => t.occurrence.assignee === member.id)
                 return (
                   <GroupedSection key={member.id} header={member.name} area="tareas" drop={member.id} accept="task">
+                    {canEdit && member.id === ME && <button type="button" tabIndex={0} className="ask-add" onClick={() => setSheet(true)}><i aria-hidden="true"><Icon name="plus" /></i>Añadir tarea</button>}
                     {tasks.length + mine.length === 0 ? (
                       <ListRow title="Sin tareas" />
                     ) : (

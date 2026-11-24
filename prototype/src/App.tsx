@@ -17,6 +17,7 @@ import { CompraScreen } from './screens/CompraScreen'
 import { RecetasScreen } from './screens/RecetasScreen'
 import { openRecipe } from './state/recipeOrigin'
 import { AjustesScreen } from './screens/AjustesScreen'
+import { Ask, AskMark } from './screens/Ask'
 
 export type Tab = 'hoy' | 'tareas' | 'menu' | 'compra' | 'recetas' | 'ajustes'
 
@@ -47,8 +48,21 @@ function Home() {
   const [session] = useState(readSession)
   const s = useStore()
   const [tab, setTab] = useState<Tab>(fromHash)
+  const [asking, setAsking] = useState(false)
   const update = useUpdateAvailable()
   const look = useLook()
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (document.querySelector('.sheet.open, .cook')) return
+        e.preventDefault()
+        setAsking(true)
+      }
+    }
+    globalThis.addEventListener('keydown', onKey)
+    return () => globalThis.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     const on = () => setTab(fromHash())
@@ -95,7 +109,8 @@ function Home() {
         </>}
       </main>
       <UpdatePill visible={update} pending={s.sync.pending} onUpdate={() => void updateNow()} />
-      <TabBar items={NAV} value={tab} onChange={go} />
+      <TabBar items={NAV.filter((n) => n.id !== 'recetas')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={s.accessRevoked || s.copyExpired ? undefined : { label: 'Pedir o apuntar', icon: <AskMark />, onClick: () => setAsking(true) }} />
+      <Ask open={asking} onClose={() => setAsking(false)} />
     </div>
     </HomeContext.Provider>
   )

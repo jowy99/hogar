@@ -36,3 +36,8 @@
 .ask-said{position:fixed;z-index:30;left:50%;bottom:calc(var(--tab-h) + var(--sp-4));translate:-50% 20px;margin:0;padding:12px 20px;border-radius:999px;background:var(--fg);color:var(--bg);font:650 15px var(--text);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s}
 .ask-said[data-on]{opacity:1;translate:-50% 0}
 @media (prefers-reduced-motion:reduce){.ask-said{transition:none}}
+.ask-add{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:56px;padding:0 var(--sp-4);border:0;border-bottom:1px solid var(--sep);background:var(--surface);color:var(--accent);font:600 17px var(--text);text-align:left}
+.ask-add i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-fg)}
+.ask-add svg{width:15px;height:15px;stroke-width:3}
+.ask-add:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+@media (min-width:900px){.ask-add{display:none}}

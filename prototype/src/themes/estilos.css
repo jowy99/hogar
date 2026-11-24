@@ -7,8 +7,8 @@
 .group,.rcard,.meal4{border:0;box-shadow:none}
 .ghead{font-size:20px;font-weight:700;letter-spacing:-.02em;text-transform:none}
 .ghead::before{display:none}
-@media (min-width:900px){
-  .shell{display:block}
+@media (min-width:900px){.mr-switch{display:none}
+.shell{display:block}
   .shell > .side{position:sticky;top:0;z-index:6;height:auto;flex-direction:row;align-items:center;gap:var(--sp-4);padding:var(--sp-4) max(var(--sp-8),calc(50% - 548px));background:transparent;border:0;pointer-events:none}
   .shell > .side > *{pointer-events:auto}
   .side .sh{margin:0 auto 0 0;transition:opacity .15s}
@@ -43,8 +43,8 @@
   .large-acts .hbtn{justify-content:center;min-height:48px;padding:0 var(--sp-4);border-radius:999px;font-size:16px;font-weight:650;background:var(--surface);color:var(--accent);box-shadow:none}
   .large-acts .hbtn.strong{background:var(--accent);color:var(--accent-fg);box-shadow:none}
   /* Con la barra de añadir rápido, el «Añadir» de arriba sobra. */
-  .content:has(.addbtn) .large-acts .hbtn.strong{display:none}
-  .content:has(.addbtn) .large-acts:not(:has(.hbtn:not(.strong))){display:none}
+  .content:has(.ask-add) .large-acts .hbtn.strong{display:none}
+  .content:has(.ask-add) .large-acts:not(:has(.hbtn:not(.strong))){display:none}
   .large:has(.large-acts){display:block}
 }
 

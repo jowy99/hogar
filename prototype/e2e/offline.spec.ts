@@ -12,7 +12,8 @@ test.describe('offline', () => {
   }
 
   async function goRecetas(page: Page) {
-    await page.getByRole('button', { name: 'Recetas' }).click()
+    await page.getByRole('button', { name: 'Menú', exact: true }).click()
+    await page.getByRole('button', { name: 'Recetas', exact: true }).click()
   }
 
   async function goAjustes(page: Page) {

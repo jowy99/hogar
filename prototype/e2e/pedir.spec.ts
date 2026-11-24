@@ -1,0 +1,45 @@
+import { test, expect } from '@playwright/test'
+
+test('pedir: una frase se convierte en propuestas y nada se guarda sin confirmar (AC-24)', async ({ page }) => {
+  await page.goto('/#hoy')
+  await page.getByRole('button', { name: 'Pedir o apuntar' }).click()
+  const sheet = page.getByRole('dialog', { name: '¿Qué hace falta en casa?' })
+  await sheet.getByLabel('Pide o apunta algo').fill('Falta leche de avena y que Leo saque la basura mañana')
+  await sheet.getByRole('button', { name: 'Entender' }).click()
+  const review = page.getByRole('dialog', { name: 'Esto es lo que he entendido' })
+  await expect(review.getByText('Leche de avena', { exact: true })).toBeVisible()
+  await expect(review.getByText('Sacar la basura', { exact: true })).toBeVisible()
+  await review.getByRole('button', { name: 'Cancelar' }).click()
+  await page.goto('/#compra')
+  await expect(page.locator('main .row').getByText('Leche de avena')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Pedir o apuntar' }).click()
+  await page.getByLabel('Pide o apunta algo').fill('Falta leche de avena y pan rallado')
+  await page.getByLabel('Pide o apunta algo').press('Enter')
+  await page.getByRole('checkbox', { name: 'Añadir Pan rallado' }).click()
+  await page.getByRole('button', { name: 'Añadir 1', exact: true }).click()
+  await expect(page.getByText('1 cosa añadida')).toBeVisible()
+  await expect(page.locator('main .row').getByText('Leche de avena')).toBeVisible()
+  await expect(page.locator('main .row').getByText('Pan rallado')).toHaveCount(0)
+})
+
+test('pedir: lo que no se entiende se explica y se puede elegir a mano', async ({ page }) => {
+  await page.goto('/#hoy')
+  await page.getByRole('button', { name: 'Pedir o apuntar' }).click()
+  await page.getByLabel('Pide o apunta algo').fill('cena')
+  await page.getByRole('button', { name: 'Entender' }).click()
+  await expect(page.getByRole('alert')).toContainText('No lo he entendido')
+  await page.getByRole('button', { name: 'Artículo' }).click()
+  await expect(page.getByRole('dialog', { name: 'Nuevo artículo' })).toBeVisible()
+})
+
+test('menú y recetas comparten pestaña y se alternan con el selector', async ({ page }) => {
+  await page.goto('/#menu')
+  const tabs = page.getByRole('navigation', { name: 'Secciones' })
+  await expect(tabs.getByRole('button', { name: 'Menú' })).toHaveAttribute('aria-current', 'page')
+  await page.getByRole('button', { name: 'Recetas', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Recetas', exact: true })).toBeVisible()
+  await expect(tabs.getByRole('button', { name: 'Menú' })).toHaveAttribute('aria-current', 'page')
+  await page.getByRole('button', { name: 'Semana', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Menú', exact: true })).toBeVisible()
+})
