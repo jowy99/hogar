@@ -23,7 +23,7 @@ const VTIMEZONE = [
 
 /** Escapa texto y quita caracteres de control: un título no puede inyectar líneas. */
 export const escapeText = (s: string): string =>
-  s.replace(/\r\n|\r|\n/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
+  s.replace(/\r\n|\r|\n/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
 
 /** Parte la línea cada 75 octetos sin cortar caracteres. */
 export function foldLine(line: string): string {
@@ -65,6 +65,10 @@ export function buildIcs(name: string, events: FeedEvent[], now: Date): string {
    d. Título de 200 eñes: ninguna línea física pasa de 75 octetos y, al quitar `\r\n ` (con el espacio), vuelve a aparecer `SUMMARY:` seguido de las 200 eñes.
    e. Evento de `23:30` a `00:30` del `2026-12-31`: `DTEND` es `20270101T003000`.
    f. Sin eventos: hay `VTIMEZONE` y ningún `VEVENT`.
+
+Pistas tras el primer intento (corrigen el encargo, no las pruebas pedidas):
+- En `escapeText`, el punto y coma se sustituye por `'\\;'` (dos barras en el código). El encargo tenía una y por eso no se escapaba.
+- Prueba b, mal escrita: `'BEGIN:VCALENDAR'+CRLF` mide 17 caracteres y hay que quitar TODOS los CRLF. Debe ser: `assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'))`, `assert.ok(ics.endsWith('END:VCALENDAR\r\n'))` y `assert.equal(/[\r\n]/.test(ics.replaceAll('\r\n', '')), false)`.
 
 Tu respuesta final es un mensaje de 3 líneas (no lo escribas en ningún archivo) y la última debe ser exactamente:
 ESTADO: HECHO
