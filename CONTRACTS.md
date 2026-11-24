@@ -121,3 +121,18 @@ Reglas:
 - Push sin contenido y solo a servicios conocidos (Google, Mozilla, Apple, Windows), para que el servidor no pueda usarse contra otras direcciones.
 - Un menor solo marca sus tareas y turnos como hechos (cambia CON-02).
 - `recipe.color`, `task.routineRef`, `shoppingItem.position` y `aisle`, y en `routine`: `endDate`, `month`, `weekday`, `time`, `times` y `exceptions`.
+
+## CON-09 · Calendario en Google y Apple (24-11-2026; en implementación)
+
+Cada persona puede crear, por hogar, un enlace privado `.ics` para suscribirse desde Google Calendar, Apple Calendario o ambos. Solo lectura: la app sigue siendo el origen. El enlace contiene los eventos que esa persona puede ver (`canSee` en el momento de la petición), incluidos sus «Solo yo»; nunca los de otras personas que la excluyen.
+
+| Ruta | Quién | Respuesta |
+| --- | --- | --- |
+| `GET /households/:id/calendar-feed` | Miembro | `200 { active, createdAt }` |
+| `POST /households/:id/calendar-feed` | Miembro | `201 { path }` con `/calendar/<token>.ics`. Crea o sustituye: el anterior deja de valer. Es la única vez que se ve |
+| `DELETE /households/:id/calendar-feed` | Miembro | `204` |
+| `GET /calendar/<token>.ics` | Quien tiene el enlace | `200 text/calendar`; `404` si no existe, se revocó o la persona ya no está en el hogar; `429` |
+
+Invariantes: el token (256 bits) se guarda con hash; la ruta no se registra en los logs; sin caché; quien no es miembro recibe `404`. Horas en `Europe/Madrid`. Eventos desde hace 90 días, 2000 como máximo. Lo que Google o Apple ya descargaron no se puede retirar: la interfaz lo avisa.
+
+Fase siguiente, pendiente de credenciales del usuario: Google con permiso limitado a un calendario propio (`calendar.app.created`), porque la suscripción de Google puede tardar alrededor de un día según usuarios.
