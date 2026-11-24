@@ -22,7 +22,7 @@ const pine = (x: number, y: number, k: number, c: string) => <path key={`${x}-${
 /** Puntos de apoyo del dibujo. En ancho, a la derecha del título y por debajo de la navegación. */
 const spots = (W: number) => {
   const wide = W >= 900, col = Math.min(W, W >= 1600 ? 1320 : 1160), c = W / 2
-  return { wide, house: wide ? c + col * 0.36 : W * 0.8, sun: wide ? c + col * 0.14 : W * 0.5, boat: wide ? c + col * 0.02 : W * 0.24 }
+  return { wide, house: wide ? c + col * 0.36 : W * 0.8, sun: wide ? c + col * 0.14 : W > 600 ? W * 0.72 : W * 0.5, boat: wide ? c + col * 0.02 : W > 600 ? W * 0.5 : W * 0.24 }
 }
 
 const PLACES: Record<Place, (W: number, H: number, y: number) => ReactElement> = {

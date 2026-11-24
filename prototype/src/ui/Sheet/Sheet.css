@@ -58,4 +58,5 @@
   .sheet.open{opacity:1;transform:none;transition:opacity .2s ease-out,transform .2s ease-out}
   .grab{display:none}
   .sheet-h{padding-top:10px}
+  .sheet-footer{border-radius:0 0 19px 19px}
 }
