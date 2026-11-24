@@ -1,7 +1,7 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import './Product.css'
 
-/** Dibujo de un producto conocido, junto a su nombre. Sin dibujo propio no se pinta nada. */
+/** Dibujo de un producto conocido. Sin dibujo propio devuelve `fallback`. */
 const ART: [RegExp, ReactElement][] = [
   [/\b(pan|barra|hogaza|baguette)\b/i, <><path d="M6 26c0-9 7-14 18-14s18 5 18 14c0 5-3 7-6 7H12c-3 0-6-2-6-7z" fill="#E7A552" /><path d="m15 20 4 6m4-8 4 6m4-5 4 5" stroke="#A9651F" strokeWidth="2.6" /></>],
   [/\b(leche|yogur|kéfir|nata)/i, <><path d="M15 16 19 7h10l4 9v25H15z" fill="#EAF2FA" stroke="#B9CFE4" strokeWidth="1.5" /><path d="M15 23h18v10H15z" fill="#5AA7E8" /><path d="M19 7h10v4H19z" fill="#3E86C6" /></>],
@@ -20,7 +20,7 @@ const ART: [RegExp, ReactElement][] = [
   [/lechuga|ensalada|espinaca|acelga|pimiento|calabacín|pepino|zanahoria|verdura/i, <><path d="M24 42C10 38 6 24 10 12c8 0 14 4 14 10 0-6 6-10 14-10 4 12 0 26-14 30z" fill="#5FAF55" /><path d="M24 40V24" stroke="#EAF6DF" strokeWidth="2" /></>],
 ]
 
-export function Product({ name }: { name: string }) {
+export function Product({ name, fallback = null }: { name: string; fallback?: ReactNode }) {
   const art = ART.find(([re]) => re.test(name))?.[1]
-  return art ? <svg className="product" viewBox="0 0 48 48" aria-hidden="true">{art}</svg> : null
+  return art ? <svg className="product" viewBox="0 0 48 48" aria-hidden="true">{art}</svg> : fallback
 }

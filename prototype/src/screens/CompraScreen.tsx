@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react'
-import { EmptyState, FormRow, GroupedSection, LargeTitleHeader, ListRow, QuickAction, Sheet, TextButton, HeaderButton } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Product, QuickAction, Sheet, TextButton, HeaderButton, Icon } from '../ui'
 import './columns.css'
 import { formatAmount } from '../core/amount'
 import { useStore, addShoppingItem, applyShoppingPlan, deleteShoppingItem, shoppingPlanOf, togglePurchased, updateShoppingItem, updateShoppingItems } from '../state/store'
 import { aisleOf, groupByAisle } from '../core/aisles'
 import { sortShopping, reorder } from '../core/shoppingOrder'
 import { useDragZone } from '../ui/drag/useDragZone'
-import { Icon } from '../ui/Icon/Icon'
 import type { ShoppingItem } from '../core/model'
 import './CompraScreen.css'
 
 type Unit = 'ud' | 'g' | 'kg' | 'ml' | 'l'
 const UNITS: Unit[] = ['ud', 'g', 'kg', 'ml', 'l']
+const UNIT_LABEL: Record<Unit, string> = { ud: 'Unidad', g: 'g', kg: 'kg', ml: 'ml', l: 'litro' }
+const START: Record<Unit, string> = { ud: '1', g: '250', kg: '1', ml: '250', l: '1' }
+const STEP: Record<Unit, number> = { ud: 1, g: 50, kg: 0.5, ml: 50, l: 0.5 }
 
 const cuenta = (n: number, uno: string, varios: string) => (n > 0 ? `${n} ${n === 1 ? uno : varios}` : '')
 
@@ -116,8 +118,8 @@ export function CompraScreen() {
         squareCheck
         leading={
           item.purchased
-            ? <span className="product-circle" aria-hidden="true">{productInitial(item)}</span>
-            : <span className="product-circle" aria-hidden="true">{productInitial(item)}</span>
+            ? <span className="product-circle" aria-hidden="true"><Product name={item.name} fallback={productInitial(item)} /></span>
+            : <span className="product-circle" aria-hidden="true"><Product name={item.name} fallback={productInitial(item)} /></span>
         }
         subtitle={
           item.source === 'menu' || (item.review && !item.purchased) ? (
@@ -262,6 +264,9 @@ function NewItemSheet({ open, onClose }: { open: boolean; onClose: () => void })
   const [error, setError] = useState<{ field: 'name' | 'qty'; text: string } | null>(null)
   const [added, setAdded] = useState<string[]>([])
 
+  const amount = parseFloat(qty.replace(',', '.')) || 0
+  const show = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',')
+
   const close = () => { setName(''); setQty('1'); setUnit('ud'); setError(null); setAdded([]); onClose() }
   const add = () => {
     if (!name.trim()) { setError({ field: 'name', text: 'Escribe qué hay que comprar.' }); document.getElementById('ni-name')?.focus(); return }
@@ -278,27 +283,35 @@ function NewItemSheet({ open, onClose }: { open: boolean; onClose: () => void })
 
   return (
     <Sheet open={open} title="Nuevo artículo" onCancel={close} onConfirm={add} confirmLabel="Añadir">
-      <div className="group">
-        <FormRow label="Nombre">
-          <input id="ni-name" value={name} required autoComplete="off" enterKeyHint="done"
-            aria-invalid={error?.field === 'name'} aria-describedby={error?.field === 'name' ? 'ni-err' : undefined}
-            onChange={(e) => { setName(e.target.value); setError(null) }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
-        </FormRow>
-        <FormRow label="Cantidad">
-          <input id="ni-qty" inputMode="decimal" value={qty} required autoComplete="off" enterKeyHint="done"
-            aria-invalid={error?.field === 'qty'} aria-describedby={error?.field === 'qty' ? 'ni-err' : undefined}
-            onChange={(e) => { setQty(e.target.value); setError(null) }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
-        </FormRow>
-        <FormRow label="Unidad">
-          <select id="ni-unit" value={unit} onChange={(e) => setUnit(e.target.value as Unit)}>
-            {UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
-          </select>
-        </FormRow>
+      <div className="ni">
+        <div className="ni-head">
+          <span className="ni-art" aria-hidden="true"><Product name={name} fallback={<Icon name="cart" />} /></span>
+          <label className="ni-name">
+            <span>Nombre</span>
+            <input id="ni-name" value={name} required autoComplete="off" enterKeyHint="done" placeholder="Pan, leche, tomates…"
+              aria-invalid={error?.field === 'name'} aria-describedby={error?.field === 'name' ? 'ni-err' : undefined}
+              onChange={(e) => { setName(e.target.value); setError(null) }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
+          </label>
+        </div>
+        <div className="ni-qtyrow">
+          <span className="ni-label" id="ni-qty-l">Cantidad</span>
+          <div className="ni-qty" role="group" aria-labelledby="ni-qty-l">
+            <button type="button" tabIndex={0} aria-label="Quitar" disabled={amount <= STEP[unit]} onClick={() => setQty(show(amount - STEP[unit]))}><Icon name="minus" /></button>
+            <input id="ni-qty" inputMode="decimal" value={qty} required autoComplete="off" enterKeyHint="done" aria-label="Cantidad"
+              aria-invalid={error?.field === 'qty'} aria-describedby={error?.field === 'qty' ? 'ni-err' : undefined}
+              onChange={(e) => { setQty(e.target.value); setError(null) }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
+            <button type="button" tabIndex={0} aria-label="Poner más" onClick={() => setQty(show(amount + STEP[unit]))}><Icon name="plus" /></button>
+          </div>
+        </div>
+        <div className="ni-units" role="group" aria-label="Unidad">
+          {UNITS.map((u) => <button key={u} type="button" tabIndex={0} aria-pressed={u === unit} onClick={() => { if (qty === START[unit]) setQty(START[u]); setUnit(u) }}>{UNIT_LABEL[u]}</button>)}
+        </div>
+        {error && <p id="ni-err" className="form-error" role="alert">{error.text}</p>}
+        {added.length > 0 && <ul className="ni-list" aria-hidden="true">{added.slice(-6).map((a, i) => <li key={`${a}-${i}`}><Product name={a} fallback={<Icon name="check" />} />{a}</li>)}</ul>}
+        <p className="vh" role="status">{added.length > 0 && `${added.length === 1 ? '1 añadido' : `${added.length} añadidos`}: ${added.slice(-3).join(', ')}`}</p>
       </div>
-      <p className="hint ni-added" role="status">{added.length > 0 && `${added.length === 1 ? '1 añadido' : `${added.length} añadidos`}: ${added.slice(-3).join(', ')}`}</p>
-      {error && <p id="ni-err" className="hint form-error" role="alert">{error.text}</p>}
     </Sheet>
   )
 }
