@@ -130,3 +130,7 @@ Referencia consultada el 11 de noviembre de 2026. [Instrucciones persistentes de
 - **Pendiente:** visto bueno de Hoy; después Tareas, Menú (texto pequeño en escritorio), Compra y Recetas (E3). Prueba intermitente de agenda. Botón + sobre el contenido. `ui.sh` y el estado `stash@{0}` (copia de E6, ya confirmado) se pueden limpiar.
 - **B1:** el + pasa a la cabecera, junto al avatar (a prueba, pedido por el usuario); retirado `QuickAdd`. **Cena en grande** en los seis temas sin paisaje. **Y1:** «Sincronizar ahora» ya no se pierde si hay otra en marcha (`core/sync/singleFlight.ts`).
 - **Agenda intermitente (WebKit):** tras Y1, 1 fallo en 11 vueltas completas; sin capturar la causa.
+- **Pedir (REQ-24), opción 1 elegida por el usuario:** I1 (`core/interpret.ts`, local, sin red), I2 (`screens/Ask`), I3 (centro de la barra, Recetas dentro de Menú, fila «Añadir», sin + en la cabecera), I4. Las hojas cerradas ya no dejan su contenido en la página.
+- **Pantallas grandes:** G1 (barra lateral y campo ⌘K), G2 (Hoy a dos y tres columnas), G3 (remates) y E3 (desde 768 px «Cocinar» estaba oculto sin alternativa; corregido con prueba).
+- **Pruebas:** 621 unitarias y E2E 192/192. Escritorio visto solo en Chromium. Sin repetir con servidor real.
+- **Pendiente:** visto bueno del usuario; boceto de Menú y Recetas en grande; hueco bajo las comidas de Hoy; plato sin centrar en la receta a 768 px; frases que se entienden mal («Leo, saca la basura», «… y el viernes pizza»).

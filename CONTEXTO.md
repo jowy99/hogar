@@ -149,7 +149,7 @@ Pendientes salvo que se indique. Navegación global: **pendiente de aprobación*
 
 | Bloque | Pantallas y flujos |
 | --- | --- |
-| Navegación global | Barra móvil, barra de escritorio, botón del hogar, botón añadir, aviso de versión |
+| Navegación global | Barra móvil con Pedir en el centro, barra lateral y campo para pedir en escritorio, botón del hogar, aviso de versión |
 | Hoy | Hoy, Semana, menú de la semana, avisos, turno |
 | Tareas | Pendientes, rutinas, reparto, nueva/editar tarea, repetición, turno, intercambio, plan de limpieza |
 | Menú | Semana, comida, proponer semana, plantillas (lista y aplicar), sugerencias |
