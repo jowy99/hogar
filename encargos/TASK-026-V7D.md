@@ -19,3 +19,5 @@ Lee primero `encargos/REGLAS-UI.md` y síguelo. Vistas de captura: receta, recet
 - Quita `.rdetail{overflow-x:hidden}`: anula la barra fija. Si hace falta, `overflow-x:clip`.
 - Portada a sangre sin `100vw` (mide la barra de desplazamiento): `margin-inline:calc(var(--gutter) * -1)` y `width:auto`.
 - Conserva el resto: la flecha y la reserva de la barra van bien.
+
+Medido en WebKit a 768 px: `.rhero` mide 800 px (x=0). Es `width:100%` sumado a los márgenes negativos, o esos márgenes aplicándose donde su contenedor no tiene relleno. Usa `width:auto` con `margin-inline:calc(var(--gutter) * -1)` SOLO dentro de `@media(max-width:767px)`, y fuera de ella `width:auto;margin-inline:0;max-width:100%`. Es lo único que falta: no toques nada más y termina con ESTADO: HECHO.
