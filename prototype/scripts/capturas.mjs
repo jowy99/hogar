@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 const [vista, tam = 'movil', tema = 'costa', modo = 'claro'] = process.argv.slice(2)
 const SKIN = { costa: 'postal', bosque: 'postal', lavanda: 'postal', citrico: 'mosaico', sorbete: 'mosaico', oceano: 'mosaico', azafran: 'revista', oliva: 'revista', cobalto: 'revista' }
-const SIZE = { mini: [320, 700], tablet: [820, 1100], ancho: [1920, 1080], movil: [390, 844], pc: [1440, 900] }
+const SIZE = { mini: [320, 700], tablet: [820, 1100], portatil: [1285, 820], ancho: [1920, 1080], movil: [390, 844], pc: [1440, 900] }
 const go = (h) => (p) => p.evaluate((x) => { location.hash = x }, h)
 const click = (p, name) => p.getByRole('button', { name }).filter({ visible: true }).first().click()
 const V = {
@@ -48,6 +48,7 @@ console.log((await p.evaluate(() => {
     if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) {
       const rg = document.createRange(); rg.selectNodeContents(e); const lines = new Set([...rg.getClientRects()].map((q) => Math.round(q.top))).size, txt = e.textContent.trim()
       if (lines > 3 && txt.length / lines < 7) out.push(`APRETADO ${name(e)}: ${lines} líneas para ${txt.length} letras`)
+      { const pr = e.parentElement.getBoundingClientRect(), tr = rg.getBoundingClientRect(); if (tr.right > pr.right + 2 && cs.textOverflow !== 'ellipsis' && cs.overflowX === 'visible' && !/auto|scroll/.test(getComputedStyle(e.parentElement).overflowX)) out.push(`SOLAPADO ${name(e)} se sale ${Math.round(tr.right - pr.right)}px`) }
       for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll') break; if (o === 'hidden' || o === 'clip') { const ar = a.getBoundingClientRect(), tr = rg.getBoundingClientRect(); if (tr.right > ar.right + 2 && cs.textOverflow !== 'ellipsis') out.push(`RECORTADO ${name(e)}`); break } }
       let n = e, bg = null
       while (n && !bg) { const s = getComputedStyle(n); if (s.backgroundImage !== 'none') break; const c = rgba(s.backgroundColor); if (c[3] > 250) bg = c; n = n.parentElement }
