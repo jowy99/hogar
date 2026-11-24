@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 const [vista, tam = 'movil', tema = 'costa', modo = 'claro'] = process.argv.slice(2)
 const SKIN = { costa: 'postal', bosque: 'postal', lavanda: 'postal', citrico: 'mosaico', sorbete: 'mosaico', oceano: 'mosaico', azafran: 'revista', oliva: 'revista', cobalto: 'revista' }
-const SIZE = { mini: [320, 700], movil: [390, 844], pc: [1440, 900] }
+const SIZE = { mini: [320, 700], tablet: [820, 1100], ancho: [1920, 1080], movil: [390, 844], pc: [1440, 900] }
 const go = (h) => (p) => p.evaluate((x) => { location.hash = x }, h)
 const click = (p, name) => p.getByRole('button', { name }).filter({ visible: true }).first().click()
 const V = {
@@ -24,7 +24,7 @@ const b = await chromium.launch()
 const p = await (await b.newContext({ viewport: { width, height }, deviceScaleFactor: tam === 'pc' ? 0.7 : 1, colorScheme: modo === 'oscuro' ? 'dark' : 'light', serviceWorkers: 'block', reducedMotion: 'reduce' })).newPage()
 p.on('pageerror', (e) => console.log('ERROR JS:', e.message))
 await p.addInitScript(([t, s, a]) => { localStorage.setItem('aspecto', `${t}|${s}`); if (!a) localStorage.setItem('sesion', JSON.stringify({ accountId: 'a1a1a1a1-0000-0000-0000-000000000001', name: 'Ana', email: 'prueba@ejemplo.es', method: 'password', since: '2026-11-11T08:00:00.000Z' })) }, [tema, SKIN[tema], acceso])
-await p.goto('http://localhost:5173/'); await p.waitForTimeout(900)
+await p.goto(process.env.BASE ?? 'http://localhost:5173/'); await p.waitForTimeout(900)
 if (V[vista]) await V[vista](p)
 await p.waitForTimeout(900)
 mkdirSync(new URL('../.capturas', import.meta.url), { recursive: true })
@@ -46,6 +46,9 @@ console.log((await p.evaluate(() => {
     const cs = getComputedStyle(e)
     if (cs.visibility === 'hidden') continue
     if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) {
+      const rg = document.createRange(); rg.selectNodeContents(e); const lines = new Set([...rg.getClientRects()].map((q) => Math.round(q.top))).size, txt = e.textContent.trim()
+      if (lines > 3 && txt.length / lines < 7) out.push(`APRETADO ${name(e)}: ${lines} líneas para ${txt.length} letras`)
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll') break; if (o === 'hidden' || o === 'clip') { const ar = a.getBoundingClientRect(), tr = rg.getBoundingClientRect(); if (tr.right > ar.right + 2 && cs.textOverflow !== 'ellipsis') out.push(`RECORTADO ${name(e)}`); break } }
       let n = e, bg = null
       while (n && !bg) { const s = getComputedStyle(n); if (s.backgroundImage !== 'none') break; const c = rgba(s.backgroundColor); if (c[3] > 250) bg = c; n = n.parentElement }
       if (bg && !e.closest('[disabled]')) { const [x, y] = [lum(rgba(cs.color)), lum(bg)].sort((a, z) => z - a), k = (x + 0.05) / (y + 0.05), big = parseFloat(cs.fontSize) >= 24; if (k < (big ? 3 : 4.5)) out.push(`CONTRASTE ${k.toFixed(1)} en ${name(e)}`) }
