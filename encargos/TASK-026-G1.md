@@ -45,5 +45,18 @@ Aprobado por el usuario: desde 900 px, navegación a la izquierda (como iPad y M
 }
 ```
 Capturas (ábrelas): `npm --prefix prototype run capturas -- hoy portatil costa claro` y `npm --prefix prototype run capturas -- compra ancho oceano oscuro`. Sin DESBORDE ni CONTRASTE nuevos. Después `npm --prefix prototype run check`.
+PISTA DEL DIRECTOR (causa exacta): en `prototype/src/themes/estilos.css` las reglas nuevas quedaron FUERA del `@media (min-width:900px)` (por eso la barra lateral sale en el móvil) y se borraron cinco líneas comunes. Arréglalo así, sin tocar nada más:
+1. Justo después del comentario `/* ── Común: barra lateral en escritorio ── */` vuelve a poner estas líneas:
+.shell{position:relative}
+/* Sin z-index: un contexto de apilado propio dejaba el modo cocina por debajo de la navegación. */
+.content{position:relative}
+.group,.rcard,.meal4{border:0;box-shadow:none}
+.ghead{font-size:20px;font-weight:700;letter-spacing:-.02em;text-transform:none}
+.ghead::before{display:none}
+@media (min-width:900px){
+2. Deja a continuación, dentro de esa consulta, las reglas que van de `.shell{display:grid;…}` a `.content{max-width:1440px;…}`, añade `.large{padding-top:var(--sp-4)}` y cierra con `}`.
+3. La consulta que empieza por `@media (min-width:900px){.mr-switch{display:none}` queda en una línea: `@media (min-width:900px){.mr-switch{display:none}}` (borra de ella `.large` y su llave sobrante).
+Las demás partes (App, Sidebar, Ask.css, Scene.css) están bien: no las toques. Después `npm --prefix prototype run check` y acaba.
+
 Tu respuesta final es un mensaje de 4 líneas y la última debe ser exactamente:
 ESTADO: HECHO
