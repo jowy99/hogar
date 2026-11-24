@@ -6,8 +6,8 @@ export const LOOKS: Look[] = [
     "id": "costa",
     "skin": "postal",
     "label": "Costa",
-    "bg": "#EAF4F6",
-    "bgDark": "#12293A",
+    "bg": "#eeeff3",
+    "bgDark": "#07080a",
     "swatch": [
       "#8FD3E8",
       "#FBE3C8",
@@ -23,8 +23,8 @@ export const LOOKS: Look[] = [
     "id": "bosque",
     "skin": "postal",
     "label": "Bosque",
-    "bg": "#F0F4EA",
-    "bgDark": "#18281D",
+    "bg": "#eeeff1",
+    "bgDark": "#070909",
     "swatch": [
       "#CFE5C4",
       "#FBF0C9",
@@ -40,8 +40,8 @@ export const LOOKS: Look[] = [
     "id": "lavanda",
     "skin": "postal",
     "label": "Lavanda",
-    "bg": "#F5F1FA",
-    "bgDark": "#231B3D",
+    "bg": "#efeef4",
+    "bgDark": "#08080b",
     "swatch": [
       "#D9C8F3",
       "#FFDCD2",
@@ -57,102 +57,102 @@ export const LOOKS: Look[] = [
     "id": "citrico",
     "skin": "mosaico",
     "label": "Cítrico",
-    "bg": "#FFFDF7",
-    "bgDark": "#2A2721",
+    "bg": "#f0eff0",
+    "bgDark": "#090808",
     "swatch": [
-      "#FFC93C",
-      "#FF8D5C",
-      "#A8E06C"
+      "#9A5200",
+      "#f0eff0",
+      "#FFFFFF"
     ],
     "swatchDark": [
-      "#F2BC35",
-      "#F0804F",
-      "#97CE5E"
+      "#FFBF4D",
+      "#090808",
+      "#1C1C1F"
     ]
   },
   {
     "id": "sorbete",
     "skin": "mosaico",
     "label": "Sorbete",
-    "bg": "#FFF8FA",
-    "bgDark": "#321F2E",
+    "bg": "#f1eef2",
+    "bgDark": "#0a0809",
     "swatch": [
-      "#FFB3C7",
-      "#FFCF9E",
-      "#C7B8FF"
+      "#A83260",
+      "#f1eef2",
+      "#FFFFFF"
     ],
     "swatchDark": [
-      "#F49DB5",
-      "#F2BD88",
-      "#B5A4F2"
+      "#FF9DB8",
+      "#0a0809",
+      "#1C1C1F"
     ]
   },
   {
     "id": "oceano",
     "skin": "mosaico",
     "label": "Océano",
-    "bg": "#F7FBFF",
-    "bgDark": "#172A45",
+    "bg": "#eeeff4",
+    "bgDark": "#07080b",
     "swatch": [
-      "#7CC6FF",
-      "#FFD98A",
-      "#8EE3D0"
+      "#0B5FC4",
+      "#eeeff4",
+      "#FFFFFF"
     ],
     "swatchDark": [
-      "#69B4EE",
-      "#EEC673",
-      "#79CFBC"
+      "#6DB3FF",
+      "#07080b",
+      "#1C1C1F"
     ]
   },
   {
     "id": "azafran",
     "skin": "revista",
     "label": "Azafrán",
-    "bg": "#FFFEFB",
-    "bgDark": "#2B2116",
+    "bg": "#f1eff1",
+    "bgDark": "#090808",
     "swatch": [
-      "#F3A52B",
-      "#FFFEFB",
-      "#A34410"
+      "#B0470C",
+      "#f1eff1",
+      "#FFFFFF"
     ],
     "swatchDark": [
-      "#8A4B0A",
-      "#2B2116",
-      "#F8B34A"
+      "#FFAB5C",
+      "#090808",
+      "#1C1C1F"
     ]
   },
   {
     "id": "oliva",
     "skin": "revista",
     "label": "Oliva",
-    "bg": "#FDFEF9",
-    "bgDark": "#21271A",
+    "bg": "#eeeff0",
+    "bgDark": "#080908",
     "swatch": [
-      "#5E7426",
-      "#FDFEF9",
-      "#4B611A"
+      "#4B611A",
+      "#eeeff0",
+      "#FFFFFF"
     ],
     "swatchDark": [
-      "#3B4A17",
-      "#21271A",
-      "#BBD26E"
+      "#BBD26E",
+      "#080908",
+      "#1C1C1F"
     ]
   },
   {
     "id": "cobalto",
     "skin": "revista",
     "label": "Cobalto",
-    "bg": "#FCFDFF",
-    "bgDark": "#18213A",
+    "bg": "#edeff4",
+    "bgDark": "#07080b",
     "swatch": [
-      "#2450DB",
-      "#FCFDFF",
-      "#1D44C4"
+      "#1D44C4",
+      "#edeff4",
+      "#FFFFFF"
     ],
     "swatchDark": [
-      "#1B3798",
-      "#18213A",
-      "#93AEFF"
+      "#93AEFF",
+      "#07080b",
+      "#1C1C1F"
     ]
   }
 ]

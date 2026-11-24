@@ -33,10 +33,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: transparent;
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
   color: var(--fg);
   font-size: 0.85rem;
   font-weight: 500;
@@ -46,14 +46,8 @@
   min-width: 44px;
 }
 
-.toggle-aisle:hover {
-  background: var(--tint-bg);
-}
-
 .toggle-aisle.on {
   background: var(--tint-bg);
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 .toggle-aisle svg {
@@ -82,8 +76,7 @@
   gap: var(--sp-2);
   padding: var(--sp-4);
   margin-bottom: var(--sp-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 0;
   background: var(--surface);
   font-size: 0.875rem;
   line-height: 1.4;
@@ -105,13 +98,13 @@
 
 .plan-notice-btn {
   align-self: flex-start;
-  padding: var(--sp-2) var(--sp-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--fg);
+  padding: 0 var(--sp-5);
+  border: 0;
+  border-radius: 999px;
+  background: var(--tint-bg);
+  color: var(--accent);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 650;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
   min-height: 44px;
@@ -119,7 +112,6 @@
 
 .plan-notice-btn:hover {
   background: var(--tint-bg);
-  border-color: var(--accent);
 }
 
 /* ── Body ───────────────────────────────────────── */
@@ -171,7 +163,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--tint-bg);
+  background: var(--fill);
   color: var(--fg);
   font-size: 0.9rem;
   font-weight: 600;
@@ -236,6 +228,10 @@
 .toggle-aisle {
   margin-left: auto;
 }
+
+/* Huecos iguales de 24 px en móvil */
+.compra-side > :last-child{margin-bottom:0}
+.compra-main .gsec:first-child{margin-top:0}
 
 /* Nuevo artículo */
 .ni{display:grid;gap:var(--sp-5);padding:0 var(--sp-4)}

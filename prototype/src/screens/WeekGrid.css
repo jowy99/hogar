@@ -19,4 +19,4 @@
 .wslot.empty:hover{border-color:var(--accent)}
 
 /* Franja del color de la receta: separada del borde para que la curva no la deforme. */
-.wslot:not(.empty)::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--rc,var(--c-menu))}
+.wslot:not(.empty)::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--rc,var(--line))}

@@ -4,8 +4,6 @@
   `data-look` = tema, `data-skin` = estilo, `data-theme` = claro u oscuro forzado (sin él, el del sistema).
 */
 @font-face{font-family:Onest;src:url("/fonts/onest.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Bricolage Grotesque";src:url("/fonts/bricolage.woff2") format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:Figtree;src:url("/fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:"Young Serif";src:url("/fonts/young-serif.woff2") format("woff2");font-weight:400;font-display:swap}
 :root{
   color-scheme:light dark;
@@ -14,12 +12,11 @@
   --terra:var(--c-menu);--ev:var(--c-agenda);--sw-ok:var(--ok);--sw-del:var(--danger);
   /* Espaciado (escala de 4) */
   --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;--sp-12:48px;
-  --gutter:16px;--radius:22px;--radius-sm:14px;--section-gap:var(--sp-8);
-  --card-line:1px solid transparent;--card-sh:0 10px 30px -14px var(--sh);
+  --gutter:16px;--radius:24px;--radius-sm:14px;--section-gap:var(--sp-8);
+  --card-line:0 solid transparent;--card-sh:none;
   --spring:cubic-bezier(.34,1.45,.64,1);
 }
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{color-scheme:dark}
-:root[data-skin="mosaico"]{--text:"Bricolage Grotesque",var(--sys);--w-title:800;--track-title:-.045em;--radius:26px;--radius-sm:16px;--card-sh:none}
-:root[data-skin="revista"]{--text:Figtree,var(--sys);--display:"Young Serif",Georgia,serif;--w-title:400;--track-title:-.02em;--radius:14px;--radius-sm:10px;--card-line:1px solid var(--line);--card-sh:none}
+:root[data-type="serif"]{--display:"Young Serif",Georgia,serif;--w-title:400;--track-title:-.02em}
 @media (min-width:900px){:root{--gutter:0px}}

@@ -28,7 +28,6 @@ export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) 
 /** Primer tono, moviendo L, que cumple `t` contra todos los fondos. */
 const fit = (L, C, H, bgs, t, d) => { for (let l = L; l > 0.05 && l < 0.99; l += d * 0.01) { const c = oklch(l, C, H); if (bgs.every((b) => contrast(c, b) >= t)) return c } throw new Error(`sin tono para ${[L, C, H]}`) }
 
-const AREAS = { tareas: 250, menu: 38, compra: 78, agenda: 345, recetas: 300 }
 const RECIPE = { rojo: 25, naranja: 48, ambar: 75, lima: 125, verde: 150, turquesa: 190, celeste: 225, azul: 258, violeta: 295, fucsia: 330, rosa: 5, gris: null }
 
 const T = {
@@ -43,27 +42,44 @@ const T = {
   cobalto: { skin: 'revista', label: 'Cobalto', l: { bg: '#FCFDFF', surface: '#FFFFFF', fg: '#0D1838', muted: '#515C7C', accent: '#1D44C4', hero: '#2450DB', herofg: '#FFFFFF' }, d: { bg: '#18213A', surface: '#212C4A', fg: '#EBF0FF', muted: '#A4AFCE', accent: '#93AEFF', hero: '#1B3798', herofg: '#F3F6FF' } },
 }
 
-function tokens(x, dark) {
-  const t = { ...x }
+/** Dirección «Aire» (24-11-2026): una base neutra para todos; cada tema pone solo su acento y, en Postal, el paisaje de Hoy. */
+const ACENTO = {
+  costa: ['#0A6C88', '#62C5E0'], bosque: ['#2C6B3C', '#8AD48F'], lavanda: ['#6A45A8', '#C6A6FF'],
+  citrico: ['#9A5200', '#FFBF4D'], sorbete: ['#A83260', '#FF9DB8'], oceano: ['#0B5FC4', '#6DB3FF'],
+  azafran: ['#B0470C', '#FFAB5C'], oliva: ['#4B611A', '#BBD26E'], cobalto: ['#1D44C4', '#93AEFF'],
+}
+const PAISAJE = ['sand', 'm2', 'r1', 'r2', 's1', 's2', 'sun', 'h1', 'h2', 'wall', 'roof', 'win', 'tree', 'skyfg']
+
+function tokens(x, dark, id) {
+  const t = Object.fromEntries(PAISAJE.filter((n) => x[n]).map((n) => [n, x[n]]))
+  t.accent = ACENTO[id][dark ? 1 : 0]
+  t.bg = mix(dark ? '#050506' : '#F2F2F5', t.accent, dark ? 0.03 : 0.02)
+  t.surface = dark ? '#1C1C1F' : '#FFFFFF'
+  t.fg = dark ? '#F5F5F7' : '#111214'
+  t.sh = dark ? 'rgb(0 0 0 / .5)' : 'rgb(17 18 20 / .18)'
   const bg = [t.bg, t.surface]
-  t.tint = t.tint ?? mix(t.bg, t.accent, dark ? 0.16 : 0.1)
-  t['tint-bg'] = t.tint; delete t.tint
+  t['tint-bg'] = mix(t.surface, t.accent, dark ? 0.16 : 0.1)
+  t.fill = dark ? '#2A2A2F' : '#ECECF0'
   t.sunk = mix(t.bg, t.fg, dark ? 0.1 : 0.06); t.side = t.bg
-  t.line = mix(t.bg, t.fg, dark ? 0.2 : 0.12); t.sep = mix(t.surface, t.fg, dark ? 0.14 : 0.09)
+  t.muted = fit(dark ? 0.68 : 0.52, 0.008, 265, [...bg, t['tint-bg'], t.sunk, t.fill], 4.6, dark ? 1 : -1)
+  t.line = dark ? '#34343A' : '#E1E1E7'; t.sep = dark ? '#2F2F35' : '#EAEAEF'
   t['accent-fg'] = contrast(t.accent, '#ffffff') >= 4.5 ? '#ffffff' : mix(t.bg, '#000000', 0.55)
   if (contrast(t['accent-fg'], t.accent) < 4.5) t['accent-fg'] = '#101010'
   const [, a, b] = rgb2lab(t.fg); const hue = (Math.atan2(b, a) * 180) / Math.PI
   t.control = t.control && bg.every((c) => contrast(t.control, c) >= 3.05) ? t.control : fit(dark ? 0.6 : 0.64, 0.02, hue, bg, 3.05, dark ? 1 : -1)
   t['warn-bg'] = dark ? mix(t.surface, '#E8853F', 0.16) : mix(t.surface, '#E8853F', 0.12)
-  const all = [...bg, t['tint-bg'], t.sunk]
+  const all = [...bg, t['tint-bg'], t.sunk, t.fill]
   t.warn = fit(dark ? 0.78 : 0.5, 0.12, 48, [...all, t['warn-bg']], 4.6, dark ? 1 : -1)
   t.danger = fit(dark ? 0.75 : 0.52, dark ? 0.13 : 0.19, 26, all, 4.6, dark ? 1 : -1)
   t.ok = fit(dark ? 0.78 : 0.52, 0.13, 150, all, 4.6, dark ? 1 : -1)
-  t['c-hoy'] = t.accent; t['c-ajustes'] = t.muted
-  for (const [k, h] of Object.entries(AREAS)) t['c-' + k] = fit(dark ? 0.8 : 0.54, 0.13, h, all, 4.5, dark ? 1 : -1)
+  // Sin un color por área: compiten con los platos y con la acción principal.
+  for (const k of ['hoy', 'tareas', 'menu', 'compra', 'agenda', 'recetas']) t['c-' + k] = t.accent
+  t['c-ajustes'] = t.muted
+  // Nombres de los estilos anteriores, ya neutros; se retiran al repasar cada pantalla.
+  t.hero = t.bg; t.herofg = t.fg; t.ink = t.fg
+  for (const c of ['c1', 'c2', 'c3', 'c4', 'c5']) t[c] = t.surface
   for (const [k, h] of Object.entries(RECIPE)) t['rc-' + k] = fit(dark ? 0.72 : 0.62, h === null ? 0.01 : 0.17, h ?? 0, all, 3.05, dark ? 1 : -1)
-  t['seg-lens'] = dark ? mix(t.surface, t.fg, 0.1) : '#ffffff'
-  t.fill = mix(t.surface, t.fg, dark ? 0.07 : 0.06)
+  t['seg-lens'] = dark ? '#3B3B41' : '#FFFFFF'
   t.press = dark ? 'rgb(255 255 255 / .07)' : 'rgb(0 0 0 / .05)'
   // Navegación: color propio, opaco y claramente distinto del fondo y de las tarjetas.
   t.nav = t.bar ?? (dark ? mix(t.surface, t.fg, 0.14) : mix(t.fg, t.accent, 0.35))
@@ -71,7 +87,6 @@ function tokens(x, dark) {
   t['nav-on'] = t.barfg ?? (dark ? t.accent : t.s2 ?? t.hero ?? t.accent)
   if (contrast(t['nav-on'], t.nav) < 4.6) t['nav-on'] = mix(t['nav-on'], '#ffffff', 0.7)
   t['nav-ink'] = contrast('#0d1216', t['nav-on']) >= 4.5 ? '#0d1216' : '#ffffff'
-  t.sh = t.sh ?? (dark ? 'rgb(0 0 0 / .45)' : 'rgb(0 0 0 / .16)')
   return t
 }
 
@@ -80,6 +95,8 @@ const check = (name, t) => {
   const need = (a, b, min) => { if (contrast(t[a], t[b]) < min) bad.push(`${name} ${a}/${b} ${contrast(t[a], t[b]).toFixed(2)} < ${min}`) }
   for (const b of ['bg', 'surface', 'tint-bg', 'sunk', 'fill']) { need('fg', b, 4.5); need('muted', b, 4.5) }
   for (const b of ['bg', 'surface', 'tint-bg', 'seg-lens']) need('accent', b, 4.5)
+  for (const b of ['bg', 'surface', 'fill', 'tint-bg']) for (const a of ['danger', 'warn', 'ok']) need(a, b, 4.5)
+  for (const b of ['bg', 'surface']) need('control', b, 3)
   need('accent-fg', 'accent', 4.5)
   if (t.skyfg) { need('skyfg', 's1', 4.5); need('skyfg', 's2', 4.5) }
   if (t.hero) need('herofg', 'hero', 4.5)
@@ -90,10 +107,10 @@ const check = (name, t) => {
 let css = '/* Generado por scripts/temas.mjs: no editar a mano. */\n'
 const meta = []
 for (const [id, d] of Object.entries(T)) {
-  const l = tokens(d.l, false), k = tokens(d.d, true)
+  const l = tokens(d.l, false, id), k = tokens(d.d, true, id)
   check(`${id} claro`, l); check(`${id} oscuro`, k)
   css += `:root[data-look="${id}"]{\n` + Object.keys(l).map((n) => `  --${n}:light-dark(${l[n]},${k[n]});`).join('\n') + '\n}\n'
-  const sw = d.skin === 'postal' ? ['s1', 's2', 'h2'] : d.skin === 'mosaico' ? ['c1', 'c2', 'c3'] : ['hero', 'bg', 'accent']
+  const sw = d.skin === 'postal' ? ['s1', 's2', 'h2'] : ['accent', 'bg', 'surface']
   meta.push({ id, skin: d.skin, label: d.label, bg: l.bg, bgDark: k.bg, swatch: sw.map((n) => l[n]), swatchDark: sw.map((n) => k[n]) })
 }
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }

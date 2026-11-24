@@ -30,8 +30,8 @@
 .row:not(.task):not(:has(.kic,.evbar,.photo,.av:first-child)) .front::after{left:16px}
 .row .back{visibility:hidden}
 .row.sw .back{visibility:visible}
-.av{background:var(--tint-bg);color:var(--accent)}
-.evbar{background:var(--c-agenda)}
+.av{background:var(--fill);color:var(--muted)}
+.evbar{background:var(--control)}
 .row .front{min-height:52px}
 .t-open{cursor:pointer}.t-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 

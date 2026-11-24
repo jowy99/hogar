@@ -196,7 +196,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
                     </>
                   }
                   link={!!recipe}
-                  leading={<span className="rc-bar" style={{ background: colorOf(meal) ?? 'var(--c-menu)' }} aria-hidden="true" />}
+                  leading={<span className="rc-bar" style={{ background: colorOf(meal) ?? 'var(--line)' }} aria-hidden="true" />}
                   onClick={recipe ? () => onOpenRecipe(`${recipe.id}@${meal.date}`) : edit}
                   swipeActions={[
                     { label: 'Sugerir', tone: 'ok', onSelect: () => setSuggesting(meal) },

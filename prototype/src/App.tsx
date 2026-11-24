@@ -79,7 +79,7 @@ function Home() {
     <HomeContext.Provider value={home}>
     <div className="app shell">
       <PlateDefs />
-      {look.skin === 'postal' && <Scene place={look.id as Place} tall={tab === 'hoy'} />}
+      {look.skin === 'postal' && tab === 'hoy' && <Scene place={look.id as Place} tall />}
       <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
       <main className="content">
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
