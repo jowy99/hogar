@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
 import { Icon } from '../Icon/Icon'
@@ -7,6 +7,13 @@ import './Sheet.css'
 export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guardar', children }: { open: boolean; title: string; onCancel: () => void; onConfirm?: () => void; confirmLabel?: string; children: ReactNode }) {
   const id = useId()
   const ref = useRef<HTMLDivElement>(null)
+  // Cerrada no deja su contenido en la página: dos hojas iguales repetirían identificadores. Espera a la animación de cierre.
+  const [lingering, setLingering] = useState(false)
+  useEffect(() => {
+    if (open) { setLingering(true); return }
+    const t = window.setTimeout(() => setLingering(false), 500)
+    return () => window.clearTimeout(t)
+  }, [open])
   useEffect(() => {
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
@@ -37,7 +44,7 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
             <Icon name="close" />
           </button>
         </div>
-        <div className="sheet-body">{children}</div>
+        <div className="sheet-body">{(open || lingering) && children}</div>
         {onConfirm && (
           <div className="sheet-footer">
             <button type="button" className="sheet-btn" onClick={onConfirm} tabIndex={0}>
