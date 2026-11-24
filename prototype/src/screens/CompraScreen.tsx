@@ -257,26 +257,33 @@ function PlanSheet({ open, plan, onClose }: { open: boolean; plan: ReturnType<ty
 
 function NewItemSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState('')
-  const [qty, setQty] = useState('')
+  const [qty, setQty] = useState('1')
   const [unit, setUnit] = useState<Unit>('ud')
   const [error, setError] = useState<{ field: 'name' | 'qty'; text: string } | null>(null)
+  const [added, setAdded] = useState<string[]>([])
 
-  const close = () => { setName(''); setQty(''); setUnit('ud'); setError(null); onClose() }
+  const close = () => { setName(''); setQty('1'); setUnit('ud'); setError(null); setAdded([]); onClose() }
   const add = () => {
     if (!name.trim()) { setError({ field: 'name', text: 'Escribe qué hay que comprar.' }); document.getElementById('ni-name')?.focus(); return }
     const qtyNum = parseFloat(qty.replace(',', '.'))
     if (isNaN(qtyNum) || qtyNum <= 0) { setError({ field: 'qty', text: 'Escribe una cantidad mayor que cero.' }); document.getElementById('ni-qty')?.focus(); return }
     void addShoppingItem({ name: name.trim(), qty: qtyNum, unit })
-    close()
+    setAdded((a) => [...a, name.trim()])
+    setName('')
+    setQty('1')
+    setUnit('ud')
+    setError(null)
+    document.getElementById('ni-name')?.focus()
   }
 
   return (
     <Sheet open={open} title="Nuevo artículo" onCancel={close} onConfirm={add} confirmLabel="Añadir">
       <div className="group">
         <FormRow label="Nombre">
-          <input id="ni-name" value={name} required autoComplete="off" enterKeyHint="next"
+          <input id="ni-name" value={name} required autoComplete="off" enterKeyHint="done"
             aria-invalid={error?.field === 'name'} aria-describedby={error?.field === 'name' ? 'ni-err' : undefined}
-            onChange={(e) => { setName(e.target.value); setError(null) }} />
+            onChange={(e) => { setName(e.target.value); setError(null) }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
         </FormRow>
         <FormRow label="Cantidad">
           <input id="ni-qty" inputMode="decimal" value={qty} required autoComplete="off" enterKeyHint="done"
@@ -290,6 +297,7 @@ function NewItemSheet({ open, onClose }: { open: boolean; onClose: () => void })
           </select>
         </FormRow>
       </div>
+      <p className="hint ni-added" role="status">{added.length > 0 && `${added.length === 1 ? '1 añadido' : `${added.length} añadidos`}: ${added.slice(-3).join(', ')}`}</p>
       {error && <p id="ni-err" className="hint form-error" role="alert">{error.text}</p>}
     </Sheet>
   )
