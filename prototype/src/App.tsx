@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Icon, HomeButton, HomeContext, PlateDefs, Scene, Sidebar, TabBar, UpdatePill, type NavItem, type Place } from './ui'
+import { ChatIcon, HomeButton, HomeContext, PlateDefs, Scene, Sidebar, TabBar, UpdatePill, type NavItem, type Place } from './ui'
 import { useLook } from './state/look'
 import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
 import './App.css'
-import { HOUSEHOLD, REMOTE, syncNow, useStore } from './state/store'
+import { HOUSEHOLD, ME, REMOTE, syncNow, useStore } from './state/store'
 import { signOut } from './state/authProvider'
 import { Entry } from './screens/Entry'
 import { readSession, clearSession } from './state/auth'
@@ -17,16 +17,16 @@ import { CompraScreen } from './screens/CompraScreen'
 import { RecetasScreen } from './screens/RecetasScreen'
 import { openRecipe } from './state/recipeOrigin'
 import { AjustesScreen } from './screens/AjustesScreen'
-import { Ask } from './screens/Ask'
+import { Chat } from './screens/Chat'
 
 export type Tab = 'hoy' | 'tareas' | 'menu' | 'compra' | 'recetas' | 'ajustes'
 
 const NAV: NavItem<Tab>[] = [
-  { id: 'hoy', label: 'Hoy', icon: 'home' },
-  { id: 'tareas', label: 'Tareas', icon: 'tasks' },
-  { id: 'menu', label: 'Menú', icon: 'fork' },
-  { id: 'compra', label: 'Compra', icon: 'cart' },
-  { id: 'recetas', label: 'Recetas', icon: 'book' },
+  { id: 'hoy', label: 'Hoy', icon: 'hoy' },
+  { id: 'tareas', label: 'Tareas', icon: 'tareas' },
+  { id: 'menu', label: 'Menú', icon: 'menu' },
+  { id: 'compra', label: 'Compra', icon: 'compra' },
+  { id: 'recetas', label: 'Recetas', icon: 'recetas' },
 ]
 const TABS: Tab[] = [...NAV.map((n) => n.id), 'ajustes']
 
@@ -49,13 +49,15 @@ function Home() {
   const s = useStore()
   const [tab, setTab] = useState<Tab>(fromHash)
   const [asking, setAsking] = useState(false)
+  // Menores fuera del chat hasta la revisión legal.
+  const canChat = !s.accessRevoked && !s.copyExpired && s.members.find((m) => m.id === ME)?.role !== 'menor'
   const update = useUpdateAvailable()
   const look = useLook()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        if (document.querySelector('.sheet.open, .cook')) return
+        if (document.querySelector('.sheet.open, .cook, .chat[data-open]')) return
         e.preventDefault()
         setAsking(true)
       }
@@ -96,7 +98,7 @@ function Home() {
       {look.skin === 'postal' && tab === 'hoy' && <Scene place={look.id as Place} tall />}
       <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
       <main className="content">
-        {!s.accessRevoked && !s.copyExpired && <button type="button" tabIndex={0} className="askbar" onClick={() => setAsking(true)}><Icon name="plus" /><span>Añade tareas, compra, comidas…</span><kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></button>}
+        {canChat && <button type="button" tabIndex={0} className="askbar" onClick={() => setAsking(true)}><ChatIcon /><span>Pide o apunta algo</span><kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></button>}
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
         {s.accessRevoked || s.copyExpired ? (
           <LockedScreen reason={s.accessRevoked ? 'revoked' : 'expired'} online={s.sync.online} onRetry={() => void syncNow()} />
@@ -110,8 +112,8 @@ function Home() {
         </>}
       </main>
       <UpdatePill visible={update} pending={s.sync.pending} onUpdate={() => void updateNow()} />
-      <TabBar items={NAV.filter((n) => n.id !== 'recetas')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={s.accessRevoked || s.copyExpired ? undefined : { label: 'Añadir', icon: <Icon name="plus" />, onClick: () => setAsking(true) }} />
-      <Ask open={asking} first={tab === 'compra' ? 'item' : tab === 'menu' ? 'meal' : tab === 'recetas' ? 'recipe' : 'task'} onClose={() => setAsking(false)} />
+      <TabBar items={NAV.filter((n) => n.id !== 'recetas')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={!canChat ? undefined : { label: 'Chat', icon: <ChatIcon />, onClick: () => setAsking(true) }} />
+      {canChat && <Chat open={asking} onClose={() => setAsking(false)} />}
     </div>
     </HomeContext.Provider>
   )

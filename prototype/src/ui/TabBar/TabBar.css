@@ -4,7 +4,6 @@
   --tab-h:calc(64px + var(--tab-gap));
   --gl-tint:color-mix(in srgb,var(--surface) 76%,transparent);
   --gl-lens:light-dark(color-mix(in srgb,color-mix(in srgb,var(--accent) 14%,var(--surface)) 88%,transparent),color-mix(in srgb,color-mix(in srgb,var(--accent) 22%,var(--surface)) 88%,transparent));
-  --gl-cut:light-dark(color-mix(in srgb,var(--accent) 12%,var(--surface)),color-mix(in srgb,var(--accent) 20%,var(--surface)));
   --gl-ink:color-mix(in srgb,var(--fg) 88%,var(--muted));
   --gl-on:light-dark(var(--accent),color-mix(in srgb,var(--accent) 50%,var(--fg)));
   --gl-rim-a:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.42));
@@ -28,12 +27,7 @@
 .tab4 nav:has(button:active) .tab4-lens{scale:1.05}
 .tab4 button{position:relative;border:0;background:none;display:grid;justify-items:center;align-content:center;min-width:0;min-height:44px;padding:0;border-radius:999px;color:var(--gl-ink);transition:scale .2s}
 .tab4 svg{width:30px;height:30px;stroke-width:1.8}
-.tab4 svg .w{fill:currentColor}
 .tab4 button[aria-current="page"]{color:var(--gl-on)}
-/* Activa: silueta llena con el detalle calado en el color de la lente. */
-.tab4 button[aria-current="page"] .f{fill:currentColor}
-.tab4 button[aria-current="page"] .k{stroke:var(--gl-cut);stroke-width:2.1}
-.tab4 button[aria-current="page"] .t{stroke:var(--gl-cut);stroke-width:1.5}
 .tab4 button:active{scale:.95}
 .tab4 button:focus-visible{outline:2px solid var(--gl-on);outline-offset:-3px}
 :root.sheet-open .tab4{visibility:hidden}

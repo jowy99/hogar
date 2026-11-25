@@ -1,39 +1,45 @@
 import { test, expect, type Page } from '@playwright/test'
 
-const add = (page: Page) => page.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: 'Añadir', exact: true }).click()
+const chat = async (page: Page) => {
+  await page.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: 'Chat', exact: true }).click()
+  return page.getByRole('dialog', { name: 'Chat', exact: true })
+}
 
-test('añadir: varias cosas escritas seguidas se reparten y nada se guarda sin confirmar (AC-24)', async ({ page }) => {
+test('chat: lo escrito se reparte en propuestas y nada se guarda sin confirmar (AC-24)', async ({ page }) => {
   await page.goto('/#hoy')
-  await add(page)
-  const sheet = page.getByRole('dialog', { name: 'Añadir', exact: true })
-  await sheet.getByLabel('¿Varias cosas a la vez?').fill('Falta leche de avena y que Leo saque la basura mañana')
-  await expect(sheet.getByText('Leche de avena', { exact: true })).toBeVisible()
-  await expect(sheet.getByText('Sacar la basura', { exact: true })).toBeVisible()
-  await expect(sheet.getByRole('button', { name: 'Añadir 2 cosas' })).toBeVisible()
-  await sheet.getByRole('button', { name: 'Cancelar' }).click()
+  const box = await chat(page)
+  await box.getByLabel('Pide o apunta algo').fill('Falta leche de avena y que Leo saque la basura mañana')
+  await box.getByRole('button', { name: 'Enviar' }).click()
+  await expect(box.getByText('Leche de avena', { exact: true })).toBeVisible()
+  await expect(box.getByText('Sacar la basura', { exact: true })).toBeVisible()
+  await box.getByRole('button', { name: 'Descartar' }).click()
+  await expect(box.getByText('De acuerdo, no añado nada.')).toBeVisible()
+  await box.getByRole('button', { name: 'Cerrar el chat' }).click()
   await page.goto('/#compra')
   await expect(page.locator('main .row').getByText('Leche de avena')).toHaveCount(0)
 
-  await add(page)
-  await sheet.getByLabel('¿Varias cosas a la vez?').fill('Falta leche de avena y pan rallado')
-  await sheet.getByRole('button', { name: 'Quitar Pan rallado' }).click()
-  await sheet.getByRole('button', { name: 'Añadir 1 cosa' }).click()
-  await expect(page.getByText('1 cosa añadida')).toBeVisible()
+  await chat(page)
+  await box.getByLabel('Pide o apunta algo').fill('Falta leche de avena y pan rallado')
+  await box.getByLabel('Pide o apunta algo').press('Enter')
+  await box.getByRole('button', { name: 'Quitar Pan rallado' }).click()
+  await box.getByRole('button', { name: 'Añadir', exact: true }).click()
+  await expect(box.getByText('Hecho. Esto es lo que he añadido:')).toBeVisible()
+  await box.getByRole('button', { name: 'Cerrar el chat' }).click()
   await expect(page.locator('main .row').getByText('Leche de avena')).toBeVisible()
   await expect(page.locator('main .row').getByText('Pan rallado')).toHaveCount(0)
 })
 
-test('añadir: la primera opción es la de la pantalla y cada una dice para qué sirve', async ({ page }) => {
-  await page.goto('/#compra')
-  await add(page)
-  const sheet = page.getByRole('dialog', { name: 'Añadir', exact: true })
-  await expect(sheet.getByRole('listitem').first()).toContainText('Algo que falta en casa')
-  await sheet.getByLabel('¿Varias cosas a la vez?').fill('cena')
-  await expect(sheet.getByText('Sigue escribiendo')).toBeVisible()
-  await sheet.getByLabel('¿Varias cosas a la vez?').fill('')
-  await sheet.getByLabel('¿Varias cosas a la vez?').blur()
-  await sheet.getByRole('button', { name: /^Compra/ }).click()
-  await expect(page.getByRole('dialog', { name: 'Nuevo artículo' })).toBeVisible()
+test('chat: una pregunta se contesta con lo que sabe hacer y Escape lo cierra', async ({ page }) => {
+  await page.goto('/#hoy')
+  const box = await chat(page)
+  await box.getByRole('button', { name: 'Apuntar lo que falta' }).click()
+  await expect(box.getByLabel('Pide o apunta algo')).toHaveValue('Falta ')
+  await box.getByLabel('Pide o apunta algo').fill('¿Qué tiempo hace?')
+  await box.getByLabel('Pide o apunta algo').press('Enter')
+  await expect(box.getByText('Eso todavía no sé hacerlo.')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(box).toBeHidden()
+  await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible()
 })
 
 test('menú y recetas comparten pestaña y se alternan con el selector', async ({ page }) => {

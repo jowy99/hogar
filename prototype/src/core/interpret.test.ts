@@ -186,4 +186,10 @@ describe('interpret', () => {
     expect(res[0]).toMatchObject({ kind: 'shopping', text: 'Pan' })
     expect(res[11]).toMatchObject({ kind: 'shopping', text: 'Pan' })
   })
+
+  it('preguntas y saludos no se apuntan', () => {
+    for (const t of ['¿Qué tiempo hace?', 'qué cenamos el viernes', 'Hola', 'gracias!', 'cuánto falta para Navidad']) expect(interpret(t, ctx)).toEqual([])
+    expect(interpret('que Leo saque la basura', ctx)).toHaveLength(1)
+    expect(interpret('Falta queso', ctx)).toHaveLength(1)
+  })
 })

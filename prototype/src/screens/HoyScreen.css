@@ -107,7 +107,7 @@
   :root[data-skin="mosaico"] .td-cena{grid-column:1;grid-row:1;min-height:340px}
   :root[data-skin="mosaico"] .td-comida{grid-column:1;grid-row:2;min-height:180px}
   :root[data-skin="mosaico"] .td-cena .td-meal-b .td-name{font-size:42px}
-  :root[data-skin="mosaico"] .td-cena .td-dish{width:min(360px,72%);right:-40px;bottom:-60px}
+  :root[data-skin="mosaico"] .td-cena .td-dish{width:min(300px,58%);right:-36px;bottom:-48px}
   :root[data-skin="mosaico"] .td-tasks{grid-column:2;grid-row:1/3}
   :root[data-skin="mosaico"] .td-buy{grid-column:3;grid-row:1/3}
   :root[data-skin="mosaico"] .td-week{grid-column:1/3}

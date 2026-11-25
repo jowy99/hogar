@@ -4,7 +4,7 @@ test('barra: sin letras a la vista, con nombre para lectores de pantalla y objet
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/#hoy')
   const bar = page.getByRole('navigation', { name: 'Secciones' })
-  for (const name of ['Hoy', 'Tareas', 'Añadir', 'Menú', 'Compra']) {
+  for (const name of ['Hoy', 'Tareas', 'Chat', 'Menú', 'Compra']) {
     const button = bar.getByRole('button', { name, exact: true })
     const box = (await button.boundingBox())!
     expect(box.width).toBeGreaterThanOrEqual(44)

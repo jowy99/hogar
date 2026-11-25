@@ -21,8 +21,7 @@
   .content:has(.aj) .ios-top{display:none}
 }
 .about{display:grid;justify-items:center;gap:4px;padding:var(--sp-6) var(--gutter) var(--sp-2);text-align:center}
-.about-mark{display:grid;place-items:center;width:96px;height:96px;margin-bottom:var(--sp-3);border-radius:24px;background:var(--accent);color:var(--accent-fg)}
-.about-mark svg{width:52px;height:52px}
+.about-mark{margin-bottom:var(--sp-3);border-radius:22px}
 .about h3{margin:0;font:700 22px/1.2 var(--display);letter-spacing:-.02em}
 .about p{margin:0;color:var(--muted)}
 .about-btn{min-height:50px;margin-top:var(--sp-4);padding:0 var(--sp-8);border:0;border-radius:999px;background:var(--accent);color:var(--accent-fg);font:650 17px var(--text)}

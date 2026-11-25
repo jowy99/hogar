@@ -13,7 +13,6 @@ import { HouseholdSection } from './HouseholdSection'
 import { LookPicker } from './LookPicker'
 import { AccountSection } from './AccountSection'
 import { MeContext } from './Entry'
-import { AskMark } from './Ask'
 
 const profileFromHash = () => {
   const m = location.hash.match(/^#ajustes\/perfil\/(.+)$/)
@@ -143,7 +142,7 @@ export function AjustesScreen() {
         return (
           <>
           <div className="about">
-            <span className="about-mark" aria-hidden="true"><AskMark /></span>
+            <img className="about-mark" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width={96} height={96} />
             <h3>Organizador del hogar</h3>
             <p>{update ? 'Hay una versión nueva' : 'No hay actualizaciones pendientes'}</p>
             {update && <button type="button" tabIndex={0} className="about-btn" onClick={() => void updateNow()}>Actualizar</button>}
@@ -153,6 +152,7 @@ export function AjustesScreen() {
             <ListRow title="Compilación" trailing={<span className="sub">{APP_VERSION.build}</span>} />
             <ListRow title="Fecha" trailing={<span className="sub">{APP_VERSION.builtAt ? new Date(APP_VERSION.builtAt).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Desconocida'}</span>} />
           </GroupedSection>
+          <p className="hint">Iconos: Solar de 480 Design (CC BY 4.0), Phosphor y Fluent (MIT).</p>
           </>
         )
       default:

@@ -1,5 +1,5 @@
 import { type CSSProperties, type ReactNode } from 'react'
-import { Icon } from '../Icon/Icon'
+import { NavIcon } from '../Icon/NavIcon'
 import { type NavItem } from '../TabBar/TabBar'
 import './Sidebar.css'
 
@@ -10,7 +10,7 @@ export function Sidebar<T extends string>({ title, items, value, onChange, foote
       <nav aria-label="Secciones">
         {items.map((it) => (
           <button type="button" tabIndex={0} key={it.id} className="sitem" style={{ '--c': `var(--c-${it.id})` } as CSSProperties} aria-current={it.id === value ? 'page' : undefined} onClick={() => onChange(it.id)}>
-            <Icon name={it.icon} />{it.label}
+            <NavIcon name={it.icon} active={it.id === value} />{it.label}
           </button>
         ))}
       </nav>

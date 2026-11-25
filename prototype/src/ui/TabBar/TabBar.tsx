@@ -1,9 +1,9 @@
 import { type CSSProperties, type ReactNode } from 'react'
-import { Icon, type IconName } from '../Icon/Icon'
+import { NavIcon, type NavIconName } from '../Icon/NavIcon'
 import { useTabMin } from './useTabMin'
 import './TabBar.css'
 
-export interface NavItem<T extends string> { id: T; label: string; icon: IconName }
+export interface NavItem<T extends string> { id: T; label: string; icon: NavIconName }
 
 export function TabBar<T extends string>({ items, value, onChange, center }: { items: NavItem<T>[]; value: T; onChange: (v: T) => void; center?: { label: string; icon: ReactNode; onClick: () => void } }) {
   const index = items.findIndex((it) => it.id === value)
@@ -14,7 +14,7 @@ export function TabBar<T extends string>({ items, value, onChange, center }: { i
         <span className="tab4-lens" aria-hidden="true" data-off={index < 0 || undefined} data-after={(center && index > 1) || undefined} style={{ '--i': Math.max(index, 0) } as CSSProperties} />
         {items.slice(0, 2).map((it) => (
           <button type="button" tabIndex={0} key={it.id} title={it.label} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
-            <Icon name={it.icon} /><span className="vh">{it.label}</span>
+            <NavIcon name={it.icon} active={it.id === value} /><span className="vh">{it.label}</span>
           </button>
         ))}
         {center && (
@@ -22,7 +22,7 @@ export function TabBar<T extends string>({ items, value, onChange, center }: { i
         )}
         {items.slice(2).map((it) => (
           <button type="button" tabIndex={0} key={it.id} title={it.label} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
-            <Icon name={it.icon} /><span className="vh">{it.label}</span>
+            <NavIcon name={it.icon} active={it.id === value} /><span className="vh">{it.label}</span>
           </button>
         ))}
       </nav>
