@@ -1,0 +1,520 @@
+diff --git a/prototype/src/App.tsx b/prototype/src/App.tsx
+index 2237e47..c2ec43c 100644
+--- a/prototype/src/App.tsx
++++ b/prototype/src/App.tsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useState } from 'react'
+-import { HomeButton, HomeContext, PlateDefs, Scene, Sidebar, TabBar, UpdatePill, type NavItem, type Place } from './ui'
++import { Icon, HomeButton, HomeContext, PlateDefs, Scene, Sidebar, TabBar, UpdatePill, type NavItem, type Place } from './ui'
+ import { useLook } from './state/look'
+ import { useUpdateAvailable } from './state/useUpdate'
+ import { updateNow } from './pwa'
+@@ -17,7 +17,7 @@ import { CompraScreen } from './screens/CompraScreen'
+ import { RecetasScreen } from './screens/RecetasScreen'
+ import { openRecipe } from './state/recipeOrigin'
+ import { AjustesScreen } from './screens/AjustesScreen'
+-import { Ask, AskMark } from './screens/Ask'
++import { Ask } from './screens/Ask'
+ 
+ export type Tab = 'hoy' | 'tareas' | 'menu' | 'compra' | 'recetas' | 'ajustes'
+ 
+@@ -96,7 +96,7 @@ function Home() {
+       {look.skin === 'postal' && tab === 'hoy' && <Scene place={look.id as Place} tall />}
+       <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
+       <main className="content">
+-        {!s.accessRevoked && !s.copyExpired && <button type="button" tabIndex={0} className="askbar" onClick={() => setAsking(true)}><AskMark /><span>Pide o apunta algo…</span><kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></button>}
++        {!s.accessRevoked && !s.copyExpired && <button type="button" tabIndex={0} className="askbar" onClick={() => setAsking(true)}><Icon name="plus" /><span>Añade tareas, compra, comidas…</span><kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></button>}
+         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
+         {s.accessRevoked || s.copyExpired ? (
+           <LockedScreen reason={s.accessRevoked ? 'revoked' : 'expired'} online={s.sync.online} onRetry={() => void syncNow()} />
+@@ -110,8 +110,8 @@ function Home() {
+         </>}
+       </main>
+       <UpdatePill visible={update} pending={s.sync.pending} onUpdate={() => void updateNow()} />
+-      <TabBar items={NAV.filter((n) => n.id !== 'recetas')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={s.accessRevoked || s.copyExpired ? undefined : { label: 'Pedir o apuntar', icon: <AskMark />, onClick: () => setAsking(true) }} />
+-      <Ask open={asking} onClose={() => setAsking(false)} />
++      <TabBar items={NAV.filter((n) => n.id !== 'recetas')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={s.accessRevoked || s.copyExpired ? undefined : { label: 'Añadir', icon: <Icon name="plus" />, onClick: () => setAsking(true) }} />
++      <Ask open={asking} first={tab === 'compra' ? 'item' : tab === 'menu' ? 'meal' : tab === 'recetas' ? 'recipe' : 'task'} onClose={() => setAsking(false)} />
+     </div>
+     </HomeContext.Provider>
+   )
+diff --git a/prototype/src/screens/Ask.css b/prototype/src/screens/Ask.css
+index 12d50db..033f232 100644
+--- a/prototype/src/screens/Ask.css
++++ b/prototype/src/screens/Ask.css
+@@ -2,37 +2,50 @@
+ .ask-mark{fill:none}
+ .ask-mark rect{fill:currentColor;stroke:none}
+ .ask-mark path{stroke-width:3;stroke-linecap:round}
+-.ask{display:grid;gap:var(--sp-4);padding:0 var(--sp-4)}
++.ask{display:grid;gap:var(--sp-5);padding:0 var(--sp-4) var(--sp-4)}
+ .ask p{margin:0}
+-.ask-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--sp-2);padding:6px 6px 6px 18px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+-.ask-in:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+-.ask-in textarea{width:100%;box-sizing:border-box;padding:10px 0;border:0;background:none;color:var(--fg);font:400 18px/1.4 var(--text);resize:none;outline:0;field-sizing:content;min-height:3lh;max-height:8lh}
+-.ask-in textarea::placeholder{color:var(--muted);opacity:1}
+-.ask-in button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--accent-fg)}
+-.ask-in button svg{width:20px;height:20px;stroke-width:2.4;rotate:-90deg}
+-.ask-in button:disabled{background:var(--fill);color:var(--muted)}
+-.ask button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+-.ask-or,.ask-note{font-size:14px;color:var(--muted)}
+-.ask-manual{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:var(--sp-1)}
+-.ask-manual button{display:grid;justify-items:center;gap:6px;min-width:0;padding:4px 0;border:0;border-radius:14px;background:none;color:var(--fg);font:600 13px var(--text)}
+-.ask-manual span{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;background:var(--surface);color:var(--accent)}
+-.ask-manual svg{width:23px;height:23px}
++.ask button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
++.ask-kinds{display:grid;margin:0;padding:0;border-radius:24px;background:var(--surface);list-style:none;overflow:hidden}
++.ask-kinds li + li{border-top:1px solid var(--sep)}
++.ask-kinds button{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 16px 8px 14px;border:0;background:none;color:var(--fg);text-align:left}
++.ask-kinds button:active{background:var(--press)}
++.ask-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--tint-bg);color:var(--accent)}
++.ask-ic svg{width:20px;height:20px;stroke-width:2.2}
++.ask-kinds li:first-child .ask-ic{background:var(--accent);color:var(--accent-fg)}
++.ask-chev{width:16px;height:16px;color:var(--muted)}
++.ask-write{display:grid;gap:10px}
++.ask-write label{display:grid;gap:1px;padding:0 4px}
++.ask-write b{font:700 18px/1.3 var(--display);letter-spacing:-.015em}
++.ask-write small{font-size:15px;color:var(--muted)}
++.ask-write textarea{width:100%;box-sizing:border-box;padding:14px 18px;border:1.5px solid var(--control);border-radius:22px;background:var(--surface);color:var(--fg);font:400 18px/1.4 var(--text);resize:none;outline:0;field-sizing:content;min-height:56px;max-height:calc(6lh + 28px)}
++.ask-write textarea:focus{border-color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent)}
++.ask-write textarea::placeholder{color:var(--muted);opacity:1}
++.ask-try{justify-self:start;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:600 16px var(--text)}
++.ask-note{padding:0 4px;font-size:14px;color:var(--muted)}
++/* Al escribir, la lista deja sitio a lo entendido. */
++.ask[data-writing] .ask-kinds,.ask[data-writing] .ask-write label small{display:none}
++@media (max-width:899px){.ask[data-focused] .ask-kinds{display:none}}
+ .ask-list{display:grid;margin:0;padding:0;border-radius:24px;background:var(--surface);list-style:none;overflow:hidden}
+ .ask-list li + li{border-top:1px solid var(--sep)}
+-.ask-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--sp-2);padding:8px 8px 8px 10px}
+-.ask-check{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--accent)}
+-.ask-check svg{box-sizing:border-box;width:28px;height:28px;padding:5px;border-radius:50%;background:var(--tint-bg);stroke-width:2.6}
+-.ask-check[aria-checked="true"] svg{background:var(--accent);color:var(--accent-fg)}
++.ask-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;gap:var(--sp-2);min-height:68px;padding:8px 4px 8px 12px}
++.ask-row .ask-ic{width:44px;height:44px}
++.ask-row .ask-ic[data-kind="meal"]{background:none}
++.ask-ic .plate{width:44px;height:44px}
++.ask-ic .product{width:28px;height:28px}
++.ask-edit{min-height:44px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--accent);font:650 15px var(--text)}
++.ask-edit svg{display:none;width:20px;height:20px}
++@media (max-width:379px){.ask-row{column-gap:4px}.ask-edit{width:44px;padding:0;display:grid;place-items:center}.ask-edit span{display:none}.ask-edit svg{display:block}}
++.ask-x{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted)}
++.ask-x svg{width:16px;height:16px}
+ .ask-t{display:grid;min-width:0;line-height:1.3}
+ .ask-t b{font-weight:600;overflow-wrap:anywhere}
+ .ask-t small{font-size:14px;color:var(--muted)}
+ .off .ask-t b{color:var(--muted);text-decoration:line-through}
+-.ask-edit{min-height:44px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--accent);font:650 15px var(--text)}
+ .ask-form{display:grid;gap:var(--sp-3);padding:4px 16px 16px}
+ .ask-form .frow{padding:0}
+-.ask-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:999px;background:var(--fill)}
+-.ask-kinds button{min-height:44px;border:0;border-radius:999px;background:none;color:var(--fg);font:600 15px var(--text)}
+-.ask-kinds button[aria-pressed="true"]{background:var(--seg-lens);color:var(--accent);box-shadow:0 1px 3px rgb(0 0 0/.16)}
++.ask-kind{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:999px;background:var(--fill)}
++.ask-kind button{min-height:44px;border:0;border-radius:999px;background:none;color:var(--fg);font:600 15px var(--text)}
++.ask-kind button[aria-pressed="true"]{background:var(--seg-lens);color:var(--accent);box-shadow:0 1px 3px rgb(0 0 0/.16)}
+ .ask-said{position:fixed;z-index:30;left:50%;bottom:calc(var(--tab-h) + var(--sp-4));translate:-50% 20px;margin:0;padding:12px 20px;border-radius:999px;background:var(--fg);color:var(--bg);font:650 15px var(--text);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s}
+ .ask-said[data-on]{opacity:1;translate:-50% 0}
+ @media (prefers-reduced-motion:reduce){.ask-said{transition:none}}
+@@ -50,6 +63,9 @@
+   .askbar kbd{padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--muted);font:600 13px var(--text)}
+   .askbar:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
+   .askbar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+-  .sheet:has(.ask){inset:88px 24px auto auto;margin:0;width:min(440px,100vw - 48px);max-height:calc(100dvh - 112px)}
+-  .sheet-bg:has(+ .sheet .ask){background:rgb(0 0 0/.18)}
++  /* El panel se abre desde el propio campo. */
++  .sheet:has(.ask){inset:20px auto auto calc(232px + var(--sp-4));margin:0;width:min(640px,100vw - 280px);max-height:calc(100dvh - 40px)}
++  .sheet-bg:has(+ .sheet .ask){background:rgb(0 0 0/.22)}
++  .ask-write{order:-1}
+ }
++@media (min-width:1200px){.sheet:has(.ask){left:calc(264px + var(--sp-4))}}
+diff --git a/prototype/src/screens/Ask.tsx b/prototype/src/screens/Ask.tsx
+index bfab5b9..84d6aec 100644
+--- a/prototype/src/screens/Ask.tsx
++++ b/prototype/src/screens/Ask.tsx
+@@ -1,8 +1,9 @@
+-import { useState, type ReactNode } from 'react'
++import { useMemo, useState, type ReactNode } from 'react'
+ import { interpret, type Proposal, type ProposalKind } from '../core/interpret'
+ import { addMeal, addShoppingItem, addTask, ME, useStore } from '../state/store'
+ import { dayLabel, TODAY } from '../state/dates'
+-import { Icon, Sheet, type IconName } from '../ui'
++import { Icon, Plate, Product, Sheet, type IconName } from '../ui'
++import { dishKind } from '../core/dishKind'
+ import { EventSheet } from './EventSheet'
+ import { MealSheet } from './MealSheet'
+ import { NewItemSheet } from './CompraScreen'
+@@ -10,11 +11,15 @@ import { NewTaskSheet } from './NewTaskSheet'
+ import { RecipeEditorSheet } from './RecipeEditorSheet'
+ import './Ask.css'
+ 
+-type Manual = 'task' | 'item' | 'meal' | 'event' | 'recipe'
+-const MANUAL: { id: Manual; label: string; icon: IconName }[] = [
+-  { id: 'task', label: 'Tarea', icon: 'check' }, { id: 'item', label: 'Artículo', icon: 'cart' }, { id: 'meal', label: 'Comida', icon: 'fork' },
+-  { id: 'event', label: 'Evento', icon: 'cal' }, { id: 'recipe', label: 'Receta', icon: 'book' },
++export type Manual = 'task' | 'item' | 'meal' | 'event' | 'recipe'
++const MANUAL: { id: Manual; label: string; hint: string; icon: IconName }[] = [
++  { id: 'task', label: 'Tarea', hint: 'Algo que hay que hacer', icon: 'check' },
++  { id: 'item', label: 'Compra', hint: 'Algo que falta en casa', icon: 'cart' },
++  { id: 'meal', label: 'Comida', hint: 'Qué se come o se cena', icon: 'fork' },
++  { id: 'event', label: 'Evento', hint: 'Una cita o un plan', icon: 'cal' },
++  { id: 'recipe', label: 'Receta', hint: 'Para tenerla a mano', icon: 'book' },
+ ]
++const EXAMPLE = 'Falta leche, el sábado cenamos paella y que Leo saque la basura mañana'
+ const KIND: Record<ProposalKind, { label: string; icon: IconName }> = { shopping: { label: 'Compra', icon: 'cart' }, task: { label: 'Tarea', icon: 'check' }, meal: { label: 'Comida', icon: 'fork' } }
+ 
+ /** Marca de la app con un +: pedir o apuntar. */
+@@ -22,20 +27,20 @@ export function AskMark() {
+   return <svg className="ask-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2.4" /><rect x="13" y="3.5" width="7.5" height="7.5" rx="2.4" /><rect x="3.5" y="13" width="7.5" height="7.5" rx="2.4" /><path d="M16.75 13.2v7.1M13.2 16.75h7.1" /></svg>
+ }
+ 
+-/** Pedir o apuntar (REQ-24): una frase se convierte en propuestas que se revisan; nada se guarda sin confirmar. */
+-export function Ask({ open, onClose }: { open: boolean; onClose: () => void }): ReactNode {
++/** Añadir (REQ-24): se elige qué, o se escriben varias cosas seguidas y se reparten; nada se guarda sin confirmar. */
++export function Ask({ open, first, onClose }: { open: boolean; first: Manual; onClose: () => void }): ReactNode {
+   const s = useStore()
+   const [text, setText] = useState('')
+-  const [items, setItems] = useState<Proposal[] | null>(null)
++  const [focused, setFocused] = useState(false)
+   const [off, setOff] = useState<Set<string>>(new Set())
++  const [edits, setEdits] = useState<Record<string, Partial<Proposal>>>({})
+   const [editing, setEditing] = useState<string | null>(null)
+   const [manual, setManual] = useState<Manual | null>(null)
+   const [busy, setBusy] = useState(false)
+-  const [error, setError] = useState('')
+   const [said, setSaid] = useState('')
+   const minor = s.members.find((m) => m.id === ME)?.role === 'menor'
+ 
+-  const reset = () => { setText(''); setItems(null); setOff(new Set()); setEditing(null); setError('') }
++  const reset = () => { setText(''); setFocused(false); setOff(new Set()); setEdits({}); setEditing(null) }
+   const close = () => { reset(); onClose() }
+   const pick = (k: Manual) => { reset(); onClose(); setManual(k) }
+ 
+@@ -48,15 +53,13 @@ export function Ask({ open, onClose }: { open: boolean; onClose: () => void }):
+     }
+     return ''
+   }
+-  const chosen = (items ?? []).filter((p) => !off.has(p.id) && !blocked(p) && p.text.trim())
+-
+-  const understand = () => {
+-    const found = interpret(text, { today: TODAY, me: ME, members: s.members, recipes: s.recipes })
+-    if (found.length === 0) { setError('No lo he entendido. Escríbelo de otra forma o elige qué quieres añadir.'); return }
+-    setError(''); setOff(new Set()); setItems(found)
+-  }
+-  const patch = (id: string, p: Partial<Proposal>) => setItems((list) => (list ?? []).map((x) => (x.id === id ? { ...x, ...p } : x)))
+-  const toggle = (id: string) => setOff((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n })
++  const found = useMemo(() => interpret(text, { today: TODAY, me: ME, members: s.members, recipes: s.recipes }), [text, s.members, s.recipes])
++  // La clave es lo entendido, no la posición: así un cambio no salta a otra propuesta al seguir escribiendo.
++  const items = found.map((p) => { const key = `${p.kind}|${p.text}|${p.date}`; return { ...p, ...edits[key], id: key } }).filter((p, i, all) => !off.has(p.id) && all.findIndex((x) => x.id === p.id) === i)
++  const chosen = items.filter((p) => !blocked(p) && p.text.trim())
++  const writing = text.trim() !== ''
++  const kinds = MANUAL.filter((m) => !minor || m.id === 'item').sort((a, b) => Number(b.id === first) - Number(a.id === first))
++  const patch = (id: string, p: Partial<Proposal>) => setEdits((e) => ({ ...e, [id]: { ...e[id], ...p } }))
+ 
+   const apply = async () => {
+     if (busy || chosen.length === 0) return
+@@ -78,53 +81,60 @@ export function Ask({ open, onClose }: { open: boolean; onClose: () => void }):
+     return [s.members.find((m) => m.id === p.assigneeId)?.name, dayLabel(p.date).toLocaleLowerCase('es-ES'), p.time].filter(Boolean).join(' · ')
+   }
+ 
++  const picture = (p: Proposal) => p.kind === 'meal'
++    ? <Plate kind={dishKind(s.recipes.find((r) => r.id === p.recipeId) ?? { name: p.text, ingredients: [] })} />
++    : p.kind === 'shopping' ? <Product name={p.text} fallback={<Icon name="cart" />} /> : <Icon name="check" />
++
+   return (
+     <>
+-      <Sheet open={open} title={items ? 'Esto es lo que he entendido' : '¿Qué hace falta en casa?'} onCancel={close} onConfirm={items ? () => void apply() : undefined} confirmLabel={busy ? 'Añadiendo…' : chosen.length === 1 ? 'Añadir 1' : `Añadir ${chosen.length}`}>
+-        <div className="ask">
+-          <form className="ask-in" onSubmit={(e) => { e.preventDefault(); understand() }}>
+-            <label className="vh" htmlFor="ask-text">Pide o apunta algo</label>
+-            <textarea id="ask-text" rows={3} value={text} maxLength={600} placeholder="Falta leche y el jueves cenamos tortilla" aria-invalid={!!error} aria-describedby={error ? 'ask-err' : 'ask-note'}
+-              onChange={(e) => { setText(e.target.value); setError('') }}
+-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); understand() } }} />
+-            <button type="submit" tabIndex={0} aria-label="Entender" disabled={!text.trim()}><Icon name="arrow" /></button>
+-          </form>
+-          {error && <p id="ask-err" className="form-error" role="alert">{error}</p>}
+-          {items ? (
+-            <ul className="ask-list">
++      <Sheet open={open} title="Añadir" onCancel={close} onConfirm={writing && chosen.length > 0 ? () => void apply() : undefined} confirmLabel={busy ? 'Añadiendo…' : chosen.length === 1 ? 'Añadir 1 cosa' : `Añadir ${chosen.length} cosas`}>
++        <div className="ask" data-writing={writing || undefined} data-focused={focused || undefined}>
++          <ul className="ask-kinds">
++            {kinds.map((m) => (
++              <li key={m.id}><button type="button" tabIndex={0} onClick={() => pick(m.id)}>
++                <span className="ask-ic" aria-hidden="true"><Icon name={m.icon} /></span>
++                <span className="ask-t"><b>{m.label}</b><small>{m.hint}</small></span>
++                <Icon name="chev" className="ask-chev" />
++              </button></li>
++            ))}
++          </ul>
++          <div className="ask-write">
++            <label htmlFor="ask-text"><b>¿Varias cosas a la vez?</b><small>Escríbelas seguidas y cada una irá a su sitio.</small></label>
++            <textarea id="ask-text" data-late={matchMedia('(max-width:899px)').matches || undefined} rows={2} value={text} maxLength={600} placeholder="Escribe aquí" autoComplete="off" enterKeyHint="done" aria-describedby="ask-note"
++              onChange={(e) => setText(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
++              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); const go = document.querySelector<HTMLElement>('.sheet.open .sheet-btn'); if (go) go.focus(); else e.currentTarget.blur() } }} />
++            {!writing && <button type="button" tabIndex={0} className="ask-try" onMouseDown={(e) => e.preventDefault()} onClick={() => setText(EXAMPLE)}>Ver un ejemplo</button>}
++          </div>
++          {writing && items.length > 0 && (
++            <ul className="ask-list" aria-label="Lo que se va a añadir">
+               {items.map((p) => {
+                 const why = blocked(p)
+-                const on = !off.has(p.id) && !why
+                 return (
+-                  <li key={p.id} className={on ? undefined : 'off'}>
++                  <li key={p.id} className={why ? 'off' : undefined}>
+                     <div className="ask-row">
+-                      <button type="button" tabIndex={0} className="ask-check" role="checkbox" aria-checked={on} disabled={!!why} aria-label={`Añadir ${p.text}`} onClick={() => toggle(p.id)}><Icon name={on ? 'check' : KIND[p.kind].icon} /></button>
++                      <span className="ask-ic" data-kind={p.kind} aria-hidden="true">{picture(p)}</span>
+                       <span className="ask-t"><b>{p.text || 'Sin nombre'}</b><small>{why ? `${why} · ${detail(p)}` : detail(p)}</small></span>
+-                      <button type="button" tabIndex={0} className="ask-edit" aria-expanded={editing === p.id} aria-label={`Cambiar ${p.text}`} onClick={() => setEditing((x) => (x === p.id ? null : p.id))}>Cambiar</button>
++                      <button type="button" tabIndex={0} className="ask-edit" aria-expanded={editing === p.id} aria-label={`Cambiar ${p.text}`} onClick={() => setEditing((x) => (x === p.id ? null : p.id))}><span>Cambiar</span><Icon name="pencil" /></button>
++                      <button type="button" tabIndex={0} className="ask-x" aria-label={`Quitar ${p.text}`} onClick={() => setOff((o) => new Set(o).add(p.id))}><Icon name="close" /></button>
+                     </div>
+                     {editing === p.id && (
+-                      <div className="ask-form">
+-                        <div className="ask-kinds" role="group" aria-label="Qué es">{(Object.keys(KIND) as ProposalKind[]).map((k) => <button key={k} type="button" tabIndex={0} aria-pressed={p.kind === k} onClick={() => patch(p.id, { kind: k })}>{KIND[k].label}</button>)}</div>
+-                        <label className="frow"><span>Nombre</span><input value={p.text} maxLength={120} onChange={(e) => patch(p.id, { text: e.target.value, recipeId: undefined })} /></label>
+-                        {p.kind === 'shopping' && <label className="frow"><span>Cantidad ({p.unit})</span><input inputMode="decimal" defaultValue={String(p.qty).replace('.', ',')} onChange={(e) => { const n = parseFloat(e.target.value.replace(',', '.')); if (n > 0) patch(p.id, { qty: n }) }} /></label>}
+-                        {p.kind !== 'shopping' && <label className="frow"><span>Día</span><input type="date" value={p.date} onChange={(e) => { if (e.target.value) patch(p.id, { date: e.target.value }) }} /></label>}
+-                        {p.kind === 'meal' && <label className="frow"><span>Momento</span><select value={p.slot} onChange={(e) => patch(p.id, { slot: e.target.value as 'comida' | 'cena' })}><option value="comida">Comida</option><option value="cena">Cena</option></select></label>}
+-                        {p.kind === 'task' && <label className="frow"><span>Quién</span><select value={p.assigneeId} onChange={(e) => patch(p.id, { assigneeId: e.target.value })}>{s.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+-                      </div>
++                    <div className="ask-form">
++                      <div className="ask-kind" role="group" aria-label="Qué es">{(Object.keys(KIND) as ProposalKind[]).map((k) => <button key={k} type="button" tabIndex={0} aria-pressed={p.kind === k} onClick={() => patch(p.id, { kind: k })}>{KIND[k].label}</button>)}</div>
++                      <label className="frow"><span>Nombre</span><input value={p.text} maxLength={120} onChange={(e) => patch(p.id, { text: e.target.value, recipeId: undefined })} /></label>
++                      {p.kind === 'shopping' && <label className="frow"><span>Cantidad ({p.unit})</span><input inputMode="decimal" defaultValue={String(p.qty).replace('.', ',')} onChange={(e) => { const n = parseFloat(e.target.value.replace(',', '.')); if (n > 0) patch(p.id, { qty: n }) }} /></label>}
++                      {p.kind !== 'shopping' && <label className="frow"><span>Día</span><input type="date" value={p.date} onChange={(e) => { if (e.target.value) patch(p.id, { date: e.target.value }) }} /></label>}
++                      {p.kind === 'meal' && <label className="frow"><span>Momento</span><select value={p.slot} onChange={(e) => patch(p.id, { slot: e.target.value as 'comida' | 'cena' })}><option value="comida">Comida</option><option value="cena">Cena</option></select></label>}
++                      {p.kind === 'task' && <label className="frow"><span>Quién</span><select value={p.assigneeId} onChange={(e) => patch(p.id, { assigneeId: e.target.value })}>{s.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
++                    </div>
+                     )}
+                   </li>
+                 )
+               })}
+             </ul>
+-          ) : (
+-            <>
+-              <p className="ask-or">O elige tú</p>
+-              <div className="ask-manual">
+-                {MANUAL.filter((m) => !minor || m.id === 'item').map((m) => <button key={m.id} type="button" tabIndex={0} onClick={() => pick(m.id)}><span><Icon name={m.icon} /></span>{m.label}</button>)}
+-              </div>
+-            </>
+           )}
+-          <p id="ask-note" className="ask-note">Lo interpreta este dispositivo. Nada se guarda hasta que confirmes.</p>
++          {writing && found.length === 0 && <p className="ask-note" role="status">Sigue escribiendo: qué falta, qué se cena o quién hace qué.</p>}
++          {writing && <p id="ask-note" className="ask-note">No se guarda nada hasta que pulses Añadir.</p>}
++          {writing && <p className="vh" role="status">{chosen.length === 1 ? '1 cosa lista para añadir' : `${chosen.length} cosas listas para añadir`}</p>}
+         </div>
+       </Sheet>
+       <NewTaskSheet open={manual === 'task'} onClose={() => setManual(null)} defaultDate={TODAY} />
+diff --git a/prototype/src/screens/CompraScreen.tsx b/prototype/src/screens/CompraScreen.tsx
+index 4d9036b..b7848e9 100644
+--- a/prototype/src/screens/CompraScreen.tsx
++++ b/prototype/src/screens/CompraScreen.tsx
+@@ -150,7 +150,7 @@ export function CompraScreen() {
+         title="Compra"
+         actions={<>
+           <HeaderButton label="Desde el menú" hidden={{ before: 'Actualizar' }} onClick={() => setPlanOpen(true)} />
+-          <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} strong />
++          <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} add />
+         </>}
+       />
+ 
+diff --git a/prototype/src/screens/HoyScreen.css b/prototype/src/screens/HoyScreen.css
+index 1eeeec3..0b229eb 100644
+--- a/prototype/src/screens/HoyScreen.css
++++ b/prototype/src/screens/HoyScreen.css
+@@ -182,5 +182,4 @@
+ .wk-add::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--tint-bg)}
+ .wk-add svg{position:relative;width:16px;height:16px;stroke-width:2.6}
+ .wk-add:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+-@media (max-width:899px){.hoy:not(.is-today) .large-acts{display:none}}
+ @media (min-width:900px){.wk-col-head{padding-right:0}.wk-add{display:none}}
+diff --git a/prototype/src/screens/HoyScreen.tsx b/prototype/src/screens/HoyScreen.tsx
+index 8658208..32b9e5e 100644
+--- a/prototype/src/screens/HoyScreen.tsx
++++ b/prototype/src/screens/HoyScreen.tsx
+@@ -51,7 +51,7 @@ export function HoyScreen() {
+           eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
+           title={view === 'hoy' ? 'Hoy' : 'Semana'}
+           display={display}
+-          actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => add(TODAY)} strong />}
++          actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => add(TODAY)} add />}
+         />
+         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
+       </div>
+diff --git a/prototype/src/screens/RecetasScreen.tsx b/prototype/src/screens/RecetasScreen.tsx
+index fbce6b6..2da1218 100644
+--- a/prototype/src/screens/RecetasScreen.tsx
++++ b/prototype/src/screens/RecetasScreen.tsx
+@@ -51,7 +51,7 @@ export function RecetasScreen() {
+ 
+   return (
+     <>
+-      <LargeTitleHeader title="Recetas" actions={<HeaderButton label="Añadir" hidden={{ after: 'receta' }} onClick={() => setCreating(true)} strong />} />
++      <LargeTitleHeader title="Recetas" actions={<HeaderButton label="Añadir" hidden={{ after: 'receta' }} onClick={() => setCreating(true)} add />} />
+       <div className="mr-switch"><SegmentedControl label="Menú o recetas" value="recetas" onChange={(v) => { if (v === 'menu') location.hash = 'menu' }} options={[{ value: 'menu', label: 'Semana' }, { value: 'recetas', label: 'Recetas' }]} /></div>
+       <RecipeEditorSheet open={creating} onClose={() => setCreating(false)} onCreated={(id) => openRecipe(id, 'recetas')} />
+       {s.recipes.length === 0 ? (
+diff --git a/prototype/src/screens/TareasScreen.tsx b/prototype/src/screens/TareasScreen.tsx
+index ac60098..3472c44 100644
+--- a/prototype/src/screens/TareasScreen.tsx
++++ b/prototype/src/screens/TareasScreen.tsx
+@@ -1,6 +1,6 @@
+ import { useState } from 'react'
+ import type { Task } from '../core/model'
+-import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, SegmentedControl, Icon, useDragZone } from '../ui'
++import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, SegmentedControl, TextButton, Icon, useDragZone } from '../ui'
+ import './columns.css'
+ import { ME, routineTurns, turnDone, updateTask, useStore, type RoutineTurn } from '../state/store'
+ import { NewTaskSheet } from './NewTaskSheet'
+@@ -48,10 +48,10 @@ export function TareasScreen() {
+             : view === 'reparto'
+               ? 'Minutos por persona'
+               : view === 'hechas'
+-                ? `${count} hechas`
+-                : `${count} pendientes`
++                ? (count ? `${count} ${count === 1 ? 'hecha' : 'hechas'}` : undefined)
++                : count ? `${count} ${count === 1 ? 'pendiente' : 'pendientes'}` : undefined
+         }
+-        actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
++        actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} add />}
+       />
+       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
+       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
+@@ -71,7 +71,9 @@ export function TareasScreen() {
+       ) : view === 'reparto' ? (
+         <FairSharePanel />
+       ) : filtered.length === 0 ? (
+-        <EmptyState text={view === 'pendientes' ? 'No hay tareas pendientes.' : 'No hay tareas hechas.'} />
++        view === 'pendientes'
++          ? <EmptyState icon="check" text="Todo hecho" hint="No queda ninguna tarea pendiente." action={canEdit && <TextButton onClick={() => setSheet(true)}>Añadir tarea</TextButton>} />
++          : <EmptyState icon="check" text="Aún no hay tareas hechas" hint="Cuando marques una, aparecerá aquí." />
+       ) : (
+         <>
+           {view === 'pendientes' ? (
+diff --git a/prototype/src/themes/estilos.css b/prototype/src/themes/estilos.css
+index 729e1e7..f014e1a 100644
+--- a/prototype/src/themes/estilos.css
++++ b/prototype/src/themes/estilos.css
+@@ -44,8 +44,9 @@
+   .large-acts .hbtn{justify-content:center;min-height:48px;padding:0 var(--sp-4);border-radius:999px;font-size:16px;font-weight:650;background:var(--surface);color:var(--accent);box-shadow:none}
+   .large-acts .hbtn.strong{background:var(--accent);color:var(--accent-fg);box-shadow:none}
+   /* Con la barra de añadir rápido, el «Añadir» de arriba sobra. */
+-  .content:has(.ask-add) .large-acts .hbtn.strong{display:none}
+-  .content:has(.ask-add) .large-acts:not(:has(.hbtn:not(.strong))){display:none}
++  /* «Añadir» está en la barra y en cada lista: bajo el título solo quedan las acciones propias de la pantalla. */
++  .large-acts .hbtn.strong.add{display:none}
++  .large-acts:not(:has(.hbtn:not(.add))){display:none}
+   .content:has(> .mr-switch){display:flex;flex-direction:column}
+   .content:has(> .mr-switch) > .large{display:contents}
+   .content:has(> .mr-switch) > .large > .large-text{order:1;padding:0 var(--gutter)}
+diff --git a/prototype/src/ui/GroupedSection/GroupedSection.css b/prototype/src/ui/GroupedSection/GroupedSection.css
+index 3c71a49..1ac0107 100644
+--- a/prototype/src/ui/GroupedSection/GroupedSection.css
++++ b/prototype/src/ui/GroupedSection/GroupedSection.css
+@@ -6,5 +6,9 @@
+ .gsec > .ghead{margin:0 var(--gutter) var(--sp-2)}
+ .ghead.today{color:var(--accent)}
+ .group{margin:0 var(--gutter);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+-.empty{margin:var(--sp-2) var(--gutter) 0;padding:var(--sp-8) var(--sp-4);text-align:center;color:var(--muted);display:grid;gap:var(--sp-3);justify-items:center;border:1.5px dashed var(--line);border-radius:var(--radius)}
+-.empty p{margin:0;max-width:34ch}
++.empty{margin:var(--sp-2) var(--gutter) 0;padding:var(--sp-10) var(--sp-4);text-align:center;color:var(--muted);display:grid;gap:var(--sp-4);justify-items:center}
++.empty p{margin:0;max-width:34ch;display:grid;gap:4px}
++.empty b{font:700 18px/1.3 var(--display);letter-spacing:-.01em;color:var(--fg);text-wrap:balance}
++.empty small{font-size:16px;text-wrap:pretty}
++.empty-ic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--tint-bg);color:var(--accent)}
++.empty-ic svg{width:28px;height:28px;stroke-width:2}
+diff --git a/prototype/src/ui/GroupedSection/GroupedSection.tsx b/prototype/src/ui/GroupedSection/GroupedSection.tsx
+index 19156d5..cdcb44d 100644
+--- a/prototype/src/ui/GroupedSection/GroupedSection.tsx
++++ b/prototype/src/ui/GroupedSection/GroupedSection.tsx
+@@ -1,5 +1,6 @@
+ import { type CSSProperties, type ReactNode } from 'react'
+ import { cx } from '../cx'
++import { Icon, type IconName } from '../Icon/Icon'
+ import './GroupedSection.css'
+ 
+ /** Áreas con marca de color propia (tokens --c-*). */
+@@ -17,6 +18,7 @@ export function GroupedSection({ header, today, area, drop, accept, children }:
+   )
+ }
+ 
+-export function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
+-  return <div className="empty"><p>{text}</p>{action}</div>
++/** Vacío: qué pasa y, si lo hay, el siguiente paso. */
++export function EmptyState({ text, hint, icon, action }: { text: string; hint?: string; icon?: IconName; action?: ReactNode }) {
++  return <div className="empty">{icon && <span className="empty-ic" aria-hidden="true"><Icon name={icon} /></span>}<p><b>{text}</b>{hint && <small>{hint}</small>}</p>{action}</div>
+ }
+diff --git a/prototype/src/ui/HeaderButton/HeaderButton.tsx b/prototype/src/ui/HeaderButton/HeaderButton.tsx
+index ae9b1d0..c75ec17 100644
+--- a/prototype/src/ui/HeaderButton/HeaderButton.tsx
++++ b/prototype/src/ui/HeaderButton/HeaderButton.tsx
+@@ -7,9 +7,9 @@ import './HeaderButton.css'
+  * `hidden` completa el nombre accesible sin alargar el texto visible: el nombre siempre
+  * contiene lo que se ve (WCAG 2.5.3), p. ej. «Añadir» + « artículo».
+  */
+-export function HeaderButton({ label, hidden, onClick, back, strong }: { label: string; hidden?: { before?: string; after?: string }; onClick: () => void; back?: boolean; strong?: boolean }) {
++export function HeaderButton({ label, hidden, onClick, back, strong, add }: { label: string; hidden?: { before?: string; after?: string }; onClick: () => void; back?: boolean; strong?: boolean; /** Crear: en móvil vive en la barra y en las listas. */ add?: boolean }) {
+   return (
+-    <button type="button" tabIndex={0} className={cx('hbtn', back && 'back', strong && 'strong')} onClick={onClick}>
++    <button type="button" tabIndex={0} className={cx('hbtn', back && 'back', (strong || add) && 'strong', add && 'add')} onClick={onClick}>
+       {back && <Icon name="chev" className="hbtn-chev" />}
+       {hidden?.before && <span className="vh">{hidden.before} </span>}
+       {back ? <span className="vh">{label}</span> : label}
+diff --git a/prototype/src/ui/SegmentedControl/SegmentedControl.css b/prototype/src/ui/SegmentedControl/SegmentedControl.css
+index 913649e..7b10137 100644
+--- a/prototype/src/ui/SegmentedControl/SegmentedControl.css
++++ b/prototype/src/ui/SegmentedControl/SegmentedControl.css
+@@ -8,3 +8,5 @@
+ @media (min-width:900px){.segctl{max-width:calc(var(--n) * 130px)}}
+ .segctl + .group,.segctl + fieldset{margin-top:var(--sp-4)}
+ @media (max-width:359px){.segctl button{padding-inline:2px;font-size:13px;letter-spacing:-.02em}}
++/* Con cuatro opciones, el texto no toca el borde de la seleccionada. */
++@media (max-width:429px) and (min-width:360px){.segctl:has(button:nth-of-type(4)) button{padding-inline:2px;font-size:14px;letter-spacing:-.01em}}
+diff --git a/prototype/src/ui/Sheet/Sheet.tsx b/prototype/src/ui/Sheet/Sheet.tsx
+index 469c2fd..68b4463 100644
+--- a/prototype/src/ui/Sheet/Sheet.tsx
++++ b/prototype/src/ui/Sheet/Sheet.tsx
+@@ -17,7 +17,7 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
+   useEffect(() => {
+     if (!open) return
+     const prev = document.activeElement as HTMLElement | null
+-    const t = window.setTimeout(() => (ref.current?.querySelector<HTMLElement>('.sheet-body :is(input,select,textarea)') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }), 350)
++    const t = window.setTimeout(() => (ref.current?.querySelector<HTMLElement>('.sheet-body :is(input,select,textarea):not([data-late])') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }), 350)
+     document.documentElement.classList.add('sheet-open')
+     const root = document.getElementById('root')
+     root?.setAttribute('inert', '')
+diff --git a/prototype/src/ui/TabBar/TabBar.css b/prototype/src/ui/TabBar/TabBar.css
+index f4cd5ba..8c5250e 100644
+--- a/prototype/src/ui/TabBar/TabBar.css
++++ b/prototype/src/ui/TabBar/TabBar.css
+@@ -36,11 +36,13 @@
+ .tab4 nav[data-center]{--ask:60px;grid-template-columns:repeat(2,minmax(0,1fr)) var(--ask) repeat(2,minmax(0,1fr))}
+ .tab4 nav[data-center] .tab4-lens{width:calc((100% - var(--ask))/4)}
+ .tab4 nav[data-center] .tab4-lens[data-after]{translate:calc(var(--i)*100% + var(--ask)) 0}
+-.tab4 .tab4-ask i{display:grid;place-items:center;width:50px;height:46px;border-radius:999px;background:var(--accent);color:var(--accent-fg);transition:height .3s}
+-.tab4 .tab4-ask svg{width:25px;height:25px}
+-:root.tab-min .tab4 .tab4-ask i{height:40px}
++.tab4 .tab4-ask{color:var(--gl-on);font-weight:700}
++.tab4 .tab4-ask i{display:grid;place-items:center;width:46px;height:28px;border-radius:999px;background:var(--accent);color:var(--accent-fg);transition:width .3s,height .3s}
++.tab4 .tab4-ask svg{width:20px;height:20px;stroke-width:2.6}
++:root.tab-min .tab4 .tab4-ask i{width:42px;height:24px}
++:root.tab-min .tab4 .tab4-ask svg{width:18px;height:18px}
+ .tab4 .tab4-ask:active i{opacity:.82}
+-@media (max-height:480px) and (max-width:899px){.tab4 .tab4-ask i{height:38px}}
++@media (max-height:480px) and (max-width:899px){.tab4 nav[data-center]{--ask:96px}.tab4 .tab4-ask i{width:32px;height:28px}}
+ /* Al bajar se compacta un poco; las cinco pestañas siguen a la vista. */
+ @media (max-width:899px) and (min-height:481px){.shell::after{transition:opacity .25s}
+   .tab4{--tw:min(440px,calc(100% - 32px));width:var(--tw);left:calc((100% - var(--tw))/2);right:auto;margin:0}
+diff --git a/prototype/src/ui/TabBar/TabBar.tsx b/prototype/src/ui/TabBar/TabBar.tsx
+index 4a29251..20779b4 100644
+--- a/prototype/src/ui/TabBar/TabBar.tsx
++++ b/prototype/src/ui/TabBar/TabBar.tsx
+@@ -18,7 +18,7 @@ export function TabBar<T extends string>({ items, value, onChange, center }: { i
+           </button>
+         ))}
+         {center && (
+-          <button type="button" tabIndex={0} className="tab4-ask" aria-label={center.label} onClick={() => { expand(); center.onClick() }}><i aria-hidden="true">{center.icon}</i></button>
++          <button type="button" tabIndex={0} className="tab4-ask" onClick={() => { expand(); center.onClick() }}><i aria-hidden="true">{center.icon}</i><span>{center.label}</span></button>
+         )}
+         {items.slice(2).map((it) => (
+           <button type="button" tabIndex={0} key={it.id} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
