@@ -75,8 +75,9 @@ function split(text: string, ctx: InterpretContext): string[] {
   return out.filter((x) => /\p{L}/u.test(x))
 }
 
-/** Preguntas y saludos no son cosas que apuntar. «que Leo…» (sin tilde) sí lo es. */
+/** Preguntas, saludos y encargos ajenos a la casa no son cosas que apuntar. «que Leo…» (sin tilde) sí lo es. */
 const isTalk = (text: string) => /\?\s*$|^\s*(?:¿|qué|cómo|cuándo|cuánt[oa]s?|quién|dónde|cuál|por qué)(?![a-záéíóúñ])/i.test(text)
+  || /^\s*(?:dime|cuéntame|escribe|traduce|calcula|busca|explica(?:me)?|háblame|recomiéndame|resume|inventa|quiero saber|sabes)(?![a-záéíóúñ])/i.test(text)
   || /^\s*[¡]?(?:hola|buenas|buenos días|buenas tardes|buenas noches|gracias|adiós|vale|ok|sí|no)[!.\s]*$/i.test(text)
 
 export function interpret(text: string, ctx: InterpretContext): Proposal[] {

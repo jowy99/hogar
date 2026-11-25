@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { interpret, type Proposal } from '../core/interpret'
 import { addMeal, addShoppingItem, addTask, ME, useStore } from '../state/store'
 import { readSession } from '../state/auth'
@@ -10,33 +9,22 @@ import { ChatProposals } from './ChatProposals'
 import { useChatViewport } from './useChatViewport'
 import './Chat.css'
 
-interface Turn { id: number; mine: string; proposals: Proposal[]; state: 'open' | 'done' | 'dropped' }
+export interface ChatTurn { id: number; mine: string; proposals: Proposal[]; state: 'open' | 'done' | 'dropped' }
 
-/** Chat (REQ-24): se pide con palabras y se responde con propuestas; nada se guarda sin confirmar. Sin proveedor de IA: entiende en el dispositivo. */
-export function Chat({ open, onClose }: { open: boolean; onClose: () => void }): ReactNode {
+/** Chat (REQ-24): solo cosas de la casa. Se pide con palabras y se responde con propuestas; nada se guarda sin confirmar. Sin proveedor de IA: entiende en el dispositivo. */
+export function Chat({ turns, setTurns, onClose }: { turns: ChatTurn[]; setTurns: Dispatch<SetStateAction<ChatTurn[]>>; onClose: () => void }): ReactNode {
   const s = useStore()
   const [text, setText] = useState('')
-  const [turns, setTurns] = useState<Turn[]>([])
   const [menu, setMenu] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
+  const box = useRef<HTMLElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const end = useRef<HTMLDivElement>(null)
-  useChatViewport(box, open)
+  useChatViewport(box)
 
   useEffect(() => {
-    if (!open) return
-    const prev = document.activeElement as HTMLElement | null
-    const root = document.getElementById('root')
-    document.documentElement.classList.add('sheet-open')
-    root?.setAttribute('inert', '')
     // En el móvil el teclado taparía las sugerencias: se abre al tocar el campo.
-    const t = window.setTimeout(() => (matchMedia('(min-width:900px)').matches ? input.current : box.current)?.focus({ preventScroll: true }), 60)
-    return () => {
-      window.clearTimeout(t)
-      if (!document.querySelector('.sheet.open')) { document.documentElement.classList.remove('sheet-open'); root?.removeAttribute('inert') }
-      prev?.focus?.({ preventScroll: true })
-    }
-  }, [open])
+    (matchMedia('(min-width:900px)').matches ? input.current : box.current)?.focus({ preventScroll: true })
+  }, [])
   useEffect(() => { if (turns.length > 0) end.current?.scrollIntoView({ block: 'end' }) }, [turns])
 
   const other = s.members.find((m) => m.id !== ME)?.name ?? 'Ana'
@@ -54,7 +42,7 @@ export function Chat({ open, onClose }: { open: boolean; onClose: () => void }):
     setTurns((all) => [...all, { id: all.length, mine, proposals: interpret(mine, { today: TODAY, me: ME, members: s.members, recipes: s.recipes }), state: 'open' }])
     setText('')
   }
-  const close = (id: number, state: Turn['state']) => setTurns((all) => all.map((t) => (t.id === id ? { ...t, state } : t)))
+  const close = (id: number, state: ChatTurn['state']) => setTurns((all) => all.map((t) => (t.id === id ? { ...t, state } : t)))
 
   const apply = async (id: number, list: Proposal[]) => {
     for (const p of list) {
@@ -68,10 +56,7 @@ export function Chat({ open, onClose }: { open: boolean; onClose: () => void }):
   const first = readSession()?.name?.trim().split(/\s+/)[0]
   return (
     <>
-      {createPortal(
-        <>
-          <div className="chat-bg" data-open={open || undefined} onClick={onClose} />
-          <div ref={box} className="chat" data-open={open || undefined} role="dialog" aria-modal="true" aria-label="Chat" tabIndex={-1} inert={!open} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+      <section ref={box} className="chat" aria-label="Chat" tabIndex={-1} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
             <div className="chat-h">
               <button type="button" tabIndex={0} className="chat-btn" aria-label="Cerrar el chat" onClick={onClose}><Icon name="close" /></button>
               {turns.length > 0 && <button type="button" tabIndex={0} className="chat-btn" aria-label="Borrar la conversación" onClick={() => { setTurns([]); setText('') }}><Icon name="trash" /></button>}
@@ -81,13 +66,13 @@ export function Chat({ open, onClose }: { open: boolean; onClose: () => void }):
                 <div className="chat-0">
                   <span className="chat-mark" aria-hidden="true"><ChatIcon /></span>
                   <h2>{first ? `¿Qué hace falta, ${first}?` : '¿Qué hace falta?'}</h2>
-                  <ul>{starters.map((x) => <li key={x.label}><button type="button" tabIndex={0} onClick={() => { if (x.seed) start(x.seed); else { onClose(); setMenu(true) } }}><span aria-hidden="true"><NavIcon name={x.icon} active /></span>{x.label}</button></li>)}</ul>
+                  <ul>{starters.map((x) => <li key={x.label}><button type="button" tabIndex={0} onClick={() => { if (x.seed) start(x.seed); else setMenu(true) }}><span aria-hidden="true"><NavIcon name={x.icon} active /></span>{x.label}</button></li>)}</ul>
                 </div>
               ) : turns.map((t) => (
                 <div key={t.id} className="chat-t">
                   <p className="chat-me"><span className="vh">Tú: </span>{t.mine}</p>
                   {t.proposals.length === 0
-                    ? <p className="chat-it">Eso todavía no sé hacerlo. Puedo apuntar compra, tareas y comidas. Por ejemplo: «Falta leche y el sábado cenamos paella».</p>
+                    ? <p className="chat-it">Solo puedo ayudarte con tu casa: apuntar compra, tareas y comidas, o proponer el menú. Por ejemplo: «Falta leche y el sábado cenamos paella».</p>
                     : <>
                       <p className="chat-it">{t.state === 'done' ? 'Hecho. Esto es lo que he añadido:' : t.state === 'dropped' ? 'De acuerdo, no añado nada.' : t.proposals.length === 1 ? '¿Lo añado así?' : '¿Los añado así?'}</p>
                       {t.state !== 'dropped' && <ChatProposals proposals={t.proposals} done={t.state === 'done'} onApply={(list) => apply(t.id, list)} onDrop={() => close(t.id, 'dropped')} />}
@@ -103,8 +88,7 @@ export function Chat({ open, onClose }: { open: boolean; onClose: () => void }):
               <button type="submit" tabIndex={0} aria-label="Enviar" disabled={!text.trim()}><Icon name="arrow" /></button>
             </form>
             <p className="chat-n">No se guarda nada hasta que lo confirmes.</p>
-          </div>
-        </>, document.body)}
+          </section>
       <AutoMenuSheet open={menu} onClose={() => setMenu(false)} />
     </>
   )

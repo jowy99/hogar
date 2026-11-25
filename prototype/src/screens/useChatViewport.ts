@@ -1,11 +1,11 @@
 import { useEffect, type RefObject } from 'react'
 
 /** iOS no encoge la página al salir el teclado: el chat sigue la zona visible para que el campo quede encima. */
-export function useChatViewport(ref: RefObject<HTMLElement | null>, on: boolean) {
+export function useChatViewport(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const v = window.visualViewport
     const el = ref.current
-    if (!on || !v || !el) return
+    if (!v || !el) return
     const fit = () => {
       const keyboard = window.innerHeight - v.height > 120
       el.style.setProperty('--chat-h', keyboard ? `${v.height}px` : '100dvh')
@@ -16,5 +16,5 @@ export function useChatViewport(ref: RefObject<HTMLElement | null>, on: boolean)
     v.addEventListener('resize', fit)
     v.addEventListener('scroll', fit)
     return () => { v.removeEventListener('resize', fit); v.removeEventListener('scroll', fit) }
-  }, [ref, on])
+  }, [ref])
 }

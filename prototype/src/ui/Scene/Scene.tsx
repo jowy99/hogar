@@ -64,7 +64,7 @@ const PLACES: Record<Place, (W: number, H: number, y: number) => ReactElement> =
 
 function Drawing({ place, W }: { place: Place; W: number }) {
   const { wide, sun } = spots(W)
-  const H = wide ? 400 : 350, y = H * 0.58, cy = y - (wide ? 20 : 26), R = wide ? 42 : 38
+  const H = 350, y = H * 0.58, cy = y - (wide ? 20 : 26), R = wide ? 42 : 38
   const clouds: [number, number, number][] = wide
     ? [[W / 2 - 300, 176, 0.9], [W / 2 + 320, 118, 1], ...(W > 1500 ? [[120, 130, 1.1], [W - 260, 150, 1.2]] as [number, number, number][] : [])]
     : [[26, 128, 0.85], [300, 116, 0.7]]

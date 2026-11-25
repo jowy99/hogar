@@ -21,7 +21,7 @@ interface View {
 }
 
 const VIEWS: View[] = [
-  ...['#hoy', '#tareas', '#menu', '#compra', '#recetas', '#ajustes', '#ajustes/apariencia', '#ajustes/datos'].map(
+  ...['#hoy', '#tareas', '#chat', '#menu', '#compra', '#recetas', '#ajustes', '#ajustes/apariencia', '#ajustes/datos'].map(
     (hash) => ({ name: hash, open: async (page: Page) => { await page.goto('/' + hash) } })
   ),
   {

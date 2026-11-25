@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 const chat = async (page: Page) => {
   await page.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: 'Chat', exact: true }).click()
-  return page.getByRole('dialog', { name: 'Chat', exact: true })
+  return page.getByRole('region', { name: 'Chat', exact: true })
 }
 
 test('chat: lo escrito se reparte en propuestas y nada se guarda sin confirmar (AC-24)', async ({ page }) => {
@@ -25,6 +25,7 @@ test('chat: lo escrito se reparte en propuestas y nada se guarda sin confirmar (
   await box.getByRole('button', { name: 'Añadir', exact: true }).click()
   await expect(box.getByText('Hecho. Esto es lo que he añadido:')).toBeVisible()
   await box.getByRole('button', { name: 'Cerrar el chat' }).click()
+  await page.goto('/#compra')
   await expect(page.locator('main .row').getByText('Leche de avena')).toBeVisible()
   await expect(page.locator('main .row').getByText('Pan rallado')).toHaveCount(0)
 })
@@ -36,7 +37,7 @@ test('chat: una pregunta se contesta con lo que sabe hacer y Escape lo cierra', 
   await expect(box.getByLabel('Pide o apunta algo')).toHaveValue('Falta ')
   await box.getByLabel('Pide o apunta algo').fill('¿Qué tiempo hace?')
   await box.getByLabel('Pide o apunta algo').press('Enter')
-  await expect(box.getByText('Eso todavía no sé hacerlo.')).toBeVisible()
+  await expect(box.getByText('Solo puedo ayudarte con tu casa')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(box).toBeHidden()
   await expect(page.getByRole('navigation', { name: 'Secciones' })).toBeVisible()
