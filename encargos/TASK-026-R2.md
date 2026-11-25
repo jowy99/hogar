@@ -2,7 +2,7 @@
 FILES: prototype/vite.config.ts prototype/src/pwa.ts prototype/src/vite-env.d.ts prototype/src/ui/HeaderButton/HeaderButton.tsx prototype/src/ui/HeaderButton/HeaderButton.css prototype/src/ui/LargeTitleHeader/LargeTitleHeader.tsx prototype/src/ui/LargeTitleHeader/LargeTitleHeader.css prototype/src/screens/AjustesScreen.tsx prototype/src/screens/AjustesScreen.css prototype/e2e/actualizacion.spec.ts
 E2E: actualización|ajustes|perfil|responsive|teclado|aspecto|comensal
 COMMIT: feat(ajustes): atrás como en iOS, Acerca de y versión real
-PATCH:
+PATCH: TASK-026-R2.a-medias
 PRE:
 
 Quejas del usuario: la versión no cambia (0.0.0 y la hora en que arrancó el servidor), la sección es fea y el botón de atrás no parece de iOS. Cópialo. No leas `REGLAS-UI.md`, sin imágenes, git ni documentos. `package.json` no se toca.
@@ -62,6 +62,14 @@ export const APP_VERSION = { version, build, builtAt }
 .about-btn{min-height:50px;margin-top:var(--sp-4);padding:0 var(--sp-8);border:0;border-radius:999px;background:var(--accent);color:var(--accent-fg);font:650 17px var(--text)}
 .about-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 ```
+YA APLICADO: los pasos 1 a 7 están hechos en el árbol. No los rehagas. Corrige solo esto:
+A. `LargeTitleHeader.tsx`: el `<header>` pasa a `className={cx('large', inline && 'large-in')}` y el `h2` a `className={display || inline ? cx('vh', inline && 'vh-m') : undefined}`. `LargeTitleHeader.css`: borra el `@media (max-width:899px){.ios-top.inline + .large{…}}` y pon:
+```css
+@media (max-width:899px){.large-in{padding:0}}
+@media (min-width:900px){.large h2.vh-m{position:static;width:auto;height:auto;margin:2px 0 0;overflow:visible;clip:auto;clip-path:none;white-space:normal}}
+```
+B. `AjustesScreen.tsx`, en `about`: en vez del `<img>`, `<span className="about-mark" aria-hidden="true"><AskMark /></span>` (importa `AskMark` de `./Ask`). `AjustesScreen.css`: borra `.about img{…}` y pon `.about-mark{display:grid;place-items:center;width:96px;height:96px;margin-bottom:var(--sp-3);border-radius:24px;background:var(--accent);color:var(--accent-fg)}` y `.about-mark svg{width:52px;height:52px}`.
+
 Comprueba con `npm --prefix prototype run check`.
 Tu respuesta final es un mensaje de 3 líneas y la última debe ser exactamente:
 ESTADO: HECHO
