@@ -25,7 +25,6 @@ test('chat: lo escrito se reparte en propuestas y nada se guarda sin confirmar (
   await box.getByRole('button', { name: 'Añadir', exact: true }).click()
   await expect(box.getByText('Hecho. Esto es lo que he añadido:')).toBeVisible()
   await box.getByRole('button', { name: 'Cerrar el chat' }).click()
-  await page.goto('/#compra')
   await expect(page.locator('main .row').getByText('Leche de avena')).toBeVisible()
   await expect(page.locator('main .row').getByText('Pan rallado')).toHaveCount(0)
 })
