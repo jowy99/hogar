@@ -9,6 +9,7 @@ import { useWeek } from '../state/week'
 import type { Meal } from '../core/model'
 import type { MenuIssue } from '../core/menuCheck'
 import { KIND_LABEL, mealAttendees, mealKind } from '../core/mealParts'
+import { dishKind } from '../core/dishKind'
 import { MealSheet, type MealTarget } from './MealSheet'
 import { SuggestionSheet } from './SuggestionSheet'
 import { AutoMenuSheet } from './AutoMenuSheet'
@@ -225,6 +226,7 @@ export function MenuScreen({ onOpenRecipe }: { onOpenRecipe: (id: string) => voi
         onAdd={(date, slot) => setSheet({ target: { date, slot } })}
         onMove={(id, date, slot) => { for (const c of moveMeal(s.meals, id, date, slot)) void updateMeal(c.meal, c.patch) }}
         colorOf={colorOf}
+        dishOf={(meal) => dishKind(s.recipes.find((r) => r.id === meal.recipeId) ?? { name: meal.title, ingredients: [] })}
       />
       <MealSheet open={!!sheet} meal={sheet?.meal} target={sheet?.target} onClose={() => setSheet(null)} />
       <SuggestionSheet open={!!suggesting} meal={suggesting ?? undefined} onClose={() => setSuggesting(null)} />
