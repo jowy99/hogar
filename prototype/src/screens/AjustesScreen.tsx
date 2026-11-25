@@ -13,6 +13,7 @@ import { HouseholdSection } from './HouseholdSection'
 import { LookPicker } from './LookPicker'
 import { AccountSection } from './AccountSection'
 import { MeContext } from './Entry'
+import { AskMark } from './Ask'
 
 const profileFromHash = () => {
   const m = location.hash.match(/^#ajustes\/perfil\/(.+)$/)
@@ -140,10 +141,19 @@ export function AjustesScreen() {
         )
       case 'acerca':
         return (
-          <GroupedSection header="App" area="ajustes">
-            <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION}</span>} />
-            {update && <ListRow title="Actualizar app" subtitle="Hay una versión nueva" link onClick={() => void updateNow()} />}
+          <>
+          <div className="about">
+            <span className="about-mark" aria-hidden="true"><AskMark /></span>
+            <h3>Organizador del hogar</h3>
+            <p>{update ? 'Hay una versión nueva' : 'No hay actualizaciones pendientes'}</p>
+            {update && <button type="button" tabIndex={0} className="about-btn" onClick={() => void updateNow()}>Actualizar</button>}
+          </div>
+          <GroupedSection header="Detalles" area="ajustes">
+            <ListRow title="Versión" trailing={<span className="sub">{APP_VERSION.version}</span>} />
+            <ListRow title="Compilación" trailing={<span className="sub">{APP_VERSION.build}</span>} />
+            <ListRow title="Fecha" trailing={<span className="sub">{APP_VERSION.builtAt ? new Date(APP_VERSION.builtAt).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Desconocida'}</span>} />
           </GroupedSection>
+          </>
         )
       default:
         return null
@@ -153,8 +163,9 @@ export function AjustesScreen() {
   return (
     <>
       <LargeTitleHeader
-        eyebrow={HOUSEHOLD.name}
+        eyebrow={section ? undefined : HOUSEHOLD.name}
         title={section ? SECTION_META[section].title : 'Ajustes'}
+        inline={!!section}
         leading={section && <HeaderButton label="Ajustes" hidden={{ before: 'Volver a' }} onClick={() => { location.hash = 'ajustes' }} back />}
       />
 

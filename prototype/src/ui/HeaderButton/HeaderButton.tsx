@@ -11,8 +11,7 @@ export function HeaderButton({ label, hidden, onClick, back, strong }: { label: 
   return (
     <button type="button" tabIndex={0} className={cx('hbtn', back && 'back', strong && 'strong')} onClick={onClick}>
       {back && <Icon name="chev" className="hbtn-chev" />}
-      {hidden?.before && <span className="vh">{hidden.before} </span>}
-      {label}
+      {back ? <span className="vh">{label}</span> : label}
       {hidden?.after && <span className="vh"> {hidden.after}</span>}
     </button>
   )

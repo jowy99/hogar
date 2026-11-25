@@ -18,7 +18,7 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
   const pendingRow = page.locator('.row', { hasText: 'Cambios sin enviar' }).locator('.sub')
   await expect(pendingRow).toHaveText('1')
   await page.goto('/#ajustes/acerca')
-  const oldVersion = await page.locator('.row', { hasText: 'Versión' }).locator('.sub').textContent()
+  const oldVersion = await page.locator('meta[name="app-version"]').getAttribute('content')
 
   // Se publica una versión nueva en la misma URL
   await new Promise((r) => setTimeout(r, 1100)) // la versión lleva la hora al segundo
@@ -37,11 +37,11 @@ test('una actualización conserva los cambios sin enviar', async ({ page }) => {
 
   // Versión nueva y la cola intacta
   // El service worker nuevo toma el control y recarga; según el navegador tarda un poco más
-  const version = page.locator('.row', { hasText: 'Versión' }).locator('.sub')
+  const version = page.locator('meta[name="app-version"]')
   await expect.poll(async () => {
     try {
       await page.goto('/#ajustes/acerca')
-      const text = await version.textContent({ timeout: 3_000 })
+      const text = await version.getAttribute('content', { timeout: 3_000 })
       return !!text && text !== oldVersion
     } catch {
       return false // la recarga del service worker puede cortar la navegación; se reintenta

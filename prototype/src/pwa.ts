@@ -64,4 +64,6 @@ export async function storageInfo(): Promise<StorageInfo> {
   return info
 }
 
-export const APP_VERSION: string = __APP_VERSION__
+const [version = '', build = '', builtAt = ''] = (document.querySelector('meta[name="app-version"]')?.getAttribute('content') ?? '').split('|')
+/** Versión instalada: la lleva el propio documento, así cambia con cada publicación. */
+export const APP_VERSION = { version, build, builtAt }

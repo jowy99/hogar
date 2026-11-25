@@ -21,3 +21,7 @@
   .large-text{min-width:0}
   .large-acts{display:flex;gap:var(--sp-2);align-items:center;flex:none;padding-bottom:var(--sp-1)}
 }
+/* Pantalla interior: título centrado en la barra, como en iOS. */
+.ios-top.inline .ctitle{opacity:1}
+@media (max-width:899px){.large-in{padding:0}}
+@media (min-width:900px){.large h2.vh-m{position:static;width:auto;height:auto;margin:2px 0 0;overflow:visible;clip:auto;clip-path:none;white-space:normal}}
