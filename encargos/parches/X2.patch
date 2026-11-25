@@ -1,0 +1,401 @@
+diff --git a/prototype/src/App.tsx b/prototype/src/App.tsx
+index 5c24764..aa4bf39 100644
+--- a/prototype/src/App.tsx
++++ b/prototype/src/App.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect, useState } from 'react'
++import { useEffect, useRef, useState } from 'react'
+ import { ChatIcon, HomeButton, HomeContext, PlateDefs, Scene, Sidebar, TabBar, UpdatePill, type NavItem, type Place } from './ui'
+ import { useLook } from './state/look'
+ import { useUpdateAvailable } from './state/useUpdate'
+@@ -17,13 +17,14 @@ import { CompraScreen } from './screens/CompraScreen'
+ import { RecetasScreen } from './screens/RecetasScreen'
+ import { openRecipe } from './state/recipeOrigin'
+ import { AjustesScreen } from './screens/AjustesScreen'
+-import { Chat } from './screens/Chat'
++import { Chat, type ChatTurn } from './screens/Chat'
+ 
+-export type Tab = 'hoy' | 'tareas' | 'menu' | 'compra' | 'recetas' | 'ajustes'
++export type Tab = 'hoy' | 'tareas' | 'menu' | 'compra' | 'recetas' | 'ajustes' | 'chat'
+ 
+ const NAV: NavItem<Tab>[] = [
+   { id: 'hoy', label: 'Hoy', icon: 'hoy' },
+   { id: 'tareas', label: 'Tareas', icon: 'tareas' },
++  { id: 'chat', label: 'Chat', icon: 'chat' },
+   { id: 'menu', label: 'Menú', icon: 'menu' },
+   { id: 'compra', label: 'Compra', icon: 'compra' },
+   { id: 'recetas', label: 'Recetas', icon: 'recetas' },
+@@ -48,7 +49,9 @@ function Home() {
+   const [session] = useState(readSession)
+   const s = useStore()
+   const [tab, setTab] = useState<Tab>(fromHash)
+-  const [asking, setAsking] = useState(false)
++  // La conversación vive aquí: se conserva al cambiar de sección y se borra al recargar.
++  const [turns, setTurns] = useState<ChatTurn[]>([])
++  const back = useRef<Tab>('hoy')
+   // Menores fuera del chat hasta la revisión legal.
+   const canChat = !s.accessRevoked && !s.copyExpired && s.members.find((m) => m.id === ME)?.role !== 'menor'
+   const update = useUpdateAvailable()
+@@ -57,17 +60,17 @@ function Home() {
+   useEffect(() => {
+     const onKey = (e: KeyboardEvent) => {
+       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+-        if (document.querySelector('.sheet.open, .cook, .chat[data-open]')) return
++        if (!canChat || document.querySelector('.sheet.open, .cook')) return
+         e.preventDefault()
+-        setAsking(true)
++        location.hash = 'chat'
+       }
+     }
+     globalThis.addEventListener('keydown', onKey)
+     return () => globalThis.removeEventListener('keydown', onKey)
+-  }, [])
++  }, [canChat])
+ 
+   useEffect(() => {
+-    const on = () => setTab(fromHash())
++    const on = () => setTab((prev) => { if (prev !== 'chat') back.current = prev; return fromHash() })
+     window.addEventListener('hashchange', on)
+     return () => window.removeEventListener('hashchange', on)
+   }, [])
+@@ -84,6 +87,8 @@ function Home() {
+     window.scrollTo({ top: 0 })
+   }
+ 
++  const chatting = tab === 'chat' && canChat
++
+   const needsLogin = !session && !import.meta.env.VITE_TEST_ACCOUNT
+   if (needsLogin) return <AuthScreen onSignedIn={() => location.reload()} />
+   if (!s.ready) return <div className="app" aria-busy="true" />
+@@ -96,14 +101,14 @@ function Home() {
+     <div className="app shell">
+       <PlateDefs />
+       {look.skin === 'postal' && tab === 'hoy' && <Scene place={look.id as Place} tall />}
+-      <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
++      <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV.filter((n) => n.id !== 'chat' || canChat)} value={tab} onChange={go} footer={<HomeButton full />} />
+       <main className="content">
+-        {canChat && <button type="button" tabIndex={0} className="askbar" onClick={() => setAsking(true)}><ChatIcon /><span>Pide o apunta algo</span><kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></button>}
+         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
+         {s.accessRevoked || s.copyExpired ? (
+           <LockedScreen reason={s.accessRevoked ? 'revoked' : 'expired'} online={s.sync.online} onRetry={() => void syncNow()} />
+         ) : <>
+-        {tab === 'hoy' && <HoyScreen />}
++        {chatting && <Chat turns={turns} setTurns={setTurns} onClose={() => go(back.current)} />}
++        {(tab === 'hoy' || (tab === 'chat' && !canChat)) && <HoyScreen />}
+         {tab === 'tareas' && <TareasScreen />}
+         {tab === 'menu' && <MenuScreen onOpenRecipe={(id) => openRecipe(id, 'menu')} />}
+         {tab === 'compra' && <CompraScreen />}
+@@ -112,8 +117,7 @@ function Home() {
+         </>}
+       </main>
+       <UpdatePill visible={update} pending={s.sync.pending} onUpdate={() => void updateNow()} />
+-      <TabBar items={NAV.filter((n) => n.id !== 'recetas')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={!canChat ? undefined : { label: 'Chat', icon: <ChatIcon />, onClick: () => setAsking(true) }} />
+-      {canChat && <Chat open={asking} onClose={() => setAsking(false)} />}
++      {!chatting && <TabBar items={NAV.filter((n) => n.id !== 'recetas' && n.id !== 'chat')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={!canChat ? undefined : { label: 'Chat', icon: <ChatIcon />, onClick: () => go('chat') }} />}
+     </div>
+     </HomeContext.Provider>
+   )
+diff --git a/prototype/src/core/interpret.ts b/prototype/src/core/interpret.ts
+index c0ffe46..d39dbc5 100644
+--- a/prototype/src/core/interpret.ts
++++ b/prototype/src/core/interpret.ts
+@@ -75,8 +75,9 @@ function split(text: string, ctx: InterpretContext): string[] {
+   return out.filter((x) => /\p{L}/u.test(x))
+ }
+ 
+-/** Preguntas y saludos no son cosas que apuntar. «que Leo…» (sin tilde) sí lo es. */
++/** Preguntas, saludos y encargos ajenos a la casa no son cosas que apuntar. «que Leo…» (sin tilde) sí lo es. */
+ const isTalk = (text: string) => /\?\s*$|^\s*(?:¿|qué|cómo|cuándo|cuánt[oa]s?|quién|dónde|cuál|por qué)(?![a-záéíóúñ])/i.test(text)
++  || /^\s*(?:dime|cuéntame|escribe|traduce|calcula|busca|explica(?:me)?|háblame|recomiéndame|resume|inventa|quiero saber|sabes)(?![a-záéíóúñ])/i.test(text)
+   || /^\s*[¡]?(?:hola|buenas|buenos días|buenas tardes|buenas noches|gracias|adiós|vale|ok|sí|no)[!.\s]*$/i.test(text)
+ 
+ export function interpret(text: string, ctx: InterpretContext): Proposal[] {
+diff --git a/prototype/src/screens/AuthScreen.css b/prototype/src/screens/AuthScreen.css
+index c5ebb3e..1093c30 100644
+--- a/prototype/src/screens/AuthScreen.css
++++ b/prototype/src/screens/AuthScreen.css
+@@ -97,7 +97,7 @@
+   .ademo .alink{flex:none;padding:0 var(--sp-3);font-size:14px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--fg);font-weight:600}
+   .alink.center{border:1.5px solid var(--line);border-radius:999px;padding:0 var(--sp-5);background:var(--surface);color:var(--fg);font-weight:650;font-size:16px;min-height:56px;width:100%}
+ }
+-@media (min-width:900px){:root[data-skin="postal"] .auth-wrap{padding-top:40px}:root[data-skin="postal"] .auth-side{align-content:start;gap:var(--sp-4);align-self:start}:root[data-skin="postal"] .apreview{margin-top:150px}.auth-card{border:0}:root[data-skin="postal"] .auth{place-items:start center;padding-top:var(--sp-4)}:root[data-skin="postal"] .auth-tag{font-size:40px}:root[data-skin="postal"] .auth-sub{color:var(--skyfg);font-weight:600}}
++@media (min-width:900px){:root[data-skin="postal"] .auth-wrap{padding-top:40px}:root[data-skin="postal"] .auth-side{align-content:start;gap:var(--sp-4);align-self:start}:root[data-skin="postal"] .apreview{margin-top:100px}.auth-card{border:0}:root[data-skin="postal"] .auth{place-items:start center;padding-top:var(--sp-4)}:root[data-skin="postal"] .auth-tag{font-size:40px}:root[data-skin="postal"] .auth-sub{color:var(--skyfg);font-weight:600}}
+ .hpick-b > span:last-child{display:grid}
+ :root[data-skin="mosaico"] .auth{background:light-dark(var(--c1),var(--bg))}
+ :root[data-skin="mosaico"] .auth :is(.abrand,.auth-tag,.auth-sub){color:light-dark(var(--ink),var(--fg))}
+diff --git a/prototype/src/screens/Chat.css b/prototype/src/screens/Chat.css
+index 82cea2c..6d09855 100644
+--- a/prototype/src/screens/Chat.css
++++ b/prototype/src/screens/Chat.css
+@@ -1,13 +1,11 @@
+ /* Chat (REQ-24): pantalla completa en móvil, panel a la derecha en pantallas grandes. */
+-.chat-bg{display:none}
+-.chat{--chat-h:100dvh;--chat-y:0px;position:fixed;inset:0 0 auto;z-index:21;box-sizing:border-box;height:var(--chat-h);display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--text);padding-top:env(safe-area-inset-top,0px);outline:0;visibility:hidden;opacity:0;transform:translateY(calc(var(--chat-y) + 24px));transition:opacity .2s ease-in,transform .25s ease-in,visibility 0s .25s}
+-.chat[data-open]{visibility:visible;opacity:1;transform:translateY(var(--chat-y));transition:opacity .2s ease-out,transform .4s cubic-bezier(.32,.72,0,1)}
++.chat{--chat-h:100dvh;--chat-y:0px;position:fixed;inset:0 0 auto;z-index:6;box-sizing:border-box;height:var(--chat-h);display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--text);padding-top:env(safe-area-inset-top,0px);outline:0;transform:translateY(var(--chat-y))}
+ .chat p{margin:0}
+ .chat button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ .chat-h{display:flex;justify-content:space-between;flex:none;padding:8px 16px}
+ .chat-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--surface);color:var(--fg);box-shadow:var(--gl-sh),0 0 0 .5px var(--gl-edge)}
+ .chat-btn svg{width:20px;height:20px}
+-.chat-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--sp-6);padding:var(--sp-3) 16px var(--sp-5)}
++.chat-b{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--sp-6);padding:var(--sp-3) 16px var(--sp-5)}
+ .chat-0{display:grid;gap:var(--sp-5);margin-top:auto}
+ .chat-mark{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-fg)}
+ .chat-mark svg{width:30px;height:30px}
+@@ -57,22 +55,58 @@
+ .chat-f button:disabled{background:var(--fill);color:var(--muted)}
+ .chat .chat-n{flex:none;padding:8px 16px max(10px,env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;color:var(--muted)}
+ .chat[data-keyboard] .chat-n{padding-bottom:8px}
+-/* Campo de escritorio y fila «Añadir» de las listas. */
+-.askbar{display:none}
++/* Fila «Añadir» de las listas. */
+ .ask-add{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:56px;padding:0 var(--sp-4);border:0;border-bottom:1px solid var(--sep);background:var(--surface);color:var(--accent);font:600 17px var(--text);text-align:left}
+ .ask-add i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-fg)}
+ .ask-add svg{width:15px;height:15px;stroke-width:3}
+ .ask-add:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+ @media (min-width:900px){
+   .ask-add{display:none}
+-  .askbar{position:relative;z-index:3;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);width:100%;max-width:640px;min-height:52px;margin-bottom:var(--sp-4);padding:0 var(--sp-3) 0 18px;border:0;border-radius:999px;background:var(--surface);color:var(--muted);font:500 16px var(--text);text-align:left;cursor:pointer}
+-  .askbar svg{width:22px;height:22px;color:var(--accent)}
+-  .askbar kbd{padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--muted);font:600 13px var(--text)}
+-  .askbar:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
+-  .askbar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+-  .chat-bg{display:block;position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.22);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+-  .chat-bg[data-open]{opacity:1;visibility:visible;transition:opacity .2s}
+-  .chat{inset:16px 16px 16px auto;width:min(460px,100vw - 32px);height:auto;padding-top:8px;border-radius:32px;box-shadow:0 30px 80px -20px rgb(0 0 0/.5);transform:scale(.97);transform-origin:right center;overflow:hidden}
+-  .chat[data-open]{transform:none}
++  /* Página: columna de lectura centrada, fichas en grande y campo abajo. */
++  .content:has(> .chat){padding-block:0}
++  .chat{position:static;height:100dvh;max-width:820px;margin:0 auto;padding:0;background:none;transform:none}
++  .chat-h{justify-content:flex-end;min-height:60px;padding:8px 0}
++  .chat-h .chat-btn:first-child{display:none}
++  .chat-b{gap:var(--sp-8);margin-inline:-12px;padding:0 12px var(--sp-6)}
++  .chat-0{gap:var(--sp-6);margin-block:auto}
++  .chat-mark{display:none}
++  .chat-0 h2{font-size:clamp(2.6rem,2rem + 1.6vw,3.4rem)}
++  .chat-0 ul{grid-template-columns:1fr 1fr;gap:12px}
++  .chat-0 button{grid-template-columns:52px minmax(0,1fr);gap:16px;min-height:84px;padding:12px 22px 12px 16px;border-radius:26px;font-size:18px}
++  .chat-0 button:hover{box-shadow:inset 0 0 0 1.5px var(--line)}
++  .chat-0 li span{width:52px;height:52px}
++  .chat-0 li svg{width:28px;height:28px}
++  .chat-t{gap:var(--sp-4)}
++  .chat-me{max-width:76%;padding:14px 22px;font-size:18px;border-radius:26px 26px 8px 26px}
++  .chat-it{max-width:60ch;font-size:18px}
++  .chat-card{background:none;border-radius:0;overflow:visible}
++  .chat-card ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
++  .chat-card li,.chat-card li + li{border:0;border-radius:26px;background:var(--surface)}
++  .chat-card li:has(.chat-form){grid-column:1/-1}
++  .chat-row{position:relative;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;row-gap:10px;min-height:208px;padding:24px 16px 20px;text-align:center}
++  .chat-pic{width:104px;height:104px}
++  .chat-pic svg{width:48px;height:48px}
++  .chat-pic .plate{width:104px;height:104px}
++  .chat-pic .product{width:60px;height:60px}
++  .chat-x{padding:0}
++  .chat-x b{font-size:18px}
++  .chat-x small{font-size:15px}
++  .chat-e{position:absolute;top:8px;left:8px}
++  .chat-e + .chat-e{left:auto;right:8px}
++  .chat-e:hover{background:var(--press);color:var(--fg)}
++  .chat-ok{position:absolute;top:18px;right:18px;margin:0}
++  .chat-form{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));padding:0 24px 24px}
++  .chat-kind{grid-column:1/-1}
++  .chat-acts{display:flex;padding:14px 0 0}
++  .chat-acts button{min-height:52px;padding:0 28px;font-size:17px}
++  .chat-acts button:not(.go){background:var(--surface)}
++  .chat-f{margin:0;min-height:64px;align-items:center;padding:8px 8px 8px 26px;border-radius:32px;box-shadow:0 18px 50px -24px var(--sh),inset 0 0 0 1px var(--line)}
++  .chat-f button{width:48px;height:48px}
++  .chat .chat-n{padding:10px 0 16px;font-size:14px}
++}
++@media (min-width:900px) and (max-height:560px){
++  .chat-row{min-height:0;padding:14px 12px}
++  .chat-pic,.chat-pic .plate{width:56px;height:56px}
++  .chat-pic svg{width:28px;height:28px}
++  .chat-pic .product{width:34px;height:34px}
+ }
+-@media (prefers-reduced-motion:reduce){.chat,.chat[data-open],.chat-bg,.chat-bg[data-open]{transition:none;transform:none}}
+diff --git a/prototype/src/screens/Chat.tsx b/prototype/src/screens/Chat.tsx
+index 119b4b4..d66be1d 100644
+--- a/prototype/src/screens/Chat.tsx
++++ b/prototype/src/screens/Chat.tsx
+@@ -1,5 +1,4 @@
+-import { useEffect, useRef, useState, type ReactNode } from 'react'
+-import { createPortal } from 'react-dom'
++import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+ import { interpret, type Proposal } from '../core/interpret'
+ import { addMeal, addShoppingItem, addTask, ME, useStore } from '../state/store'
+ import { readSession } from '../state/auth'
+@@ -10,33 +9,22 @@ import { ChatProposals } from './ChatProposals'
+ import { useChatViewport } from './useChatViewport'
+ import './Chat.css'
+ 
+-interface Turn { id: number; mine: string; proposals: Proposal[]; state: 'open' | 'done' | 'dropped' }
++export interface ChatTurn { id: number; mine: string; proposals: Proposal[]; state: 'open' | 'done' | 'dropped' }
+ 
+-/** Chat (REQ-24): se pide con palabras y se responde con propuestas; nada se guarda sin confirmar. Sin proveedor de IA: entiende en el dispositivo. */
+-export function Chat({ open, onClose }: { open: boolean; onClose: () => void }): ReactNode {
++/** Chat (REQ-24): solo cosas de la casa. Se pide con palabras y se responde con propuestas; nada se guarda sin confirmar. Sin proveedor de IA: entiende en el dispositivo. */
++export function Chat({ turns, setTurns, onClose }: { turns: ChatTurn[]; setTurns: Dispatch<SetStateAction<ChatTurn[]>>; onClose: () => void }): ReactNode {
+   const s = useStore()
+   const [text, setText] = useState('')
+-  const [turns, setTurns] = useState<Turn[]>([])
+   const [menu, setMenu] = useState(false)
+-  const box = useRef<HTMLDivElement>(null)
++  const box = useRef<HTMLElement>(null)
+   const input = useRef<HTMLTextAreaElement>(null)
+   const end = useRef<HTMLDivElement>(null)
+-  useChatViewport(box, open)
++  useChatViewport(box)
+ 
+   useEffect(() => {
+-    if (!open) return
+-    const prev = document.activeElement as HTMLElement | null
+-    const root = document.getElementById('root')
+-    document.documentElement.classList.add('sheet-open')
+-    root?.setAttribute('inert', '')
+     // En el móvil el teclado taparía las sugerencias: se abre al tocar el campo.
+-    const t = window.setTimeout(() => (matchMedia('(min-width:900px)').matches ? input.current : box.current)?.focus({ preventScroll: true }), 60)
+-    return () => {
+-      window.clearTimeout(t)
+-      if (!document.querySelector('.sheet.open')) { document.documentElement.classList.remove('sheet-open'); root?.removeAttribute('inert') }
+-      prev?.focus?.({ preventScroll: true })
+-    }
+-  }, [open])
++    (matchMedia('(min-width:900px)').matches ? input.current : box.current)?.focus({ preventScroll: true })
++  }, [])
+   useEffect(() => { if (turns.length > 0) end.current?.scrollIntoView({ block: 'end' }) }, [turns])
+ 
+   const other = s.members.find((m) => m.id !== ME)?.name ?? 'Ana'
+@@ -54,7 +42,7 @@ export function Chat({ open, onClose }: { open: boolean; onClose: () => void }):
+     setTurns((all) => [...all, { id: all.length, mine, proposals: interpret(mine, { today: TODAY, me: ME, members: s.members, recipes: s.recipes }), state: 'open' }])
+     setText('')
+   }
+-  const close = (id: number, state: Turn['state']) => setTurns((all) => all.map((t) => (t.id === id ? { ...t, state } : t)))
++  const close = (id: number, state: ChatTurn['state']) => setTurns((all) => all.map((t) => (t.id === id ? { ...t, state } : t)))
+ 
+   const apply = async (id: number, list: Proposal[]) => {
+     for (const p of list) {
+@@ -68,10 +56,7 @@ export function Chat({ open, onClose }: { open: boolean; onClose: () => void }):
+   const first = readSession()?.name?.trim().split(/\s+/)[0]
+   return (
+     <>
+-      {createPortal(
+-        <>
+-          <div className="chat-bg" data-open={open || undefined} onClick={onClose} />
+-          <div ref={box} className="chat" data-open={open || undefined} role="dialog" aria-modal="true" aria-label="Chat" tabIndex={-1} inert={!open} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
++      <section ref={box} className="chat" aria-label="Chat" tabIndex={-1} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+             <div className="chat-h">
+               <button type="button" tabIndex={0} className="chat-btn" aria-label="Cerrar el chat" onClick={onClose}><Icon name="close" /></button>
+               {turns.length > 0 && <button type="button" tabIndex={0} className="chat-btn" aria-label="Borrar la conversación" onClick={() => { setTurns([]); setText('') }}><Icon name="trash" /></button>}
+@@ -81,13 +66,13 @@ export function Chat({ open, onClose }: { open: boolean; onClose: () => void }):
+                 <div className="chat-0">
+                   <span className="chat-mark" aria-hidden="true"><ChatIcon /></span>
+                   <h2>{first ? `¿Qué hace falta, ${first}?` : '¿Qué hace falta?'}</h2>
+-                  <ul>{starters.map((x) => <li key={x.label}><button type="button" tabIndex={0} onClick={() => { if (x.seed) start(x.seed); else { onClose(); setMenu(true) } }}><span aria-hidden="true"><NavIcon name={x.icon} active /></span>{x.label}</button></li>)}</ul>
++                  <ul>{starters.map((x) => <li key={x.label}><button type="button" tabIndex={0} onClick={() => { if (x.seed) start(x.seed); else setMenu(true) }}><span aria-hidden="true"><NavIcon name={x.icon} active /></span>{x.label}</button></li>)}</ul>
+                 </div>
+               ) : turns.map((t) => (
+                 <div key={t.id} className="chat-t">
+                   <p className="chat-me"><span className="vh">Tú: </span>{t.mine}</p>
+                   {t.proposals.length === 0
+-                    ? <p className="chat-it">Eso todavía no sé hacerlo. Puedo apuntar compra, tareas y comidas. Por ejemplo: «Falta leche y el sábado cenamos paella».</p>
++                    ? <p className="chat-it">Solo puedo ayudarte con tu casa: apuntar compra, tareas y comidas, o proponer el menú. Por ejemplo: «Falta leche y el sábado cenamos paella».</p>
+                     : <>
+                       <p className="chat-it">{t.state === 'done' ? 'Hecho. Esto es lo que he añadido:' : t.state === 'dropped' ? 'De acuerdo, no añado nada.' : t.proposals.length === 1 ? '¿Lo añado así?' : '¿Los añado así?'}</p>
+                       {t.state !== 'dropped' && <ChatProposals proposals={t.proposals} done={t.state === 'done'} onApply={(list) => apply(t.id, list)} onDrop={() => close(t.id, 'dropped')} />}
+@@ -103,8 +88,7 @@ export function Chat({ open, onClose }: { open: boolean; onClose: () => void }):
+               <button type="submit" tabIndex={0} aria-label="Enviar" disabled={!text.trim()}><Icon name="arrow" /></button>
+             </form>
+             <p className="chat-n">No se guarda nada hasta que lo confirmes.</p>
+-          </div>
+-        </>, document.body)}
++          </section>
+       <AutoMenuSheet open={menu} onClose={() => setMenu(false)} />
+     </>
+   )
+diff --git a/prototype/src/screens/useChatViewport.ts b/prototype/src/screens/useChatViewport.ts
+index e5d0f33..dacf29d 100644
+--- a/prototype/src/screens/useChatViewport.ts
++++ b/prototype/src/screens/useChatViewport.ts
+@@ -1,11 +1,11 @@
+ import { useEffect, type RefObject } from 'react'
+ 
+ /** iOS no encoge la página al salir el teclado: el chat sigue la zona visible para que el campo quede encima. */
+-export function useChatViewport(ref: RefObject<HTMLElement | null>, on: boolean) {
++export function useChatViewport(ref: RefObject<HTMLElement | null>) {
+   useEffect(() => {
+     const v = window.visualViewport
+     const el = ref.current
+-    if (!on || !v || !el) return
++    if (!v || !el) return
+     const fit = () => {
+       const keyboard = window.innerHeight - v.height > 120
+       el.style.setProperty('--chat-h', keyboard ? `${v.height}px` : '100dvh')
+@@ -16,5 +16,5 @@ export function useChatViewport(ref: RefObject<HTMLElement | null>, on: boolean)
+     v.addEventListener('resize', fit)
+     v.addEventListener('scroll', fit)
+     return () => { v.removeEventListener('resize', fit); v.removeEventListener('scroll', fit) }
+-  }, [ref, on])
++  }, [ref])
+ }
+diff --git a/prototype/src/themes/estilos.css b/prototype/src/themes/estilos.css
+index c165129..68c15be 100644
+--- a/prototype/src/themes/estilos.css
++++ b/prototype/src/themes/estilos.css
+@@ -28,6 +28,7 @@
+ }
+ 
+ @media (min-width:1200px){.shell{grid-template-columns:264px minmax(0,1fr)}}
++@media (min-width:900px) and (max-height:520px){.shell > .side{padding-block:10px;gap:8px}.side .sh{margin:0}.side .sh .abrand{white-space:nowrap;font-size:14px}.sitem{min-height:44px}}
+ @media (prefers-reduced-transparency:reduce){.side nav,.homecard{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+ 
+ @media (min-width:900px){.mr-switch{display:none}}
+@@ -64,8 +65,8 @@
+ :root[data-skin="postal"] .hoy-head{min-height:calc(336px - env(safe-area-inset-top,0px));position:relative;display:flex;flex-direction:column}
+ :root[data-skin="postal"] .hoy-head > .segctl{margin-top:auto}
+ :root[data-skin="postal"] .hoy:not(.is-today) .hoy-head{margin-bottom:var(--sp-4)}
+-@media (min-width:900px){:root[data-skin="postal"] .hoy-head{min-height:308px}:root[data-skin="postal"] .hoy-head > .segctl{width:100%}:root[data-skin="postal"] .hoy-head .large-acts{position:absolute;right:0;bottom:15px;padding:0}}
+-@media (min-width:900px) and (max-height:560px){:root[data-skin="postal"] .hoy-head{min-height:220px}.shell > .scene.tall{height:300px}}
++@media (min-width:900px){:root[data-skin="postal"] .hoy-head{min-height:322px}:root[data-skin="postal"] .hoy-head > .segctl{width:100%}:root[data-skin="postal"] .hoy-head .large-acts{position:absolute;right:0;bottom:15px;padding:0}}
++@media (min-width:900px) and (max-height:560px){:root[data-skin="postal"] .hoy-head{min-height:220px}.shell > .scene.tall{height:256px}}
+ 
+ /* Sin desenfoque donde se pide menos transparencia. */
+ @media (prefers-reduced-transparency:reduce){.segctl{backdrop-filter:none!important}}
+diff --git a/prototype/src/ui/Icon/NavIcon.tsx b/prototype/src/ui/Icon/NavIcon.tsx
+index 90d6452..d966da0 100644
+--- a/prototype/src/ui/Icon/NavIcon.tsx
++++ b/prototype/src/ui/Icon/NavIcon.tsx
+@@ -5,6 +5,7 @@ const NAV = {
+   menu: [<><path fill="currentColor" stroke="none" transform="scale(.09375)" d="M72,88V40a8,8,0,0,1,16,0V88a8,8,0,0,1-16,0ZM216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40ZM200,53.9c-32.17,24.57-38.47,84.42-39.7,106.1H200ZM119.89,38.69a8,8,0,1,0-15.78,2.63L112,88.63a32,32,0,0,1-64,0l7.88-47.31a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></>, <><path fill="currentColor" stroke="none" transform="scale(.09375)" d="M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></>],
+   compra: [<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6"><path d="M2 3L2.26491 3.0883C3.58495 3.52832 4.24497 3.74832 4.62248 4.2721C5 4.79587 5 5.49159 5 6.88304V9.5C5 12.3284 5 13.7426 5.87868 14.6213C6.75736 15.5 8.17157 15.5 11 15.5H19"/><path d="M7.5 18C8.32843 18 9 18.6716 9 19.5C9 20.3284 8.32843 21 7.5 21C6.67157 21 6 20.3284 6 19.5C6 18.6716 6.67157 18 7.5 18Z"/><path d="M16.5 18.0001C17.3284 18.0001 18 18.6716 18 19.5001C18 20.3285 17.3284 21.0001 16.5 21.0001C15.6716 21.0001 15 20.3285 15 19.5001C15 18.6716 15.6716 18.0001 16.5 18.0001Z"/><path d="M5 6H16.4504C18.5054 6 19.5328 6 19.9775 6.67426C20.4221 7.34853 20.0173 8.29294 19.2078 10.1818L18.7792 11.1818C18.4013 12.0636 18.2123 12.5045 17.8366 12.7523C17.4609 13 16.9812 13 16.0218 13H5.14114"/></g></>, <><path stroke="none" fill="currentColor" d="M7.49968 17.9998C8.32802 17.9998 8.99954 18.6715 8.99968 19.4998C8.99968 20.3282 8.3281 20.9998 7.49968 20.9998C6.67125 20.9998 5.99968 20.3282 5.99968 19.4998C5.99981 18.6715 6.67133 17.9998 7.49968 17.9998Z"/><path stroke="none" fill="currentColor" d="M16.4997 17.9998C17.328 17.9998 17.9995 18.6715 17.9997 19.4998C17.9997 20.3282 17.3281 20.9998 16.4997 20.9998C15.6712 20.9998 14.9997 20.3282 14.9997 19.4998C14.9998 18.6715 15.6714 17.9998 16.4997 17.9998Z"/><path stroke="none" fill="currentColor" d="M1.28874 2.76248C1.41989 2.36978 1.84416 2.1579 2.23698 2.28884L2.50163 2.37673C2.51483 2.38113 2.52855 2.38604 2.54167 2.39041C3.16768 2.59905 3.69687 2.77501 4.11296 2.96853C4.55539 3.17435 4.94003 3.42989 5.23112 3.83377C5.522 4.23747 5.64257 4.6822 5.69792 5.16677C5.74999 5.62288 5.7497 6.18133 5.74968 6.84158V9.49978C5.74968 10.9352 5.75164 11.9368 5.85319 12.6922C5.95183 13.4256 6.13225 13.8139 6.40886 14.0906C6.68562 14.3674 7.0745 14.5486 7.80827 14.6472C8.56355 14.7487 9.56457 14.7498 10.9997 14.7498H17.9997C18.4138 14.7498 18.7496 15.0857 18.7497 15.4998C18.7497 15.914 18.4139 16.2498 17.9997 16.2498H10.945C9.57741 16.2498 8.47504 16.2501 7.60808 16.1336C6.70798 16.0126 5.95022 15.7531 5.34831 15.1511C4.74654 14.5493 4.48787 13.7914 4.36686 12.8914C4.25034 12.0245 4.24966 10.9219 4.24968 9.55447V6.88259C4.24968 6.17012 4.24884 5.69855 4.20768 5.33767C4.16868 4.99607 4.10066 4.8306 4.01433 4.71072C3.92794 4.59087 3.7928 4.47392 3.48112 4.32888C3.15172 4.17564 2.70425 4.025 2.028 3.79959L1.76237 3.7117C1.36957 3.58062 1.15778 3.15535 1.28874 2.76248Z"/><path stroke="none" fill="currentColor" d="M5.74609 6C5.75106 6.25912 5.75105 6.53957 5.75104 6.8414L5.75104 9.5C5.75104 10.9354 5.75263 11.9365 5.85419 12.6919C5.86901 12.8021 5.88567 12.9046 5.90424 13H16.0231C16.9825 13 17.4622 13 17.8379 12.7523C18.2136 12.5045 18.4026 12.0636 18.7805 11.1818L19.2091 10.1818C20.0186 8.29294 20.4233 7.34853 19.9787 6.67426C19.5341 6 18.5066 6 16.4516 6H5.74609Z" opacity=".5"/></>],
+   recetas: [<><g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6"><path d="M2 4.99792V16.1437C2 17.2547 2.90605 18.1536 4.01486 18.2229C4.98428 18.2836 6.12329 18.4021 7 18.6335C8.08145 18.9189 9.37293 19.5366 10.3724 20.0694C11.3852 20.6092 12.6148 20.6092 13.6276 20.0694C14.6271 19.5366 15.9185 18.9189 17 18.6335C17.8767 18.4021 19.0157 18.2836 19.9851 18.2229C21.094 18.1536 22 17.2547 22 16.1437V4.93332C22 3.86087 21.1538 2.98053 20.082 3.01787C18.9534 3.05718 17.5469 3.17415 16.5 3.48757C15.5924 3.75929 14.5353 4.30431 13.6738 4.80287C12.6355 5.40379 11.3428 5.43636 10.2823 4.87558C9.29611 4.35413 8.04921 3.76443 7 3.48757C6.11349 3.25363 4.95877 3.13502 3.9824 3.07501C2.8863 3.00764 2 3.89975 2 4.99792Z"/><path d="M12 5.27454V20.4743"/></g></>, <><path stroke="none" fill="currentColor" fillRule="evenodd" d="M2 16.1437V4.99791C2 3.89973 2.8863 3.00763 3.9824 3.07499C4.95877 3.135 6.11349 3.25361 7 3.48755C8.04921 3.76441 9.29611 4.35411 10.2823 4.87556C10.8166 5.15813 11.41 5.29004 12 5.27451V20.4743C11.4394 20.4743 10.8788 20.3393 10.3724 20.0693C9.37293 19.5366 8.08145 18.9188 7 18.6335C6.12329 18.4021 4.98428 18.2836 4.01486 18.2229C2.90605 18.1536 2 17.2547 2 16.1437Z" clipRule="evenodd" opacity=".5"/><path stroke="none" fill="currentColor" d="M22 16.1437V4.93332C22 3.86087 21.1538 2.98053 20.082 3.01787C18.9534 3.05718 17.5469 3.17415 16.5 3.48757C15.5924 3.75929 14.5353 4.30431 13.6738 4.80287C13.1587 5.101 12.581 5.25924 12 5.27453V20.4743C12.5606 20.4743 13.1212 20.3393 13.6276 20.0694C14.6271 19.5366 15.9185 18.9189 17 18.6335C17.8767 18.4021 19.0157 18.2836 19.9851 18.2229C21.094 18.1536 22 17.2547 22 16.1437Z"/></>],
++  chat: [<><path stroke="none" transform="scale(.857)" fill="currentColor" d="M18.171 6.829a3.16 3.16 0 0 1 .761 1.238l.498 1.53a.605.605 0 0 0 1.14 0l.498-1.53a3.15 3.15 0 0 1 1.998-1.996l1.53-.497a.605.605 0 0 0 0-1.14l-.03-.008l-1.531-.497a3.15 3.15 0 0 1-1.998-1.996L20.54.403a.604.604 0 0 0-1.14 0l-.498 1.53l-.013.038a3.15 3.15 0 0 1-1.955 1.958l-1.53.497a.605.605 0 0 0 0 1.14l1.53.497c.467.156.89.418 1.237.766m8.65 3.529l.918.298l.019.004a.362.362 0 0 1 0 .684l-.919.299a1.9 1.9 0 0 0-1.198 1.197l-.299.918a.363.363 0 0 1-.684 0l-.299-.918a1.89 1.89 0 0 0-1.198-1.202l-.919-.298a.362.362 0 0 1 0-.684l.919-.299a1.9 1.9 0 0 0 1.18-1.197l.299-.918a.363.363 0 0 1 .684 0l.298.918a1.89 1.89 0 0 0 1.199 1.197M14 2c1.198 0 2.356.176 3.448.503a2.1 2.1 0 0 1-.839.496l-1.52.5q-.06.021-.118.045Q14.49 3.5 14 3.5C8.201 3.5 3.5 8.201 3.5 14c0 1.884.496 3.65 1.363 5.178a.75.75 0 0 1 .07.575l-1.318 4.634l4.634-1.318a.75.75 0 0 1 .576.07A10.45 10.45 0 0 0 14 24.5c5.499 0 10.01-4.227 10.463-9.61a1.37 1.37 0 0 0 1.523-.31C25.684 20.938 20.433 26 14 26a11.95 11.95 0 0 1-5.637-1.404l-4.77 1.357a1.25 1.25 0 0 1-1.544-1.544l1.356-4.77A11.95 11.95 0 0 1 2 14C2 7.373 7.373 2 14 2"/></>, <><path stroke="none" transform="scale(.857)" fill="currentColor" d="M18.171 6.829a3.16 3.16 0 0 1 .761 1.238l.498 1.53a.605.605 0 0 0 1.14 0l.498-1.53a3.15 3.15 0 0 1 1.998-1.996l1.53-.497a.605.605 0 0 0 0-1.14l-.03-.008l-1.531-.497a3.15 3.15 0 0 1-1.998-1.996L20.54.403a.604.604 0 0 0-1.14 0l-.498 1.53l-.013.038a3.15 3.15 0 0 1-1.955 1.958l-1.53.497a.605.605 0 0 0 0 1.14l1.53.497c.467.156.89.418 1.237.766m8.65 3.529l.918.298l.019.004a.362.362 0 0 1 0 .684l-.919.299a1.9 1.9 0 0 0-1.198 1.197l-.299.918a.363.363 0 0 1-.684 0l-.299-.918a1.89 1.89 0 0 0-1.198-1.202l-.919-.298a.362.362 0 0 1 0-.684l.919-.299a1.9 1.9 0 0 0 1.18-1.197l.299-.918a.363.363 0 0 1 .684 0l.298.918a1.89 1.89 0 0 0 1.199 1.197M14 2c1.198 0 2.356.176 3.448.503a2.1 2.1 0 0 1-.839.496l-1.52.5a1.57 1.57 0 0 0-.79.59a1.58 1.58 0 0 0 0 1.85c.187.274.457.481.77.59l1.56.5c.312.11.595.288.83.52q.099.098.18.21a2 2 0 0 1 .34.64l.5 1.53a1.7 1.7 0 0 0 .59.8a1.64 1.64 0 0 0 1.86 0l.13-.11A1.3 1.3 0 0 0 21 11c.003.283.09.558.25.79a1.3 1.3 0 0 0 .66.49l.94.31a.85.85 0 0 1 .34.21a.9.9 0 0 1 .22.35l.3.92c.09.275.265.514.5.68a1.37 1.37 0 0 0 1.777-.17C25.684 20.939 20.433 26 14 26a11.95 11.95 0 0 1-5.637-1.404l-4.77 1.357a1.25 1.25 0 0 1-1.544-1.544l1.356-4.77A11.95 11.95 0 0 1 2 14C2 7.373 7.373 2 14 2"/></>],
+ } as const
+ 
+ export type NavIconName = keyof typeof NAV
+diff --git a/prototype/src/ui/Scene/Scene.css b/prototype/src/ui/Scene/Scene.css
+index cea4c6d..ffd49ed 100644
+--- a/prototype/src/ui/Scene/Scene.css
++++ b/prototype/src/ui/Scene/Scene.css
+@@ -11,7 +11,7 @@
+   :root:not([data-theme="light"]) .scene .night{display:inline}:root:not([data-theme="light"]) .scene .day{display:none}
+   :root:not([data-theme="light"]) .scene .foam{opacity:.2}:root:not([data-theme="light"]) .scene .snow{opacity:.35}
+ }
+-@media (min-width:900px){.scene{height:256px}.scene:not(.tall) > .sc{margin-top:-14px}.scene.tall{height:400px}}
++@media (min-width:900px){.scene{height:256px}.scene:not(.tall) > .sc{margin-top:-14px}.scene.tall{height:350px}}
+ @media (min-width:900px){.shell > .scene.tall{left:232px;border-radius:0 0 0 32px}}
+ @media (min-width:1200px){.shell > .scene.tall{left:264px}}
+ @media (prefers-reduced-motion:no-preference){
+diff --git a/prototype/src/ui/Scene/Scene.tsx b/prototype/src/ui/Scene/Scene.tsx
+index c458cb4..d056a10 100644
+--- a/prototype/src/ui/Scene/Scene.tsx
++++ b/prototype/src/ui/Scene/Scene.tsx
+@@ -64,7 +64,7 @@ const PLACES: Record<Place, (W: number, H: number, y: number) => ReactElement> =
+ 
+ function Drawing({ place, W }: { place: Place; W: number }) {
+   const { wide, sun } = spots(W)
+-  const H = wide ? 400 : 350, y = H * 0.58, cy = y - (wide ? 20 : 26), R = wide ? 42 : 38
++  const H = 350, y = H * 0.58, cy = y - (wide ? 20 : 26), R = wide ? 42 : 38
+   const clouds: [number, number, number][] = wide
+     ? [[W / 2 - 300, 176, 0.9], [W / 2 + 320, 118, 1], ...(W > 1500 ? [[120, 130, 1.1], [W - 260, 150, 1.2]] as [number, number, number][] : [])]
+     : [[26, 128, 0.85], [300, 116, 0.7]]
