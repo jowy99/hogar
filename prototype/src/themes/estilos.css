@@ -33,6 +33,7 @@
 @media (min-width:900px){.mr-switch{display:none}}
 .large h2,.td-title{font-family:var(--display);font-weight:var(--w-title);letter-spacing:var(--track-title)}
 .td-title{margin:2px 0 0;font-size:clamp(2.3rem,1.7rem + 2.4vw,3.5rem);line-height:1.04;text-wrap:balance}
+@media (max-width:359px){.td-title{font-size:1.9rem}}
 .eyebrow{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
 
 /* ── Móvil ── */
