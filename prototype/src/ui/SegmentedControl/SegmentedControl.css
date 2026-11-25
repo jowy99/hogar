@@ -8,3 +8,5 @@
 @media (min-width:900px){.segctl{max-width:calc(var(--n) * 130px)}}
 .segctl + .group,.segctl + fieldset{margin-top:var(--sp-4)}
 @media (max-width:359px){.segctl button{padding-inline:2px;font-size:13px;letter-spacing:-.02em}}
+/* Con cuatro opciones, el texto no toca el borde de la seleccionada. */
+@media (max-width:429px) and (min-width:360px){.segctl:has(button:nth-of-type(4)) button{padding-inline:2px;font-size:14px;letter-spacing:-.01em}}

@@ -18,7 +18,7 @@ export function TabBar<T extends string>({ items, value, onChange, center }: { i
           </button>
         ))}
         {center && (
-          <button type="button" tabIndex={0} className="tab4-ask" aria-label={center.label} onClick={() => { expand(); center.onClick() }}><i aria-hidden="true">{center.icon}</i></button>
+          <button type="button" tabIndex={0} className="tab4-ask" onClick={() => { expand(); center.onClick() }}><i aria-hidden="true">{center.icon}</i><span>{center.label}</span></button>
         )}
         {items.slice(2).map((it) => (
           <button type="button" tabIndex={0} key={it.id} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>

@@ -51,7 +51,7 @@ export function HoyScreen() {
           eyebrow={view === 'hoy' ? longDate(TODAY) : undefined}
           title={view === 'hoy' ? 'Hoy' : 'Semana'}
           display={display}
-          actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => add(TODAY)} strong />}
+          actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => add(TODAY)} add />}
         />
         <SegmentedControl label="Vista" value={view} onChange={setView} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'semana', label: 'Semana' }]} />
       </div>

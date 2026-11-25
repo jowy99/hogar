@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Task } from '../core/model'
-import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, SegmentedControl, Icon, useDragZone } from '../ui'
+import { EmptyState, GroupedSection, HeaderButton, LargeTitleHeader, ListRow, SegmentedControl, TextButton, Icon, useDragZone } from '../ui'
 import './columns.css'
 import { ME, routineTurns, turnDone, updateTask, useStore, type RoutineTurn } from '../state/store'
 import { NewTaskSheet } from './NewTaskSheet'
@@ -48,10 +48,10 @@ export function TareasScreen() {
             : view === 'reparto'
               ? 'Minutos por persona'
               : view === 'hechas'
-                ? `${count} hechas`
-                : `${count} pendientes`
+                ? (count ? `${count} ${count === 1 ? 'hecha' : 'hechas'}` : undefined)
+                : count ? `${count} ${count === 1 ? 'pendiente' : 'pendientes'}` : undefined
         }
-        actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} strong />}
+        actions={canEdit && <HeaderButton label="Añadir" hidden={{ after: 'tarea' }} onClick={() => setSheet(true)} add />}
       />
       <TurnSheet turn={turn} onClose={() => setTurn(null)} />
       <NewTaskSheet open={sheet || !!editing} task={editing} onClose={() => { setSheet(false); setEditing(undefined) }} defaultDate={TODAY} />
@@ -71,7 +71,9 @@ export function TareasScreen() {
       ) : view === 'reparto' ? (
         <FairSharePanel />
       ) : filtered.length === 0 ? (
-        <EmptyState text={view === 'pendientes' ? 'No hay tareas pendientes.' : 'No hay tareas hechas.'} />
+        view === 'pendientes'
+          ? <EmptyState icon="check" text="Todo hecho" hint="No queda ninguna tarea pendiente." action={canEdit && <TextButton onClick={() => setSheet(true)}>Añadir tarea</TextButton>} />
+          : <EmptyState icon="check" text="Aún no hay tareas hechas" hint="Cuando marques una, aparecerá aquí." />
       ) : (
         <>
           {view === 'pendientes' ? (

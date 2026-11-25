@@ -1,35 +1,38 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
-test('pedir: una frase se convierte en propuestas y nada se guarda sin confirmar (AC-24)', async ({ page }) => {
+const add = (page: Page) => page.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: 'Añadir', exact: true }).click()
+
+test('añadir: varias cosas escritas seguidas se reparten y nada se guarda sin confirmar (AC-24)', async ({ page }) => {
   await page.goto('/#hoy')
-  await page.getByRole('button', { name: 'Pedir o apuntar' }).click()
-  const sheet = page.getByRole('dialog', { name: '¿Qué hace falta en casa?' })
-  await sheet.getByLabel('Pide o apunta algo').fill('Falta leche de avena y que Leo saque la basura mañana')
-  await sheet.getByRole('button', { name: 'Entender' }).click()
-  const review = page.getByRole('dialog', { name: 'Esto es lo que he entendido' })
-  await expect(review.getByText('Leche de avena', { exact: true })).toBeVisible()
-  await expect(review.getByText('Sacar la basura', { exact: true })).toBeVisible()
-  await review.getByRole('button', { name: 'Cancelar' }).click()
+  await add(page)
+  const sheet = page.getByRole('dialog', { name: 'Añadir', exact: true })
+  await sheet.getByLabel('¿Varias cosas a la vez?').fill('Falta leche de avena y que Leo saque la basura mañana')
+  await expect(sheet.getByText('Leche de avena', { exact: true })).toBeVisible()
+  await expect(sheet.getByText('Sacar la basura', { exact: true })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Añadir 2 cosas' })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Cancelar' }).click()
   await page.goto('/#compra')
   await expect(page.locator('main .row').getByText('Leche de avena')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Pedir o apuntar' }).click()
-  await page.getByLabel('Pide o apunta algo').fill('Falta leche de avena y pan rallado')
-  await page.getByLabel('Pide o apunta algo').press('Enter')
-  await page.getByRole('checkbox', { name: 'Añadir Pan rallado' }).click()
-  await page.getByRole('button', { name: 'Añadir 1', exact: true }).click()
+  await add(page)
+  await sheet.getByLabel('¿Varias cosas a la vez?').fill('Falta leche de avena y pan rallado')
+  await sheet.getByRole('button', { name: 'Quitar Pan rallado' }).click()
+  await sheet.getByRole('button', { name: 'Añadir 1 cosa' }).click()
   await expect(page.getByText('1 cosa añadida')).toBeVisible()
   await expect(page.locator('main .row').getByText('Leche de avena')).toBeVisible()
   await expect(page.locator('main .row').getByText('Pan rallado')).toHaveCount(0)
 })
 
-test('pedir: lo que no se entiende se explica y se puede elegir a mano', async ({ page }) => {
-  await page.goto('/#hoy')
-  await page.getByRole('button', { name: 'Pedir o apuntar' }).click()
-  await page.getByLabel('Pide o apunta algo').fill('cena')
-  await page.getByRole('button', { name: 'Entender' }).click()
-  await expect(page.getByRole('alert')).toContainText('No lo he entendido')
-  await page.getByRole('button', { name: 'Artículo' }).click()
+test('añadir: la primera opción es la de la pantalla y cada una dice para qué sirve', async ({ page }) => {
+  await page.goto('/#compra')
+  await add(page)
+  const sheet = page.getByRole('dialog', { name: 'Añadir', exact: true })
+  await expect(sheet.getByRole('listitem').first()).toContainText('Algo que falta en casa')
+  await sheet.getByLabel('¿Varias cosas a la vez?').fill('cena')
+  await expect(sheet.getByText('Sigue escribiendo')).toBeVisible()
+  await sheet.getByLabel('¿Varias cosas a la vez?').fill('')
+  await sheet.getByLabel('¿Varias cosas a la vez?').blur()
+  await sheet.getByRole('button', { name: /^Compra/ }).click()
   await expect(page.getByRole('dialog', { name: 'Nuevo artículo' })).toBeVisible()
 })
 

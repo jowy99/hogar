@@ -150,7 +150,7 @@ export function CompraScreen() {
         title="Compra"
         actions={<>
           <HeaderButton label="Desde el menú" hidden={{ before: 'Actualizar' }} onClick={() => setPlanOpen(true)} />
-          <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} strong />
+          <HeaderButton label="Añadir" hidden={{ after: 'artículo' }} onClick={() => setSheet(true)} add />
         </>}
       />
 

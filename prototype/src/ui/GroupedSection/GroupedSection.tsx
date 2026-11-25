@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode } from 'react'
 import { cx } from '../cx'
+import { Icon, type IconName } from '../Icon/Icon'
 import './GroupedSection.css'
 
 /** Áreas con marca de color propia (tokens --c-*). */
@@ -17,6 +18,7 @@ export function GroupedSection({ header, today, area, drop, accept, children }: 
   )
 }
 
-export function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
-  return <div className="empty"><p>{text}</p>{action}</div>
+/** Vacío: qué pasa y, si lo hay, el siguiente paso. */
+export function EmptyState({ text, hint, icon, action }: { text: string; hint?: string; icon?: IconName; action?: ReactNode }) {
+  return <div className="empty">{icon && <span className="empty-ic" aria-hidden="true"><Icon name={icon} /></span>}<p><b>{text}</b>{hint && <small>{hint}</small>}</p>{action}</div>
 }

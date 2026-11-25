@@ -44,8 +44,9 @@
   .large-acts .hbtn{justify-content:center;min-height:48px;padding:0 var(--sp-4);border-radius:999px;font-size:16px;font-weight:650;background:var(--surface);color:var(--accent);box-shadow:none}
   .large-acts .hbtn.strong{background:var(--accent);color:var(--accent-fg);box-shadow:none}
   /* Con la barra de añadir rápido, el «Añadir» de arriba sobra. */
-  .content:has(.ask-add) .large-acts .hbtn.strong{display:none}
-  .content:has(.ask-add) .large-acts:not(:has(.hbtn:not(.strong))){display:none}
+  /* «Añadir» está en la barra y en cada lista: bajo el título solo quedan las acciones propias de la pantalla. */
+  .large-acts .hbtn.strong.add{display:none}
+  .large-acts:not(:has(.hbtn:not(.add))){display:none}
   .content:has(> .mr-switch){display:flex;flex-direction:column}
   .content:has(> .mr-switch) > .large{display:contents}
   .content:has(> .mr-switch) > .large > .large-text{order:1;padding:0 var(--gutter)}

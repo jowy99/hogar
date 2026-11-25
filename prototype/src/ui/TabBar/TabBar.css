@@ -36,11 +36,13 @@
 .tab4 nav[data-center]{--ask:60px;grid-template-columns:repeat(2,minmax(0,1fr)) var(--ask) repeat(2,minmax(0,1fr))}
 .tab4 nav[data-center] .tab4-lens{width:calc((100% - var(--ask))/4)}
 .tab4 nav[data-center] .tab4-lens[data-after]{translate:calc(var(--i)*100% + var(--ask)) 0}
-.tab4 .tab4-ask i{display:grid;place-items:center;width:50px;height:46px;border-radius:999px;background:var(--accent);color:var(--accent-fg);transition:height .3s}
-.tab4 .tab4-ask svg{width:25px;height:25px}
-:root.tab-min .tab4 .tab4-ask i{height:40px}
+.tab4 .tab4-ask{color:var(--gl-on);font-weight:700}
+.tab4 .tab4-ask i{display:grid;place-items:center;width:46px;height:28px;border-radius:999px;background:var(--accent);color:var(--accent-fg);transition:width .3s,height .3s}
+.tab4 .tab4-ask svg{width:20px;height:20px;stroke-width:2.6}
+:root.tab-min .tab4 .tab4-ask i{width:42px;height:24px}
+:root.tab-min .tab4 .tab4-ask svg{width:18px;height:18px}
 .tab4 .tab4-ask:active i{opacity:.82}
-@media (max-height:480px) and (max-width:899px){.tab4 .tab4-ask i{height:38px}}
+@media (max-height:480px) and (max-width:899px){.tab4 nav[data-center]{--ask:96px}.tab4 .tab4-ask i{width:32px;height:28px}}
 /* Al bajar se compacta un poco; las cinco pestañas siguen a la vista. */
 @media (max-width:899px) and (min-height:481px){.shell::after{transition:opacity .25s}
   .tab4{--tw:min(440px,calc(100% - 32px));width:var(--tw);left:calc((100% - var(--tw))/2);right:auto;margin:0}

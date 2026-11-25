@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { interpret, type Proposal, type ProposalKind } from '../core/interpret'
 import { addMeal, addShoppingItem, addTask, ME, useStore } from '../state/store'
 import { dayLabel, TODAY } from '../state/dates'
-import { Icon, Sheet, type IconName } from '../ui'
+import { Icon, Plate, Product, Sheet, type IconName } from '../ui'
+import { dishKind } from '../core/dishKind'
 import { EventSheet } from './EventSheet'
 import { MealSheet } from './MealSheet'
 import { NewItemSheet } from './CompraScreen'
@@ -10,11 +11,15 @@ import { NewTaskSheet } from './NewTaskSheet'
 import { RecipeEditorSheet } from './RecipeEditorSheet'
 import './Ask.css'
 
-type Manual = 'task' | 'item' | 'meal' | 'event' | 'recipe'
-const MANUAL: { id: Manual; label: string; icon: IconName }[] = [
-  { id: 'task', label: 'Tarea', icon: 'check' }, { id: 'item', label: 'Artículo', icon: 'cart' }, { id: 'meal', label: 'Comida', icon: 'fork' },
-  { id: 'event', label: 'Evento', icon: 'cal' }, { id: 'recipe', label: 'Receta', icon: 'book' },
+export type Manual = 'task' | 'item' | 'meal' | 'event' | 'recipe'
+const MANUAL: { id: Manual; label: string; hint: string; icon: IconName }[] = [
+  { id: 'task', label: 'Tarea', hint: 'Algo que hay que hacer', icon: 'check' },
+  { id: 'item', label: 'Compra', hint: 'Algo que falta en casa', icon: 'cart' },
+  { id: 'meal', label: 'Comida', hint: 'Qué se come o se cena', icon: 'fork' },
+  { id: 'event', label: 'Evento', hint: 'Una cita o un plan', icon: 'cal' },
+  { id: 'recipe', label: 'Receta', hint: 'Para tenerla a mano', icon: 'book' },
 ]
+const EXAMPLE = 'Falta leche, el sábado cenamos paella y que Leo saque la basura mañana'
 const KIND: Record<ProposalKind, { label: string; icon: IconName }> = { shopping: { label: 'Compra', icon: 'cart' }, task: { label: 'Tarea', icon: 'check' }, meal: { label: 'Comida', icon: 'fork' } }
 
 /** Marca de la app con un +: pedir o apuntar. */
@@ -22,20 +27,20 @@ export function AskMark() {
   return <svg className="ask-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2.4" /><rect x="13" y="3.5" width="7.5" height="7.5" rx="2.4" /><rect x="3.5" y="13" width="7.5" height="7.5" rx="2.4" /><path d="M16.75 13.2v7.1M13.2 16.75h7.1" /></svg>
 }
 
-/** Pedir o apuntar (REQ-24): una frase se convierte en propuestas que se revisan; nada se guarda sin confirmar. */
-export function Ask({ open, onClose }: { open: boolean; onClose: () => void }): ReactNode {
+/** Añadir (REQ-24): se elige qué, o se escriben varias cosas seguidas y se reparten; nada se guarda sin confirmar. */
+export function Ask({ open, first, onClose }: { open: boolean; first: Manual; onClose: () => void }): ReactNode {
   const s = useStore()
   const [text, setText] = useState('')
-  const [items, setItems] = useState<Proposal[] | null>(null)
+  const [focused, setFocused] = useState(false)
   const [off, setOff] = useState<Set<string>>(new Set())
+  const [edits, setEdits] = useState<Record<string, Partial<Proposal>>>({})
   const [editing, setEditing] = useState<string | null>(null)
   const [manual, setManual] = useState<Manual | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
   const [said, setSaid] = useState('')
   const minor = s.members.find((m) => m.id === ME)?.role === 'menor'
 
-  const reset = () => { setText(''); setItems(null); setOff(new Set()); setEditing(null); setError('') }
+  const reset = () => { setText(''); setFocused(false); setOff(new Set()); setEdits({}); setEditing(null) }
   const close = () => { reset(); onClose() }
   const pick = (k: Manual) => { reset(); onClose(); setManual(k) }
 
@@ -48,15 +53,13 @@ export function Ask({ open, onClose }: { open: boolean; onClose: () => void }): 
     }
     return ''
   }
-  const chosen = (items ?? []).filter((p) => !off.has(p.id) && !blocked(p) && p.text.trim())
-
-  const understand = () => {
-    const found = interpret(text, { today: TODAY, me: ME, members: s.members, recipes: s.recipes })
-    if (found.length === 0) { setError('No lo he entendido. Escríbelo de otra forma o elige qué quieres añadir.'); return }
-    setError(''); setOff(new Set()); setItems(found)
-  }
-  const patch = (id: string, p: Partial<Proposal>) => setItems((list) => (list ?? []).map((x) => (x.id === id ? { ...x, ...p } : x)))
-  const toggle = (id: string) => setOff((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const found = useMemo(() => interpret(text, { today: TODAY, me: ME, members: s.members, recipes: s.recipes }), [text, s.members, s.recipes])
+  // La clave es lo entendido, no la posición: así un cambio no salta a otra propuesta al seguir escribiendo.
+  const items = found.map((p) => { const key = `${p.kind}|${p.text}|${p.date}`; return { ...p, ...edits[key], id: key } }).filter((p, i, all) => !off.has(p.id) && all.findIndex((x) => x.id === p.id) === i)
+  const chosen = items.filter((p) => !blocked(p) && p.text.trim())
+  const writing = text.trim() !== ''
+  const kinds = MANUAL.filter((m) => !minor || m.id === 'item').sort((a, b) => Number(b.id === first) - Number(a.id === first))
+  const patch = (id: string, p: Partial<Proposal>) => setEdits((e) => ({ ...e, [id]: { ...e[id], ...p } }))
 
   const apply = async () => {
     if (busy || chosen.length === 0) return
@@ -78,53 +81,60 @@ export function Ask({ open, onClose }: { open: boolean; onClose: () => void }): 
     return [s.members.find((m) => m.id === p.assigneeId)?.name, dayLabel(p.date).toLocaleLowerCase('es-ES'), p.time].filter(Boolean).join(' · ')
   }
 
+  const picture = (p: Proposal) => p.kind === 'meal'
+    ? <Plate kind={dishKind(s.recipes.find((r) => r.id === p.recipeId) ?? { name: p.text, ingredients: [] })} />
+    : p.kind === 'shopping' ? <Product name={p.text} fallback={<Icon name="cart" />} /> : <Icon name="check" />
+
   return (
     <>
-      <Sheet open={open} title={items ? 'Esto es lo que he entendido' : '¿Qué hace falta en casa?'} onCancel={close} onConfirm={items ? () => void apply() : undefined} confirmLabel={busy ? 'Añadiendo…' : chosen.length === 1 ? 'Añadir 1' : `Añadir ${chosen.length}`}>
-        <div className="ask">
-          <form className="ask-in" onSubmit={(e) => { e.preventDefault(); understand() }}>
-            <label className="vh" htmlFor="ask-text">Pide o apunta algo</label>
-            <textarea id="ask-text" rows={3} value={text} maxLength={600} placeholder="Falta leche y el jueves cenamos tortilla" aria-invalid={!!error} aria-describedby={error ? 'ask-err' : 'ask-note'}
-              onChange={(e) => { setText(e.target.value); setError('') }}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); understand() } }} />
-            <button type="submit" tabIndex={0} aria-label="Entender" disabled={!text.trim()}><Icon name="arrow" /></button>
-          </form>
-          {error && <p id="ask-err" className="form-error" role="alert">{error}</p>}
-          {items ? (
-            <ul className="ask-list">
+      <Sheet open={open} title="Añadir" onCancel={close} onConfirm={writing && chosen.length > 0 ? () => void apply() : undefined} confirmLabel={busy ? 'Añadiendo…' : chosen.length === 1 ? 'Añadir 1 cosa' : `Añadir ${chosen.length} cosas`}>
+        <div className="ask" data-writing={writing || undefined} data-focused={focused || undefined}>
+          <ul className="ask-kinds">
+            {kinds.map((m) => (
+              <li key={m.id}><button type="button" tabIndex={0} onClick={() => pick(m.id)}>
+                <span className="ask-ic" aria-hidden="true"><Icon name={m.icon} /></span>
+                <span className="ask-t"><b>{m.label}</b><small>{m.hint}</small></span>
+                <Icon name="chev" className="ask-chev" />
+              </button></li>
+            ))}
+          </ul>
+          <div className="ask-write">
+            <label htmlFor="ask-text"><b>¿Varias cosas a la vez?</b><small>Escríbelas seguidas y cada una irá a su sitio.</small></label>
+            <textarea id="ask-text" data-late={matchMedia('(max-width:899px)').matches || undefined} rows={2} value={text} maxLength={600} placeholder="Escribe aquí" autoComplete="off" enterKeyHint="done" aria-describedby="ask-note"
+              onChange={(e) => setText(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); const go = document.querySelector<HTMLElement>('.sheet.open .sheet-btn'); if (go) go.focus(); else e.currentTarget.blur() } }} />
+            {!writing && <button type="button" tabIndex={0} className="ask-try" onMouseDown={(e) => e.preventDefault()} onClick={() => setText(EXAMPLE)}>Ver un ejemplo</button>}
+          </div>
+          {writing && items.length > 0 && (
+            <ul className="ask-list" aria-label="Lo que se va a añadir">
               {items.map((p) => {
                 const why = blocked(p)
-                const on = !off.has(p.id) && !why
                 return (
-                  <li key={p.id} className={on ? undefined : 'off'}>
+                  <li key={p.id} className={why ? 'off' : undefined}>
                     <div className="ask-row">
-                      <button type="button" tabIndex={0} className="ask-check" role="checkbox" aria-checked={on} disabled={!!why} aria-label={`Añadir ${p.text}`} onClick={() => toggle(p.id)}><Icon name={on ? 'check' : KIND[p.kind].icon} /></button>
+                      <span className="ask-ic" data-kind={p.kind} aria-hidden="true">{picture(p)}</span>
                       <span className="ask-t"><b>{p.text || 'Sin nombre'}</b><small>{why ? `${why} · ${detail(p)}` : detail(p)}</small></span>
-                      <button type="button" tabIndex={0} className="ask-edit" aria-expanded={editing === p.id} aria-label={`Cambiar ${p.text}`} onClick={() => setEditing((x) => (x === p.id ? null : p.id))}>Cambiar</button>
+                      <button type="button" tabIndex={0} className="ask-edit" aria-expanded={editing === p.id} aria-label={`Cambiar ${p.text}`} onClick={() => setEditing((x) => (x === p.id ? null : p.id))}><span>Cambiar</span><Icon name="pencil" /></button>
+                      <button type="button" tabIndex={0} className="ask-x" aria-label={`Quitar ${p.text}`} onClick={() => setOff((o) => new Set(o).add(p.id))}><Icon name="close" /></button>
                     </div>
                     {editing === p.id && (
-                      <div className="ask-form">
-                        <div className="ask-kinds" role="group" aria-label="Qué es">{(Object.keys(KIND) as ProposalKind[]).map((k) => <button key={k} type="button" tabIndex={0} aria-pressed={p.kind === k} onClick={() => patch(p.id, { kind: k })}>{KIND[k].label}</button>)}</div>
-                        <label className="frow"><span>Nombre</span><input value={p.text} maxLength={120} onChange={(e) => patch(p.id, { text: e.target.value, recipeId: undefined })} /></label>
-                        {p.kind === 'shopping' && <label className="frow"><span>Cantidad ({p.unit})</span><input inputMode="decimal" defaultValue={String(p.qty).replace('.', ',')} onChange={(e) => { const n = parseFloat(e.target.value.replace(',', '.')); if (n > 0) patch(p.id, { qty: n }) }} /></label>}
-                        {p.kind !== 'shopping' && <label className="frow"><span>Día</span><input type="date" value={p.date} onChange={(e) => { if (e.target.value) patch(p.id, { date: e.target.value }) }} /></label>}
-                        {p.kind === 'meal' && <label className="frow"><span>Momento</span><select value={p.slot} onChange={(e) => patch(p.id, { slot: e.target.value as 'comida' | 'cena' })}><option value="comida">Comida</option><option value="cena">Cena</option></select></label>}
-                        {p.kind === 'task' && <label className="frow"><span>Quién</span><select value={p.assigneeId} onChange={(e) => patch(p.id, { assigneeId: e.target.value })}>{s.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
-                      </div>
+                    <div className="ask-form">
+                      <div className="ask-kind" role="group" aria-label="Qué es">{(Object.keys(KIND) as ProposalKind[]).map((k) => <button key={k} type="button" tabIndex={0} aria-pressed={p.kind === k} onClick={() => patch(p.id, { kind: k })}>{KIND[k].label}</button>)}</div>
+                      <label className="frow"><span>Nombre</span><input value={p.text} maxLength={120} onChange={(e) => patch(p.id, { text: e.target.value, recipeId: undefined })} /></label>
+                      {p.kind === 'shopping' && <label className="frow"><span>Cantidad ({p.unit})</span><input inputMode="decimal" defaultValue={String(p.qty).replace('.', ',')} onChange={(e) => { const n = parseFloat(e.target.value.replace(',', '.')); if (n > 0) patch(p.id, { qty: n }) }} /></label>}
+                      {p.kind !== 'shopping' && <label className="frow"><span>Día</span><input type="date" value={p.date} onChange={(e) => { if (e.target.value) patch(p.id, { date: e.target.value }) }} /></label>}
+                      {p.kind === 'meal' && <label className="frow"><span>Momento</span><select value={p.slot} onChange={(e) => patch(p.id, { slot: e.target.value as 'comida' | 'cena' })}><option value="comida">Comida</option><option value="cena">Cena</option></select></label>}
+                      {p.kind === 'task' && <label className="frow"><span>Quién</span><select value={p.assigneeId} onChange={(e) => patch(p.id, { assigneeId: e.target.value })}>{s.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+                    </div>
                     )}
                   </li>
                 )
               })}
             </ul>
-          ) : (
-            <>
-              <p className="ask-or">O elige tú</p>
-              <div className="ask-manual">
-                {MANUAL.filter((m) => !minor || m.id === 'item').map((m) => <button key={m.id} type="button" tabIndex={0} onClick={() => pick(m.id)}><span><Icon name={m.icon} /></span>{m.label}</button>)}
-              </div>
-            </>
           )}
-          <p id="ask-note" className="ask-note">Lo interpreta este dispositivo. Nada se guarda hasta que confirmes.</p>
+          {writing && found.length === 0 && <p className="ask-note" role="status">Sigue escribiendo: qué falta, qué se cena o quién hace qué.</p>}
+          {writing && <p id="ask-note" className="ask-note">No se guarda nada hasta que pulses Añadir.</p>}
+          {writing && <p className="vh" role="status">{chosen.length === 1 ? '1 cosa lista para añadir' : `${chosen.length} cosas listas para añadir`}</p>}
         </div>
       </Sheet>
       <NewTaskSheet open={manual === 'task'} onClose={() => setManual(null)} defaultDate={TODAY} />

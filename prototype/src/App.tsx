@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { HomeButton, HomeContext, PlateDefs, Scene, Sidebar, TabBar, UpdatePill, type NavItem, type Place } from './ui'
+import { Icon, HomeButton, HomeContext, PlateDefs, Scene, Sidebar, TabBar, UpdatePill, type NavItem, type Place } from './ui'
 import { useLook } from './state/look'
 import { useUpdateAvailable } from './state/useUpdate'
 import { updateNow } from './pwa'
@@ -17,7 +17,7 @@ import { CompraScreen } from './screens/CompraScreen'
 import { RecetasScreen } from './screens/RecetasScreen'
 import { openRecipe } from './state/recipeOrigin'
 import { AjustesScreen } from './screens/AjustesScreen'
-import { Ask, AskMark } from './screens/Ask'
+import { Ask } from './screens/Ask'
 
 export type Tab = 'hoy' | 'tareas' | 'menu' | 'compra' | 'recetas' | 'ajustes'
 
@@ -96,7 +96,7 @@ function Home() {
       {look.skin === 'postal' && tab === 'hoy' && <Scene place={look.id as Place} tall />}
       <Sidebar title={<span className="abrand"><BrandMark /><span>Organizador del hogar</span></span>} items={NAV} value={tab} onChange={go} footer={<HomeButton full />} />
       <main className="content">
-        {!s.accessRevoked && !s.copyExpired && <button type="button" tabIndex={0} className="askbar" onClick={() => setAsking(true)}><AskMark /><span>Pide o apunta algo…</span><kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></button>}
+        {!s.accessRevoked && !s.copyExpired && <button type="button" tabIndex={0} className="askbar" onClick={() => setAsking(true)}><Icon name="plus" /><span>Añade tareas, compra, comidas…</span><kbd aria-hidden="true">{/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd></button>}
         {s.error && <div className="banner warn" role="alert">{s.error}</div>}
         {s.accessRevoked || s.copyExpired ? (
           <LockedScreen reason={s.accessRevoked ? 'revoked' : 'expired'} online={s.sync.online} onRetry={() => void syncNow()} />
@@ -110,8 +110,8 @@ function Home() {
         </>}
       </main>
       <UpdatePill visible={update} pending={s.sync.pending} onUpdate={() => void updateNow()} />
-      <TabBar items={NAV.filter((n) => n.id !== 'recetas')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={s.accessRevoked || s.copyExpired ? undefined : { label: 'Pedir o apuntar', icon: <AskMark />, onClick: () => setAsking(true) }} />
-      <Ask open={asking} onClose={() => setAsking(false)} />
+      <TabBar items={NAV.filter((n) => n.id !== 'recetas')} value={tab === 'recetas' ? 'menu' : tab} onChange={go} center={s.accessRevoked || s.copyExpired ? undefined : { label: 'Añadir', icon: <Icon name="plus" />, onClick: () => setAsking(true) }} />
+      <Ask open={asking} first={tab === 'compra' ? 'item' : tab === 'menu' ? 'meal' : tab === 'recetas' ? 'recipe' : 'task'} onClose={() => setAsking(false)} />
     </div>
     </HomeContext.Provider>
   )

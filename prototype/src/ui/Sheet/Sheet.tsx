@@ -17,7 +17,7 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
   useEffect(() => {
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
-    const t = window.setTimeout(() => (ref.current?.querySelector<HTMLElement>('.sheet-body :is(input,select,textarea)') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }), 350)
+    const t = window.setTimeout(() => (ref.current?.querySelector<HTMLElement>('.sheet-body :is(input,select,textarea):not([data-late])') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true }), 350)
     document.documentElement.classList.add('sheet-open')
     const root = document.getElementById('root')
     root?.setAttribute('inert', '')
