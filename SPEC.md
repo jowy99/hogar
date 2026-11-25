@@ -61,7 +61,8 @@ Los cambios quedan guardados al cerrar la app y se sincronizan al recuperar red 
 ### Decisiones de IA (24-11-2026)
 
 - **Confirmado.** La IA entra en la primera beta: solo adultos y con cupo por hogar. Primero apuntar cosas y proponer el menú; después, importar recetas. Sin nombre ni personaje.
-- **Confirmado.** Un único botón sirve para pedir y para apuntar. No se muestra IA que no funcione: hasta conectar un proveedor, el texto lo interpreta el dispositivo.
+- **Confirmado (25-11-2026).** El chat es una sección propia (centro de la barra móvil y barra lateral). No se muestra IA que no funcione: hasta conectar un proveedor, el texto lo interpreta el dispositivo. Añadir a mano vive en cada lista.
+- **Confirmado (25-11-2026).** El chat **solo trata cosas de la app**: compra, tareas, menú, recetas y agenda del hogar. Nada de preguntas generales (tiempo, noticias, textos, cálculos…). Cuando haya proveedor, el límite lo impone el servidor: el modelo solo puede devolver acciones de una lista cerrada, sin acceso a internet; lo que no encaje recibe una respuesta fija y no consume cupo si se detecta antes de llamar al proveedor.
 - **Pendiente.** Proveedor, precio y cupo (`Q-15`, `Q-17`). Las alergias no se envían al proveedor salvo decisión expresa. Los menores, fuera hasta la revisión legal (`Q-08`).
 
 ## Requisitos y aceptación
