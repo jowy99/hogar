@@ -22,8 +22,8 @@ import { Ask } from './screens/Ask'
 export type Tab = 'hoy' | 'tareas' | 'menu' | 'compra' | 'recetas' | 'ajustes'
 
 const NAV: NavItem<Tab>[] = [
-  { id: 'hoy', label: 'Hoy', icon: 'cal' },
-  { id: 'tareas', label: 'Tareas', icon: 'list' },
+  { id: 'hoy', label: 'Hoy', icon: 'home' },
+  { id: 'tareas', label: 'Tareas', icon: 'tasks' },
   { id: 'menu', label: 'Menú', icon: 'fork' },
   { id: 'compra', label: 'Compra', icon: 'cart' },
   { id: 'recetas', label: 'Recetas', icon: 'book' },

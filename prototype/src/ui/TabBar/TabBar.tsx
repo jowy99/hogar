@@ -13,16 +13,16 @@ export function TabBar<T extends string>({ items, value, onChange, center }: { i
       <nav aria-label="Secciones" onFocus={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) expand() }} data-center={center ? '' : undefined}>
         <span className="tab4-lens" aria-hidden="true" data-off={index < 0 || undefined} data-after={(center && index > 1) || undefined} style={{ '--i': Math.max(index, 0) } as CSSProperties} />
         {items.slice(0, 2).map((it) => (
-          <button type="button" tabIndex={0} key={it.id} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
-            <Icon name={it.icon} /><span>{it.label}</span>
+          <button type="button" tabIndex={0} key={it.id} title={it.label} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
+            <Icon name={it.icon} /><span className="vh">{it.label}</span>
           </button>
         ))}
         {center && (
-          <button type="button" tabIndex={0} className="tab4-ask" onClick={() => { expand(); center.onClick() }}><i aria-hidden="true">{center.icon}</i><span>{center.label}</span></button>
+          <button type="button" tabIndex={0} className="tab4-ask" title={center.label} onClick={() => { expand(); center.onClick() }}><i aria-hidden="true">{center.icon}</i><span className="vh">{center.label}</span></button>
         )}
         {items.slice(2).map((it) => (
-          <button type="button" tabIndex={0} key={it.id} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
-            <Icon name={it.icon} /><span>{it.label}</span>
+          <button type="button" tabIndex={0} key={it.id} title={it.label} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
+            <Icon name={it.icon} /><span className="vh">{it.label}</span>
           </button>
         ))}
       </nav>
