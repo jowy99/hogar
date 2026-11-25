@@ -4,7 +4,7 @@
 - **Color:** base neutra común (`scripts/temas.mjs`); cada tema pone un acento y, si es Postal, el paisaje, solo en Hoy. El color fuerte queda para los platos y la acción principal. Sin cuadraditos de sección, sin color por área, sin tarjetas de colores.
 - **Tarjetas:** `--surface` sobre `--bg`, sin borde ni sombra, radio 24. **Cabeceras de sección:** 20 px, negrita.
 - **Botones:** uno principal relleno por pantalla, en píldora; secundarios en `--surface` o `--tint-bg` con texto de acento; rojo solo para borrar. Apple en negro y Google en blanco (`ui/BrandButton`).
-- **Navegación:** cápsula de cristal (`TabBar.css`, tokens `--gl-*`): Hoy, Tareas, Pedir (centro), Menú y Compra; Recetas va dentro de Menú con un selector. Desde 900 px, barra lateral y campo «Pide o apunta algo…» (⌘K). Crear: Pedir o la fila «Añadir» de cada lista. Al bajar se compacta de 64 a 54 px sin esconder pestañas. Altura en `--tab-h`.
+- **Navegación:** cápsula de cristal (`TabBar.css`, tokens `--gl-*`): Hoy, Tareas, Añadir (centro, + con nombre), Menú y Compra; Recetas va dentro de Menú con un selector. Desde 900 px, barra lateral y campo «Añade tareas, compra, comidas…» (⌘K). Crear: Añadir o la fila «Añadir» de cada lista; bajo el título, en móvil, nunca un botón de añadir. Los vacíos explican qué pasa y el siguiente paso. Al bajar se compacta de 64 a 54 px sin esconder pestañas. Altura en `--tab-h`.
 - **Añadir en móvil:** `LargeTitleHeader add`, círculo de acento a la izquierda del avatar, que es neutro.
 - **Hojas:** un solo eje de 16 px; selectores con flecha propia; casillas como interruptor.
 - **Tipografía:** Onest. Títulos con remates, opcionales en Apariencia (`data-type="serif"`).
