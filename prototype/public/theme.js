@@ -9,5 +9,5 @@
     var a = (localStorage.getItem('aspecto') || '').split('|')
     if (a.length === 2 && /^[a-z]+$/.test(a[0]) && /^[a-z]+$/.test(a[1])) { d.dataset.look = a[0]; d.dataset.skin = a[1] }
     if (localStorage.getItem('titulos') === 'serif') d.dataset.type = 'serif'
-  } catch (e) { /* almacenamiento bloqueado */ }
+  } catch { /* almacenamiento bloqueado */ }
 })()

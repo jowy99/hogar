@@ -17,7 +17,7 @@ export function PlannerSheet({ open, onClose }: { open: boolean; onClose: () => 
     try {
       await applyCleaningPlan(s, plan.items)
       onClose()
-    } catch (e) {
+    } catch {
       setError('No se ha podido aplicar el plan. Inténtalo de nuevo.')
     } finally {
       setBusy(false)
