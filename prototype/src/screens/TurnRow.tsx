@@ -1,6 +1,6 @@
 import { Avatar, ListRow } from '../ui'
 import { markTurn, ME, turnDone, type AppState, type RoutineTurn } from '../state/store'
-import { dueLabel } from '../state/dates'
+import { metaLine } from './taskMeta'
 
 /** Turno de una rutina entre las tareas: se marca hecho igual que una tarea; pulsarlo abre su edición (adultos). */
 export function TurnRow({ turn, s, showDate, hideWho, onEdit, onYield, note }: { turn: RoutineTurn; s: AppState; showDate?: boolean; hideWho?: boolean; onEdit?: (t: RoutineTurn) => void; onYield?: () => void; note?: string }) {
@@ -9,7 +9,7 @@ export function TurnRow({ turn, s, showDate, hideWho, onEdit, onYield, note }: {
   const done = turnDone(s, turn)
   // Un menor marca su turno, pero deshacerlo borra una tarea y eso queda para los adultos.
   const mine = s.members.find((m) => m.id === ME)?.role !== 'menor' || (o.assignee === ME && !done)
-  const meta = [showDate && dueLabel(o.date, done), o.time, `${o.durationMin} min`, 'Rutina', !who && 'quien pueda', note].filter(Boolean).join(' · ')
+  const meta = metaLine(o.date, done, showDate, o.time, [`${o.durationMin} min`, 'Rutina', !who && 'quien pueda', note])
   return (
     <ListRow
       title={o.title}

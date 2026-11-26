@@ -1,7 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { CalendarEvent, Task } from '../core/model'
 import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, Plate, Product, SegmentedControl, Avatar, HeaderButton, areaStyle, WeekNav, useDragZone } from '../ui'
-import { addDays, dayLabel, dueLabel, longDate, TODAY, WEEK } from '../state/dates'
+import { addDays, dayLabel, longDate, TODAY, WEEK } from '../state/dates'
+import { metaLine } from './taskMeta'
 import { useWeek } from '../state/week'
 import { audienceMembers, deleteEvent, deleteTask, ME, photosOf, toggleTask, routineTurns, updateEvent, updateTask, useStore, visibleEvents, type AppState, type RoutineTurn } from '../state/store'
 import { openRecipe } from '../state/recipeOrigin'
@@ -67,7 +68,7 @@ export function HoyScreen() {
  * `hideWho`: la lista ya está agrupada por persona y repetir su inicial en cada fila solo añade ruido. */
 export function TaskRow({ task, s, hideWho, showDate, onEdit }: { task: Task; s: AppState; hideWho?: boolean; showDate?: boolean; onEdit?: (t: Task) => void }) {
   const who = s.members.find((m) => m.id === task.assigneeId)
-  const meta = [showDate && dueLabel(task.date, task.done), task.time, task.durationMin && `${task.durationMin} min`].filter(Boolean).join(' · ')
+  const meta = metaLine(task.date, task.done, showDate, task.time, [task.durationMin && `${task.durationMin} min`])
   return (
     <ListRow
       title={task.title}
