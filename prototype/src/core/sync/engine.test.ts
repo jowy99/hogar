@@ -109,4 +109,20 @@ describe('engine', () => {
     const conflicts = await loadConflicts();
     expect(conflicts).toEqual([{ operation: op, current: { version: 3, data } }]);
   });
+
+  it('mientras envía no anuncia la cola vacía', async () => {
+    const op = makeOp();
+    await (await import('../storage/repo')).save(
+      { type: op.entityType, data: op.payload } as Entity,
+      op,
+    );
+    const seen: number[] = [];
+    const stop = subscribe((s) => seen.push(s.pending));
+
+    await syncNow(fakeAdapter, 'device-1');
+    stop();
+
+    expect(seen[0]).toBe(1);
+    expect(seen.at(-1)).toBe(0);
+  });
 });

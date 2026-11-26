@@ -77,7 +77,7 @@ export async function syncNow(
     return status();
   }
 
-  updateStatus({ online: true });
+  updateStatus({ online: true, pending: ops.length });
 
   const appliedIds: string[] = [];
   const conflictOps: { op: Operation; result: OpResult }[] = [];
