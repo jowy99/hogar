@@ -97,3 +97,9 @@
   .tab4-lens[data-lift]{scale:1;z-index:auto}
   .tab4-lupa{display:none}
 }
+
+/* Pestaña elegida en reposo, como iOS 26: cápsula gris suave y el mismo icono de línea en el color de la app, algo más grueso. */
+.tab4-lens::before{width:64px;height:48px;background:var(--gl-lens);box-shadow:none}
+:root.tab-min .tab4-lens:not([data-lift])::before{height:42px}
+.tab4 button[aria-current="page"] svg,.tab4-c[data-on] svg{color:var(--gl-on)}
+.tab4 button[aria-current="page"] svg g,.tab4-c[data-on] svg g{stroke-width:2.1}

@@ -13,9 +13,9 @@ export function TabBar<T extends string>({ items, value, onChange, center }: { i
   const lupa = useLupa(nav, value, (id) => { expand(); onChange(id as T) })
   const copia = (
     <span className="tab4-copia" aria-hidden="true">
-      {items.slice(0, 2).map((it) => <span key={it.id} className="tab4-c" data-on={it.id === value || undefined}><NavIcon name={it.icon} active={it.id === value} /></span>)}
+      {items.slice(0, 2).map((it) => <span key={it.id} className="tab4-c" data-on={it.id === value || undefined}><NavIcon name={it.icon} /></span>)}
       {center && <span className="tab4-c tab4-ask"><i>{center.icon}</i></span>}
-      {items.slice(2).map((it) => <span key={it.id} className="tab4-c" data-on={it.id === value || undefined}><NavIcon name={it.icon} active={it.id === value} /></span>)}
+      {items.slice(2).map((it) => <span key={it.id} className="tab4-c" data-on={it.id === value || undefined}><NavIcon name={it.icon} /></span>)}
     </span>
   )
   return (
@@ -26,7 +26,7 @@ export function TabBar<T extends string>({ items, value, onChange, center }: { i
         </span>
         {items.slice(0, 2).map((it) => (
           <button type="button" tabIndex={0} key={it.id} data-id={it.id} title={it.label} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
-            <NavIcon name={it.icon} active={it.id === value} /><span className="vh">{it.label}</span>
+            <NavIcon name={it.icon} /><span className="vh">{it.label}</span>
           </button>
         ))}
         {center && (
@@ -34,7 +34,7 @@ export function TabBar<T extends string>({ items, value, onChange, center }: { i
         )}
         {items.slice(2).map((it) => (
           <button type="button" tabIndex={0} key={it.id} data-id={it.id} title={it.label} aria-current={it.id === value ? 'page' : undefined} onClick={() => { expand(); onChange(it.id) }}>
-            <NavIcon name={it.icon} active={it.id === value} /><span className="vh">{it.label}</span>
+            <NavIcon name={it.icon} /><span className="vh">{it.label}</span>
           </button>
         ))}
       </nav>
