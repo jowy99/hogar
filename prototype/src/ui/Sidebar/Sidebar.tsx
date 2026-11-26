@@ -13,7 +13,7 @@ export function Sidebar<T extends string>({ title, items, value, onChange, foote
         <span className="side-lens" aria-hidden="true" data-off={!lente.visible || undefined} data-move={lente.moving || undefined} style={{ '--y': `${lente.y}px`, '--h': `${lente.h}px` } as CSSProperties} />
         {items.map((it) => (
           <button type="button" tabIndex={0} key={it.id} className="sitem" style={{ '--c': `var(--c-${it.id})` } as CSSProperties} aria-current={it.id === value ? 'page' : undefined} onClick={() => onChange(it.id)}>
-            <NavIcon name={it.icon} active={it.id === value} />{it.label}
+            <NavIcon name={it.icon} />{it.label}
           </button>
         ))}
       </nav>
@@ -36,16 +36,21 @@ function useLente(nav: RefObject<HTMLElement | null>, value: string) {
     const t = window.setTimeout(() => setLente((l) => ({ ...l, moving: false })), 550)
     return () => window.clearTimeout(t)
   }, [nav, value])
-  // Oculta en móvil mide cero: al cambiar de tamaño se vuelve a medir sin animar.
+  // Oculta en móvil, o recién cargada sin letras, mide cero: se vuelve a medir al cambiar de tamaño, en el siguiente fotograma y al cargar las fuentes.
   useLayoutEffect(() => {
     const el = nav.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => {
+    if (!el) return
+    const medir = () => {
       const actual = el.querySelector<HTMLElement>('.sitem[aria-current="page"]')
-      if (actual) setLente((l) => (l.y === actual.offsetTop && l.h === actual.offsetHeight ? l : { ...l, y: actual.offsetTop, h: actual.offsetHeight, visible: true }))
-    })
-    ro.observe(el)
-    return () => ro.disconnect()
+      if (actual && actual.offsetHeight) setLente((l) => (l.y === actual.offsetTop && l.h === actual.offsetHeight && l.visible ? l : { ...l, y: actual.offsetTop, h: actual.offsetHeight, visible: true }))
+    }
+    let vivo = true
+    const raf = requestAnimationFrame(medir)
+    void document.fonts?.ready.then(() => { if (vivo) medir() })
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(medir)
+    ro?.observe(el)
+    el.querySelectorAll('.sitem').forEach((b) => ro?.observe(b))
+    return () => { vivo = false; cancelAnimationFrame(raf); ro?.disconnect() }
   }, [nav])
   return lente
 }
