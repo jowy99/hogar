@@ -10,3 +10,35 @@
   .content{width:100%;box-sizing:border-box}
 }
 
+
+/* Navegación como iOS: entrar empuja, volver retira, cambiar de sección funde. Solo el contenido se mueve. */
+/* Solo durante la transición: siempre puesto, el nombre crea una capa propia y las hojas del contenido quedarían bajo la barra. */
+html[data-nav] .content{view-transition-name:contenido}
+/* Lo fijo va en su propia capa, por encima del contenido que se desliza, y no se mueve. */
+html[data-nav] .tab4{view-transition-name:barra}
+html[data-nav] .shell > .side{view-transition-name:lateral}
+html[data-nav] .update-pill.show{view-transition-name:aviso}
+::view-transition-group(barra),::view-transition-group(lateral),::view-transition-group(aviso),::view-transition-old(barra),::view-transition-new(barra),::view-transition-old(lateral),::view-transition-new(lateral),::view-transition-old(aviso),::view-transition-new(aviso){animation:none}
+::view-transition-old(barra),::view-transition-old(lateral),::view-transition-old(aviso){display:none}
+::view-transition-group(contenido){animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-old(contenido),::view-transition-new(contenido){animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1);mix-blend-mode:normal}
+html[data-nav=push]::view-transition-old(contenido){animation-name:nav-atras}
+html[data-nav=push]::view-transition-new(contenido){animation-name:nav-entra;box-shadow:-8px 0 24px rgb(0 0 0 / .12)}
+html[data-nav=pop]::view-transition-old(contenido){animation-name:nav-sale;z-index:1;box-shadow:-8px 0 24px rgb(0 0 0 / .12)}
+html[data-nav=pop]::view-transition-new(contenido){animation-name:nav-vuelve}
+html[data-nav=tab]::view-transition-group(contenido){animation:none}
+html[data-nav=tab]::view-transition-old(contenido){display:none}
+html[data-nav=tab]::view-transition-new(contenido){animation:.2s ease-out both nav-dentro}
+@keyframes nav-entra{from{transform:translateX(100%)}}
+@keyframes nav-atras{to{transform:translateX(-30%);filter:brightness(.92)}}
+@keyframes nav-sale{to{transform:translateX(100%)}}
+@keyframes nav-vuelve{from{transform:translateX(-30%);filter:brightness(.92)}}
+@keyframes nav-dentro{from{opacity:0;transform:translateY(6px)}}
+::view-transition-group(root){animation:none}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* En pantallas anchas no se desliza la página entera: el detalle aparece con un fundido corto, como en Mac. */
+@media (min-width:900px){
+  html[data-nav=push]::view-transition-group(contenido),html[data-nav=pop]::view-transition-group(contenido){animation:none}
+  html[data-nav=push]::view-transition-old(contenido),html[data-nav=pop]::view-transition-old(contenido){display:none}
+  html[data-nav=push]::view-transition-new(contenido),html[data-nav=pop]::view-transition-new(contenido){animation:.2s ease-out both nav-dentro;box-shadow:none}
+}

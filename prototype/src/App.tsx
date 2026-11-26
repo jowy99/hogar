@@ -16,6 +16,7 @@ import { MenuScreen } from './screens/MenuScreen'
 import { CompraScreen } from './screens/CompraScreen'
 import { RecetasScreen } from './screens/RecetasScreen'
 import { openRecipe } from './state/recipeOrigin'
+import { startRouteTransitions, useRoute } from './state/route'
 import { AjustesScreen } from './screens/AjustesScreen'
 import { Chat, type ChatTurn } from './screens/Chat'
 
@@ -31,8 +32,8 @@ const NAV: NavItem<Tab>[] = [
 ]
 const TABS: Tab[] = [...NAV.map((n) => n.id), 'ajustes']
 
-const fromHash = (): Tab => {
-  const h = location.hash.slice(1).split('/')[0] as Tab
+const fromHash = (hash: string): Tab => {
+  const h = hash.slice(1).split('/')[0] as Tab
   return TABS.includes(h) ? h : 'hoy'
 }
 
@@ -48,7 +49,9 @@ export default function App() {
 function Home() {
   const [session] = useState(readSession)
   const s = useStore()
-  const [tab, setTab] = useState<Tab>(fromHash)
+  const route = useRoute()
+  const tab = fromHash(route)
+  const prevTab = useRef<Tab>(tab)
   // La conversación vive aquí: se conserva al cambiar de sección y se borra al recargar.
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const back = useRef<Tab>('hoy')
@@ -69,11 +72,11 @@ function Home() {
     return () => globalThis.removeEventListener('keydown', onKey)
   }, [canChat])
 
+  useEffect(() => startRouteTransitions(), [])
   useEffect(() => {
-    const on = () => setTab((prev) => { if (prev !== 'chat') back.current = prev; return fromHash() })
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
-  }, [])
+    if (prevTab.current !== tab && prevTab.current !== 'chat') back.current = prevTab.current
+    prevTab.current = tab
+  }, [tab])
 
   useEffect(() => {
     // Solo si había sesión: sin ella, un 401 es lo esperado y recargar crearía un bucle.

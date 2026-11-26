@@ -14,9 +14,10 @@ import { filterRecipes, FILTER_LABEL } from '../core/recipeFilter'
 import type { RecipeFilter } from '../core/recipeFilter'
 import { checkRecipe } from '../core/menuCheck'
 import { openRecipe, recipeOrigin, ORIGIN_LABEL } from '../state/recipeOrigin'
+import { useRoute } from '../state/route'
 
-function parseHash(): { view: 'list'; recipeId?: undefined; date?: undefined } | { view: 'detail'; recipeId: string; date?: string } {
-  const hash = location.hash.slice(1)
+function parseHash(route: string): { view: 'list'; recipeId?: undefined; date?: undefined } | { view: 'detail'; recipeId: string; date?: string } {
+  const hash = route.slice(1)
   if (hash.startsWith('recetas/')) {
     const parts = hash.slice('recetas/'.length).split('@')
     const id = parts[0]
@@ -28,16 +29,10 @@ function parseHash(): { view: 'list'; recipeId?: undefined; date?: undefined } |
 
 export function RecetasScreen() {
   const s = useStore()
-  const [hashState, setHashState] = useState(parseHash)
+  const hashState = parseHash(useRoute())
   const [creating, setCreating] = useState(false)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<RecipeFilter>('todas')
-
-  useEffect(() => {
-    const onHash = () => setHashState(parseHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
 
   if (hashState.view === 'detail') {
     const recipe = s.recipes.find((r) => r.id === hashState.recipeId)
