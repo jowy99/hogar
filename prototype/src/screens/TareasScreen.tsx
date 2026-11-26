@@ -87,9 +87,11 @@ export function TareasScreen() {
                     {tasks.length + mine.length === 0 ? (
                       <ListRow title="Sin tareas" />
                     ) : (
-                      [...tasks].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99')).map((t) => <TaskRow key={t.id} task={t} s={s} hideWho showDate onEdit={canEdit ? setEditing : undefined} />)
+                      [
+                        ...tasks.map((t) => ({ date: t.date, time: t.time, row: <TaskRow key={t.id} task={t} s={s} hideWho showDate onEdit={canEdit ? setEditing : undefined} /> })),
+                        ...mine.map((t) => ({ date: t.occurrence.date, time: t.occurrence.time, row: <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} showDate hideWho onEdit={canEdit ? setTurn : undefined} /> })),
+                      ].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99')).map((x) => x.row)
                     )}
-                    {mine.map((t) => <TurnRow key={t.occurrence.occurrenceId} turn={t} s={s} showDate hideWho onEdit={canEdit ? setTurn : undefined} />)}
                   </GroupedSection>
                 )
               })}
