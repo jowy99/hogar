@@ -187,6 +187,45 @@ describe('interpret', () => {
     expect(res[11]).toMatchObject({ kind: 'shopping', text: 'Pan' })
   })
 
+  it('Leo, saca la basura', () => {
+    const res = interpret('Leo, saca la basura', ctx)
+    expect(res).toMatchObject([{ kind: 'task', text: 'Sacar la basura', date: '2026-11-24', assigneeId: 'leo' }])
+    expect(res).toHaveLength(1)
+  })
+
+  it('Leo saca la basura mañana', () => {
+    const res = interpret('Leo saca la basura mañana', ctx)
+    expect(res).toMatchObject([{ kind: 'task', text: 'Sacar la basura', date: '2026-11-25', assigneeId: 'leo' }])
+    expect(res).toHaveLength(1)
+  })
+
+  it('Leo, friega los platos y Nora, tiende la ropa', () => {
+    const res = interpret('Leo, friega los platos y Nora, tiende la ropa', ctx)
+    expect(res).toMatchObject([
+      { kind: 'task', text: 'Fregar los platos', assigneeId: 'leo' },
+      { kind: 'task', text: 'Tender la ropa', assigneeId: 'nora' },
+    ])
+    expect(res).toHaveLength(2)
+  })
+
+  it('falta leche y el viernes pizza', () => {
+    const res = interpret('falta leche y el viernes pizza', ctx)
+    expect(res).toMatchObject([
+      { kind: 'shopping', text: 'Leche' },
+      { kind: 'meal', text: 'Pizza', date: '2026-11-27', slot: 'cena' },
+    ])
+    expect(res).toHaveLength(2)
+  })
+
+  it('el viernes tortilla usa la receta', () => {
+    expect(interpret('el viernes tortilla', ctx)).toMatchObject([{ kind: 'meal', text: 'Tortilla de patatas', recipeId: 'r1', date: '2026-11-27' }])
+  })
+
+  it('el viernes dentista sigue siendo tarea y pizza sola, compra', () => {
+    expect(interpret('el viernes dentista', ctx)).toMatchObject([{ kind: 'task', text: 'Dentista', date: '2026-11-27' }])
+    expect(interpret('pizza', ctx)).toMatchObject([{ kind: 'shopping', text: 'Pizza' }])
+  })
+
   it('preguntas y saludos no se apuntan', () => {
     for (const t of ['¿Qué tiempo hace?', 'qué cenamos el viernes', 'Hola', 'gracias!', 'cuánto falta para Navidad', 'escribe un poema', 'dime las noticias', 'cuéntame un chiste']) expect(interpret(t, ctx)).toEqual([])
     expect(interpret('que Leo saque la basura', ctx)).toHaveLength(1)

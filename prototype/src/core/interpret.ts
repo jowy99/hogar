@@ -11,6 +11,10 @@ const DINNER = ['cena', 'cenar', 'cenamos', 'cenaremos']
 const LUNCH = ['comida', 'comer', 'comemos', 'comeremos', 'almorzar']
 const BUY = /^(?:hay que comprar|faltan?|comprar?|necesitamos|apunta)\s+/
 const DO: Record<string, string> = { pasee: 'Pasear', saque: 'Sacar', friegue: 'Fregar', limpie: 'Limpiar', barra: 'Barrer', ponga: 'Poner', tienda: 'Tender', recoja: 'Recoger', lave: 'Lavar', cocine: 'Cocinar', riegue: 'Regar', planche: 'Planchar', compre: 'Comprar', haga: 'Hacer', baje: 'Bajar', lleve: 'Llevar', llame: 'Llamar', ordene: 'Ordenar', doble: 'Doblar', prepare: 'Preparar', pase: 'Pasar', tire: 'Tirar', cambie: 'Cambiar' }
+/** Imperativo de tú → infinitivo («Leo, saca la basura»). «compra» no está: es una compra. */
+const IMP: Record<string, string> = { saca: 'Sacar', pon: 'Poner', friega: 'Fregar', limpia: 'Limpiar', barre: 'Barrer', tiende: 'Tender', recoge: 'Recoger', lava: 'Lavar', cocina: 'Cocinar', riega: 'Regar', plancha: 'Planchar', haz: 'Hacer', baja: 'Bajar', lleva: 'Llevar', llama: 'Llamar', ordena: 'Ordenar', dobla: 'Doblar', prepara: 'Preparar', pasa: 'Pasar', tira: 'Tirar', cambia: 'Cambiar', pasea: 'Pasear' }
+/** Platos corrientes: «el viernes pizza» es una comida aunque no diga «cenamos». */
+const DISH = /^(?:pizza|pasta|paella|lentejas|garbanzos|ensalada|hamburguesas?|sushi|tortilla|sopa|arroz|pescado|pollo|macarrones|espaguetis|cocido|croquetas|lasaña|tacos|pure)(?: |$)/
 
 /** Minúsculas y sin tildes, con la misma longitud que el original (la ñ se conserva). */
 const plain = (s: string) => [...s].map((c) => (c === 'ñ' || c === 'Ñ' ? 'ñ' : c.normalize('NFD')[0].toLowerCase())).join('')
@@ -50,18 +54,35 @@ function takePerson(s: string, ctx: InterpretContext): { id?: string; rest: stri
     const m = plain(s).match(word(`(?:que |para )${plain(person.name).replace(/[^a-zñ0-9 ]/g, '.')}`))
     if (m) return { id: person.id, rest: cut(s, m.index!, m[0].length) }
   }
+  for (const person of ctx.members) {
+    const v = plain(s).match(new RegExp(`^${plain(person.name).replace(/[^a-zñ0-9 ]/g, '.')} ([a-zñ]+)`))
+    if (v && (Object.hasOwn(IMP, v[1]) || Object.hasOwn(DO, v[1]) || hasVerb(v[1]))) return { id: person.id, rest: tidy(s.slice(v[0].length - v[1].length)) }
+  }
   return { rest: s }
 }
 
 const isMeal = (p: string) => word([...DINNER, ...LUNCH].join('|')).test(p)
-const hasVerb = (p: string) => /^(?:hay que|tengo que|tenemos que|que) /.test(p) || /^[a-zñ]+(?:ar|er|ir)(?:se|lo|la|los|las)?(?: |$)/.test(p)
+const hasVerb = (p: string) => /^(?:hay que|tengo que|tenemos que|que) /.test(p) || /^[a-zñ]+(?:ar|er|ir)(?:se|lo|la|los|las)?(?: |$)/.test(p) || Object.hasOwn(IMP, p.split(' ')[0])
+
+/** «Leo, saca…» → «Leo saca…»: la coma tras un nombre al empezar no separa frases. */
+function vocative(text: string, names: string): string {
+  if (!names) return text
+  const p = plain(text)
+  let out = '', last = 0
+  for (const m of p.matchAll(new RegExp(`(?:^|[\\n;.,]\\s*|\\s[ye]\\s+)(?:${names})(\\s*,\\s*)`, 'g'))) {
+    const at = m.index + m[0].length - m[1].length
+    out += `${text.slice(last, at)} `
+    last = at + m[1].length
+  }
+  return out + text.slice(last)
+}
 
 function split(text: string, ctx: InterpretContext): string[] {
   const names = ctx.members.map((m) => plain(m.name)).join('|')
   const starts = new RegExp(`^(?:que |faltan? |compra|hay que |hoy |mañana |pasado mañana |(?:el |este )?(?:${DAYS.join('|')}) |(?:${[...DINNER, ...LUNCH].join('|')}) ${names ? `|(?:${names}) ` : ''})`)
   const out: string[] = []
   let buying = false
-  for (const part of text.split(/[\n;]+|\.(?=\s|$)|,(?!\d)|(?<!\d),/)) {
+  for (const part of vocative(text, names).split(/[\n;]+|\.(?=\s|$)|,(?!\d)|(?<!\d),/)) {
     let piece = tidy(part ?? '').replace(/^(?:y|e)\s+/i, '')
     while (piece) {
       const p = plain(piece)
@@ -99,6 +120,11 @@ export function interpret(text: string, ctx: InterpretContext): Proposal[] {
       list.push({ ...base, kind: 'meal', date: when.date, slot: LUNCH.includes(m[0]) ? 'comida' : 'cena', text: recipe?.name ?? cap(name), ...(recipe ? { recipeId: recipe.id } : {}) })
       continue
     }
+    if (when.found && !at.time && DISH.test(p)) {
+      const recipe = ctx.recipes.find((r) => plain(r.name).includes(p) || p.includes(plain(r.name)))
+      list.push({ ...base, kind: 'meal', date: when.date, slot: 'cena', text: recipe?.name ?? cap(at.rest), ...(recipe ? { recipeId: recipe.id } : {}) })
+      continue
+    }
     const person = takePerson(at.rest, ctx)
     if (BUY.test(p) || /^\d/.test(p) || (!when.found && !at.time && !person.id && !hasVerb(p))) {
       const item = parseItem(tidy(at.rest.slice(p.match(BUY)?.[0].length ?? 0)).replace(/^(?:un|una|el|la|los|las|de)\s+/i, ''))
@@ -107,7 +133,8 @@ export function interpret(text: string, ctx: InterpretContext): Proposal[] {
     }
     const rest = tidy(person.rest.replace(/^(?:(?:hay|tengo|tenemos)\s+)?que\s+/i, ''))
     const first = plain(rest.split(' ')[0])
-    const title = DO[first] ? `${DO[first]}${rest.slice(first.length)}` : cap(rest)
+    const verb = DO[first] ?? (Object.hasOwn(IMP, first) ? IMP[first] : undefined)
+    const title = verb ? `${verb}${rest.slice(first.length)}` : cap(rest)
     if (title) list.push({ ...base, date: when.date, text: title, assigneeId: person.id ?? ctx.me, ...(at.time ? { time: at.time } : {}) })
   }
   return list
