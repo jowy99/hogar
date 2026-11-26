@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { cx } from '../cx'
 import { Icon } from '../Icon/Icon'
 import './Sheet.css'
+import { useSheetDrag } from './useSheetDrag'
 
 export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guardar', children }: { open: boolean; title: string; onCancel: () => void; onConfirm?: () => void; confirmLabel?: string; children: ReactNode }) {
   const id = useId()
@@ -31,18 +32,21 @@ export function Sheet({ open, title, onCancel, onConfirm, confirmLabel = 'Guarda
       prev?.focus?.({ preventScroll: true })
     }
   }, [open])
+  const drag = useSheetDrag(ref, onCancel)
   const [first, ...rest] = confirmLabel.split(' ')
   const confirm = first === 'Guardar' && rest.length > 0 ? { label: first, hidden: { after: rest.join(' ') } } : { label: confirmLabel }
   return createPortal(
     <>
       <div className={cx('sheet-bg', open && 'open')} onClick={onCancel} />
       <div ref={ref} className={cx('sheet', open && 'open')} role="dialog" aria-modal="true" aria-labelledby={id} inert={!open} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+        <div className="sheet-arrastre" {...drag}>
         <div className="grab" aria-hidden="true" />
         <div className="sheet-h">
           <h3 id={id}>{title}</h3>
           <button type="button" className="sh-close" aria-label="Cancelar" onClick={onCancel} tabIndex={0}>
             <Icon name="close" />
           </button>
+        </div>
         </div>
         <div className="sheet-body">{(open || lingering) && children}</div>
         {onConfirm && (

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Recipe } from '../core/model'
 import { shoppingImpact, describeImpact, type ImpactLine } from '../core/shoppingImpact'
 import { TODAY } from '../state/dates'
-import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, Stepper, SegmentedControl, BottomActions, Banner } from '../ui'
+import { EmptyState, GroupedSection, LargeTitleHeader, ListRow, TextButton, HeaderButton, Chip, ChipBar, RecipeCard, Icon, RecipeArt, Stepper, SegmentedControl, BottomActions, Banner, FlipList } from '../ui'
 import { recipeAt } from '../core/recipeRevisions'
 import { dayLabel } from '../state/dates'
 import { CookMode } from './CookMode'
@@ -64,7 +64,7 @@ export function RecetasScreen() {
             </ChipBar>
           </div>
           <div className="group radd"><button type="button" tabIndex={0} className="ask-add" onClick={() => setCreating(true)}><i aria-hidden="true"><Icon name="plus" /></i>Añadir receta</button></div>
-          <div className="rlist">
+          <FlipList className="rlist">
             {shown.map((recipe) => {
               const photos = photosOf(s, recipe.id)
               const photo = photos[photos.length - 1]
@@ -72,7 +72,7 @@ export function RecetasScreen() {
               const hit = restrictions.flatMap((r) => checkRecipe(recipe, r)).find((f) => f.kind === 'contains')
               return <RecipeCard key={recipe.id} recipe={recipe} photoUrl={photoUrl} warning={hit ? `Contiene ${hit.restriction.toLowerCase()}` : undefined} onOpen={() => openRecipe(recipe.id, 'recetas')} />
             })}
-          </div>
+          </FlipList>
           {shown.length === 0 && <EmptyState text="Ninguna receta coincide." action={<TextButton onClick={() => { setQuery(''); setFilter('todas') }}>Quitar filtros</TextButton>} />}
         </>
       )}

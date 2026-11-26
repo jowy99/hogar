@@ -36,9 +36,17 @@ html[data-nav=tab]::view-transition-new(contenido){animation:.2s ease-out both n
 @keyframes nav-dentro{from{opacity:0;transform:translateY(6px)}}
 ::view-transition-group(root){animation:none}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
-/* En pantallas anchas no se desliza la página entera: el detalle aparece con un fundido corto, como en Mac. */
+/* En pantallas anchas la columna de contenido se desliza menos y se funde (como en iPad y Mac): mover 1000 px marea. */
 @media (min-width:900px){
-  html[data-nav=push]::view-transition-group(contenido),html[data-nav=pop]::view-transition-group(contenido){animation:none}
-  html[data-nav=push]::view-transition-old(contenido),html[data-nav=pop]::view-transition-old(contenido){display:none}
-  html[data-nav=push]::view-transition-new(contenido),html[data-nav=pop]::view-transition-new(contenido){animation:.2s ease-out both nav-dentro;box-shadow:none}
+  html[data-nav=push]::view-transition-old(contenido){animation-name:nav-atras-ancho}
+  html[data-nav=push]::view-transition-new(contenido){animation-name:nav-entra-ancho;box-shadow:none}
+  html[data-nav=pop]::view-transition-old(contenido){animation-name:nav-sale-ancho;box-shadow:none}
+  html[data-nav=pop]::view-transition-new(contenido){animation-name:nav-vuelve-ancho}
+  /* La salida se va antes para que no se mezclen las dos pantallas. */
+  html[data-nav=push]::view-transition-old(contenido),html[data-nav=pop]::view-transition-old(contenido){animation-duration:.16s;animation-timing-function:ease-in}
+  html[data-nav=push]::view-transition-new(contenido),html[data-nav=pop]::view-transition-new(contenido){animation-delay:.08s;animation-fill-mode:both}
 }
+@keyframes nav-entra-ancho{from{transform:translateX(72px);opacity:0}}
+@keyframes nav-atras-ancho{to{transform:translateX(-36px);opacity:0}}
+@keyframes nav-sale-ancho{to{transform:translateX(72px);opacity:0}}
+@keyframes nav-vuelve-ancho{from{transform:translateX(-36px);opacity:0}}

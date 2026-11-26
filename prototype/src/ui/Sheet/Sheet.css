@@ -55,8 +55,12 @@
 @media (min-width:900px){
   .sheet-bg{background:rgb(12 16 14 / .55);transition-duration:.2s}
   .sheet{inset:0;margin:auto;width:min(520px,100vw - 48px);height:fit-content;max-height:min(760px,100dvh - 96px);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 64px rgb(0 0 0 / .3);opacity:0;transform:translateY(8px) scale(.98);transition:opacity .15s ease-in,transform .15s ease-in,visibility 0s .15s}
-  .sheet.open{opacity:1;transform:none;transition:opacity .2s ease-out,transform .2s ease-out}
+  .sheet.open{opacity:1;transform:none;transition:opacity .22s ease-out,transform .5s var(--gl-spring)}
   .grab{display:none}
   .sheet-h{padding-top:10px}
   .sheet-footer{border-radius:0 0 19px 19px}
 }
+/* Zona de arrastre (asa y cabecera): el dedo mueve la hoja, no la página. */
+.sheet-arrastre{flex:none;touch-action:none;cursor:grab}
+@media (min-width:900px){.sheet-arrastre{touch-action:auto;cursor:auto}}
+@media (prefers-reduced-motion:reduce){.sheet-arrastre{cursor:auto}}

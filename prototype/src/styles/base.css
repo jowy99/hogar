@@ -33,3 +33,19 @@ fieldset.plain > legend.ghead{padding:0}
 @media (prefers-contrast:more){.hbtn.back,.rhero-btn,.homecard{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1.5px var(--fg)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hbtn.back,.rhero-btn,.homecard{background:color-mix(in srgb,var(--surface) 94%,transparent)}}
 @media (prefers-reduced-motion:reduce){.hbtn.back:active,.rhero-btn:active{scale:1}}
+
+/* Pulsación con rebote: tarjetas y botones de bloque se hunden un poco al tocarlos y vuelven con muelle.
+   Las filas de lista y los botones de texto se quedan como en iOS: se resaltan o se atenúan, no se mueven. */
+@media (prefers-reduced-motion:no-preference){
+  .rcard,.meal4,.bbtn,.bact,.rcook,.sheet-btn,.chip,.wk-plate,.wm-b,.stat{transition:scale .5s var(--gl-spring)}
+  .rcard:has(.rcard-main:active),.meal4:active,.wk-plate:active,.wm-b:active{scale:.97;transition-duration:.12s}
+  .bbtn:active,.bact:active,.rcook:active,.sheet-btn:active{scale:.96;transition-duration:.12s}
+  .chip:active{scale:.93;transition-duration:.12s}
+}
+
+/* Pantallas grandes: con ratón, las tarjetas y el vidrio responden al pasar por encima. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .rcard,.meal4,.stat,.homecard,.hbtn.back,.rhero-btn{transition:scale .5s var(--gl-spring),translate .4s var(--gl-spring),box-shadow .3s}
+  .rcard:hover,.meal4:hover{translate:0 -2px;box-shadow:0 10px 28px -14px light-dark(rgb(0 0 0/.28),rgb(0 0 0/.7))}
+  .homecard:hover,.hbtn.back:hover,.rhero-btn:hover{scale:1.04}
+}

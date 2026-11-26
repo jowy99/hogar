@@ -2,8 +2,9 @@
 :root{
   --tab-gap:max(14px,calc(env(safe-area-inset-bottom,0px) - 12px));
   --tab-h:calc(64px + var(--tab-gap));
-  --gl-tint:color-mix(in srgb,var(--surface) 76%,transparent);
-  --gl-lens:light-dark(color-mix(in srgb,color-mix(in srgb,var(--accent) 14%,var(--surface)) 88%,transparent),color-mix(in srgb,color-mix(in srgb,var(--accent) 22%,var(--surface)) 88%,transparent));
+  /* Vidrio neutro, como el de Apple: sin tono de la app; el color lo pone lo que hay detrás (desenfoque y saturación). */
+  --gl-tint:light-dark(rgb(255 255 255/.56),rgb(30 30 32/.5));
+  --gl-lens:light-dark(rgb(0 0 0/.07),rgb(255 255 255/.15));
   --gl-ink:color-mix(in srgb,var(--fg) 88%,var(--muted));
   --gl-on:light-dark(var(--accent),color-mix(in srgb,var(--accent) 50%,var(--fg)));
   --gl-rim-a:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.42));
@@ -21,7 +22,7 @@
 .tab4 nav{position:relative;height:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .tab4-lens{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:999px;pointer-events:none;translate:calc(var(--i)*100%) 0;transition:translate .42s cubic-bezier(.3,1.3,.5,1),scale .2s,opacity .2s;transition-timing-function:var(--gl-spring),ease-out,ease-out}
 /* La lente mide lo mismo que el botón central. */
-.tab4-lens::before{content:"";position:absolute;inset:0;margin:auto;width:56px;height:46px;border-radius:999px;background:var(--gl-lens);box-shadow:inset 0 1px 0 var(--gl-rim-b),inset 0 0 0 .5px color-mix(in srgb,var(--accent) 20%,transparent);transition:height .3s}
+.tab4-lens::before{content:"";position:absolute;inset:0;margin:auto;width:56px;height:46px;border-radius:999px;background:var(--gl-lens);box-shadow:inset 0 1px 0 var(--gl-rim-b),inset 0 0 0 .5px light-dark(rgb(0 0 0/.06),rgb(255 255 255/.1));transition:height .3s}
 :root.tab-min .tab4-lens::before{height:40px}
 .tab4-lens[data-off]{opacity:0}
 .tab4 nav:has(button:active) .tab4-lens{scale:1.1}

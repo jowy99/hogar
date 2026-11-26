@@ -16,7 +16,15 @@
 .sitem{width:100%;min-height:46px;border-radius:16px;padding:0 var(--sp-4);gap:var(--sp-3);font-size:16px;font-weight:600;color:var(--gl-ink)}
 .sitem svg{color:inherit;width:20px;height:20px}
 .sitem:hover{background:var(--press)}
-.sitem[aria-current="page"]{background:var(--gl-lens);color:var(--gl-on);box-shadow:none}
+.sitem[aria-current="page"]{background:none;color:var(--gl-on);box-shadow:none}
+.side nav{position:relative}
+.sitem{position:relative;z-index:1}
+.side-lens{position:absolute;left:8px;right:8px;top:0;height:var(--h);border-radius:16px;background:var(--gl-lens);box-shadow:inset 0 1px 0 var(--gl-rim-b),inset 0 0 0 .5px light-dark(rgb(0 0 0/.06),rgb(255 255 255/.1));translate:0 var(--y);pointer-events:none;transition:translate .5s var(--gl-spring),opacity .2s}
+.side-lens[data-off]{opacity:0}
+.side-lens[data-move]{animation:gl-gota-v .5s var(--gl-spring)}
+@keyframes gl-gota-v{0%{scale:1}30%{scale:.94 1.28}62%{scale:1.02 .97}100%{scale:1}}
+.side nav:has(.sitem:active) .side-lens{scale:1.03;background:color-mix(in srgb,var(--gl-lens),white 30%)}
+@media (prefers-reduced-motion:reduce){.side-lens{transition:none}.side-lens[data-move]{animation:none}}
 .sitem:focus-visible{outline-color:var(--gl-on)}
 .side-foot{margin-top:auto;padding:0}
 .homecard{width:100%;min-height:56px;padding:6px 14px 6px 6px;border:0;border-radius:999px;background:var(--gl-tint);color:var(--fg);box-shadow:var(--gl-sh),0 0 0 .5px var(--gl-edge)}
