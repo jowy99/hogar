@@ -24,11 +24,16 @@
 .tab4-lens::before{content:"";position:absolute;inset:0;margin:auto;width:56px;height:46px;border-radius:999px;background:var(--gl-lens);box-shadow:inset 0 1px 0 var(--gl-rim-b),inset 0 0 0 .5px color-mix(in srgb,var(--accent) 20%,transparent);transition:height .3s}
 :root.tab-min .tab4-lens::before{height:40px}
 .tab4-lens[data-off]{opacity:0}
-.tab4 nav:has(button:active) .tab4-lens{scale:1.05}
+.tab4 nav:has(button:active) .tab4-lens{scale:1.1}
+/* Al pulsar, la lente se ilumina como una lupa. */
+.tab4 nav:has(button:not(.tab4-ask):active) .tab4-lens::before{background:color-mix(in srgb,var(--gl-lens),white 35%)}
+/* Mientras viaja se estira como una gota y vuelve con rebote. */
+.tab4-lens[data-move]::before{animation:gl-gota .5s var(--gl-spring)}
+@keyframes gl-gota{0%{scale:1}30%{scale:1.32 .86}62%{scale:.97 1.04}100%{scale:1}}
 .tab4 button{position:relative;border:0;background:none;display:grid;justify-items:center;align-content:center;min-width:0;min-height:44px;padding:0;border-radius:999px;color:var(--gl-ink);transition:scale .2s}
 .tab4 svg{width:30px;height:30px;stroke-width:1.8}
 .tab4 button[aria-current="page"]{color:var(--gl-on)}
-.tab4 button:active{scale:.95}
+.tab4 button:active{scale:1}
 .tab4 button:focus-visible{outline:2px solid var(--gl-on);outline-offset:-3px}
 :root.sheet-open .tab4{visibility:hidden}
 /* Fundido del contenido bajo la barra (scroll edge effect). */
@@ -39,7 +44,8 @@
 .tab4 .tab4-ask i{display:grid;place-items:center;width:56px;height:46px;border-radius:999px;background:var(--accent);color:var(--accent-fg);transition:width .3s,height .3s}
 .tab4 .tab4-ask svg{width:26px;height:26px;stroke-width:2.4}
 :root.tab-min .tab4 .tab4-ask i{width:52px;height:40px}
-.tab4 .tab4-ask:active i{opacity:.82}
+.tab4 .tab4-ask:active i{scale:1.08;filter:brightness(1.12)}
+.tab4 .tab4-ask i{transition:width .3s,height .3s,scale .45s var(--gl-spring),filter .2s}
 .tab4 nav[data-center] .tab4-lens[data-after]{translate:calc(var(--i)*100% + 100%) 0}
 @media (max-height:480px) and (max-width:899px){.tab4 .tab4-ask i{width:56px;height:36px}}
 /* Al bajar se compacta un poco; las cinco pestañas siguen a la vista. */
@@ -58,5 +64,5 @@
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tab4{background:color-mix(in srgb,var(--surface) 94%,transparent)}}
 @media (prefers-contrast:more){.tab4{background:var(--surface);box-shadow:0 0 0 1.5px var(--fg)}.tab4::before,.tab4::after{display:none}.tab4 button[aria-current="page"]{box-shadow:inset 0 0 0 2px var(--gl-on)}}
 @media (forced-colors:active){.tab4{border:1px solid ButtonText}.tab4 button[aria-current="page"]{outline:2px solid Highlight;outline-offset:-3px}}
-@media (prefers-reduced-motion:reduce){.tab4 button{transition:none}.tab4 button:active{scale:1}.tab4-lens{transition:none}.tab4 nav:has(button:active) .tab4-lens{scale:1}}
+@media (prefers-reduced-motion:reduce){.tab4 button{transition:none}.tab4 button:active{scale:1}.tab4-lens{transition:none}.tab4 nav:has(button:active) .tab4-lens{scale:1}.tab4-lens[data-move]::before{animation:none}.tab4 .tab4-ask:active i{scale:1}}
 @media (min-width:900px){:root{--tab-h:0px}.tab4,.shell::after{display:none}}

@@ -20,3 +20,16 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
 html{accent-color:var(--accent)}
 fieldset.plain{border:0;margin:0;padding:14px 0 0;min-width:0}
 fieldset.plain > legend.ghead{padding:0}
+
+/* Liquid Glass: mismo material en todos los controles flotantes (tinte, desenfoque, borde luminoso arriba y sombra).
+   Al pulsar crece un poco y se ilumina, como en iOS 26; no se encoge. */
+.hbtn.back,.rhero-btn,.homecard{
+  background:var(--gl-tint);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  box-shadow:var(--gl-sh),0 0 0 .5px var(--gl-edge),inset 0 1px 0 var(--gl-rim-a),inset 0 -1px 0 var(--gl-rim-b)
+}
+.hbtn.back:active,.rhero-btn:active{scale:1.08;background:color-mix(in srgb,var(--gl-tint),white 30%);opacity:1}
+@media (prefers-reduced-motion:no-preference){.hbtn.back,.rhero-btn{transition:scale .45s var(--gl-spring),background-color .2s}}
+@media (prefers-reduced-transparency:reduce){.hbtn.back,.rhero-btn,.homecard{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast:more){.hbtn.back,.rhero-btn,.homecard{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1.5px var(--fg)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hbtn.back,.rhero-btn,.homecard{background:color-mix(in srgb,var(--surface) 94%,transparent)}}
+@media (prefers-reduced-motion:reduce){.hbtn.back:active,.rhero-btn:active{scale:1}}
