@@ -119,7 +119,7 @@ Tamaño: S menos de medio día, M uno o dos días, L más. 🔒 necesita decisi�
 | Hecho | Tipos del servidor | Sin errores [C] | — | S |
 | Hecho | Lanzador `ui.sh` | Vigila también servidor y contratos [D] | — | S |
 | P0 | Nombre y logo | Ronda de nombres abierta | Nombre elegido y aplicado | M 🔒 |
-| P0 | E2E de agenda con servidor | 25 de 26; fallo intermitente | Causa encontrada y 26 de 26 en varias vueltas | S |
+| P0 | E2E de agenda con servidor | Hecho 26-11 (`c7653ff`): 26 de 26 en 6 vueltas | Causa encontrada y 26 de 26 en varias vueltas | S |
 | P0 | Copia local (S-10) | Sin cifrar; se oculta a los 30 días | Decisión tomada y probada | M 🔒 |
 | P1 | Base de producción, copias y restauración | PGlite; el servidor no arranca en producción | Se restaura una copia en un servidor vacío | L 🔒 |
 | P1 | HTTPS, dominio y alojamiento | Paquete y guía | Se instala desde el enlace en un iPhone | M 🔒, base |
